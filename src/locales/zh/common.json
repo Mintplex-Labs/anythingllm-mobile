@@ -67,13 +67,20 @@
     "no_results": "没有语言匹配\"{{query}}\"",
     "changed": "语言已更改为{{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM 偏好",
       "description": "这是将用于所有工作区的 LLM 偏好。您可以更改它以使用不同的 LLM 提供商或设备上的模型。"
     },
     "language": {
-      "app_language": "应用语言"
+      "app_language": "应用语言",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "特殊工具",
@@ -836,7 +843,8 @@
       "permission_title": "麦克风访问",
       "permission_message": "AnythingLLM 需要麦克风访问权限才能将您的语音转录为提示。",
       "permission_required_title": "需要麦克风访问权限",
-      "permission_required_message": "在您的设备设置中启用麦克风访问权限以使用语音转文字。"
+      "permission_required_message": "在您的设备设置中启用麦克风访问权限以使用语音转文字。",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "工作区向量已清除",

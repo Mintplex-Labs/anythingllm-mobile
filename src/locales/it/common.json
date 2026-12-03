@@ -67,13 +67,20 @@
     "no_results": "Nessuna lingua corrisponde a \"{{query}}\"",
     "changed": "Lingua cambiata in {{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Preferenza LLM",
       "description": "Questa è la preferenza LLM che verrà utilizzata per tutti i workspace. Puoi cambiarla per usare un diverso provider LLM o modello on-device."
     },
     "language": {
-      "app_language": "Lingua dell'app"
+      "app_language": "Lingua dell'app",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "Strumenti speciali",
@@ -904,7 +911,8 @@
       "permission_title": "Accesso al microfono",
       "permission_message": "AnythingLLM ha bisogno dell'accesso al microfono per trascrivere il tuo discorso in un prompt.",
       "permission_required_title": "Accesso al microfono richiesto",
-      "permission_required_message": "Abilita l'accesso al microfono nelle impostazioni del dispositivo per utilizzare la sintesi vocale."
+      "permission_required_message": "Abilita l'accesso al microfono nelle impostazioni del dispositivo per utilizzare la sintesi vocale.",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "Vettori del workspace cancellati",

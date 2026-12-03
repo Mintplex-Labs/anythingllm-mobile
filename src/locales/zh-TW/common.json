@@ -67,13 +67,20 @@
     "no_results": "「{{query}}」沒有相符的語言",
     "changed": "語言已變更為 {{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM 偏好設定",
       "description": "這是將用於所有工作區的 LLM 偏好設定。您可以變更為使用其他 LLM 提供者或裝置上的模型。"
     },
     "language": {
-      "app_language": "應用程式語言"
+      "app_language": "應用程式語言",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "特殊工具",
@@ -836,7 +843,8 @@
       "permission_title": "麥克風存取",
       "permission_message": "AnythingLLM 需要麥克風存取權限以將您的語音轉錄為提示。",
       "permission_required_title": "需要麥克風存取",
-      "permission_required_message": "在您的裝置設定中啟用麥克風存取以使用語音轉文字。"
+      "permission_required_message": "在您的裝置設定中啟用麥克風存取以使用語音轉文字。",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "工作區向量已清除",

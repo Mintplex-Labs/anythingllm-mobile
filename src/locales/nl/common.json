@@ -67,13 +67,20 @@
     "no_results": "Geen talen gevonden die overeenkomen met \"{{query}}\"",
     "changed": "Taal gewijzigd naar {{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM Voorkeur",
       "description": "Dit is de LLM-voorkeur die voor alle werkruimten wordt gebruikt. Je kunt dit wijzigen om een ander LLM-provider of model op het apparaat te gebruiken."
     },
     "language": {
-      "app_language": "Taal van app"
+      "app_language": "Taal van app",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "Speciale hulpmiddelen",
@@ -870,7 +877,8 @@
       "permission_title": "Microfontoegang",
       "permission_message": "AnythingLLM heeft microfontoegang nodig om je spraak in een prompt om te zetten.",
       "permission_required_title": "Microfontoegang vereist",
-      "permission_required_message": "Schakel microfontoegang in je apparaatinstellingen in om spraak-naar-tekst te gebruiken."
+      "permission_required_message": "Schakel microfontoegang in je apparaatinstellingen in om spraak-naar-tekst te gebruiken.",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "Werkruimtevectoren gewist",

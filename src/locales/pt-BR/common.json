@@ -67,13 +67,20 @@
     "no_results": "Nenhum idioma corresponde a \"{{query}}\"",
     "changed": "Idioma alterado para {{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Preferência de LLM",
       "description": "Esta é a preferência de LLM que será usada para todos os espaços de trabalho. Você pode alterá-la para usar um provedor de LLM diferente ou um modelo em dispositivo."
     },
     "language": {
-      "app_language": "Idioma do aplicativo"
+      "app_language": "Idioma do aplicativo",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "Ferramentas Especiais",
@@ -904,7 +911,8 @@
       "permission_title": "Acesso ao microfone",
       "permission_message": "AnythingLLM precisa de acesso ao microfone para transcrever sua fala em um prompt.",
       "permission_required_title": "Acesso ao microfone necessário",
-      "permission_required_message": "Ative o acesso ao microfone nas configurações do seu dispositivo para usar fala para texto."
+      "permission_required_message": "Ative o acesso ao microfone nas configurações do seu dispositivo para usar fala para texto.",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "Vetores do espaço de trabalho apagados",

@@ -67,13 +67,20 @@
     "no_results": "「{{query}}」に一致する言語がありません",
     "changed": "言語が{{language}}に変更されました"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM環境設定",
       "description": "これはすべてのワークスペースで使用されるLLM環境設定です。異なるLLMプロバイダーまたはオンデバイスモデルを使用するように変更できます。"
     },
     "language": {
-      "app_language": "アプリの言語"
+      "app_language": "アプリの言語",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "特別なツール",
@@ -836,7 +843,8 @@
       "permission_title": "マイクアクセス",
       "permission_message": "AnythingLLMはマイクにアクセスしてスピーチをプロンプトに変換する必要があります。",
       "permission_required_title": "マイクアクセスが必要",
-      "permission_required_message": "音声テキスト変換を使用するには、デバイス設定でマイクアクセスを有効にしてください。"
+      "permission_required_message": "音声テキスト変換を使用するには、デバイス設定でマイクアクセスを有効にしてください。",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "ワークスペースベクトルがクリアされました",

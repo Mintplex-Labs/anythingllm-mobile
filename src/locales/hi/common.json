@@ -67,13 +67,20 @@
     "no_results": "\"{{query}}\" के लिए कोई भाषा नहीं मिली",
     "changed": "भाषा बदल गई {{language}} में"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM प्राथमिकता",
       "description": "यह LLM प्राथमिकता सभी कार्यक्षेत्रों के लिए उपयोग की जाएगी। आप इसे किसी भिन्न LLM प्रदाता या ऑन-डिवाइस मॉडल का उपयोग करने के लिए बदल सकते हैं।"
     },
     "language": {
-      "app_language": "ऐप भाषा"
+      "app_language": "ऐप भाषा",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "विशेष उपकरण",
@@ -870,7 +877,8 @@
       "permission_title": "माइक्रोफ़ोन पहुंच",
       "permission_message": "AnythingLLM को आपके भाषण को एक प्रॉम्प्ट में ट्रांसक्राइब करने के लिए माइक्रोफ़ोन पहुंच की आवश्यकता है।",
       "permission_required_title": "माइक्रोफ़ोन पहुंच आवश्यक",
-      "permission_required_message": "भाषण-से-पाठ का उपयोग करने के लिए अपनी डिवाइस सेटिंग्स में माइक्रोफ़ोन पहुंच सक्षम करें।"
+      "permission_required_message": "भाषण-से-पाठ का उपयोग करने के लिए अपनी डिवाइस सेटिंग्स में माइक्रोफ़ोन पहुंच सक्षम करें।",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "कार्यक्षेत्र वेक्टर साफ कर दिए गए",

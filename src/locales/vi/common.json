@@ -67,13 +67,20 @@
     "no_results": "Không có ngôn ngữ nào khớp với \"{{query}}\"",
     "changed": "Ngôn ngữ đã thay đổi thành {{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Tùy chọn LLM",
       "description": "Đây là tùy chọn LLM sẽ được sử dụng cho tất cả không gian làm việc. Bạn có thể thay đổi để sử dụng nhà cung cấp LLM khác hoặc mô hình trên thiết bị."
     },
     "language": {
-      "app_language": "Ngôn ngữ ứng dụng"
+      "app_language": "Ngôn ngữ ứng dụng",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "Công cụ đặc biệt",
@@ -836,7 +843,8 @@
       "permission_title": "Quyền truy cập micrô",
       "permission_message": "AnythingLLM cần quyền truy cập micrô để chuyển đổi bài phát biểu của bạn thành lời nhắc.",
       "permission_required_title": "Cần quyền truy cập micrô",
-      "permission_required_message": "Kích hoạt quyền truy cập micrô trong cài đặt thiết bị của bạn để sử dụng chuyển đổi giọng nói thành văn bản."
+      "permission_required_message": "Kích hoạt quyền truy cập micrô trong cài đặt thiết bị của bạn để sử dụng chuyển đổi giọng nói thành văn bản.",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "Vectơ không gian làm việc đã được xóa",

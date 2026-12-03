@@ -67,13 +67,20 @@
     "no_results": "Языки, соответствующие запросу \"{{query}}\", не найдены",
     "changed": "Язык изменён на {{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Предпочтение LLM",
       "description": "Это предпочтение LLM будет использоваться для всех рабочих пространств. Вы можете изменить его, чтобы использовать другого поставщика LLM или модель на устройстве."
     },
     "language": {
-      "app_language": "Язык приложения"
+      "app_language": "Язык приложения",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "Специальные инструменты",
@@ -938,7 +945,8 @@
       "permission_title": "Доступ к микрофону",
       "permission_message": "AnythingLLM требуется доступ к микрофону для транскрибирования вашей речи в подсказку.",
       "permission_required_title": "Требуется доступ к микрофону",
-      "permission_required_message": "Включите доступ к микрофону в параметрах вашего устройства, чтобы использовать преобразование речи в текст."
+      "permission_required_message": "Включите доступ к микрофону в параметрах вашего устройства, чтобы использовать преобразование речи в текст.",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "Векторы рабочего пространства очищены",

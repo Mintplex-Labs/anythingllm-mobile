@@ -10,6 +10,7 @@ import {
   FileLock,
   ChartBar,
   GithubLogo,
+  Microphone,
   Scroll,
   ShieldCheck,
   Sparkle,
@@ -25,7 +26,7 @@ import uiStore from '@/store/UIStore';
 import { PATHS } from '@/utils/paths';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import AwaitableAlert from '@/components/AwaitableAlert';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import useLLMPreference from '@/hooks/useLLMPreference';
 import { startCase } from 'lodash';
@@ -38,6 +39,7 @@ import { syncNativeSchedule } from '@/utils/ScheduledJobs/scheduler';
 import WorkspaceChat from '@/database/models/WorkspaceChat';
 import uninstallAllModels from '@/utils/models/manager';
 import { deleteAllAppFiles } from '@/utils/fs/cleanup';
+import { findSpeechLanguage, getSavedSpeechLanguage } from '@/utils/speechLanguage';
 import { showToast } from '@/utils/Notification';
 import MonoProviderIcon from '@/components/MonoProviderIcon';
 import ApkVersion from './ApkVersion';
@@ -114,6 +116,11 @@ export function MainView({ goToPage }: MainViewProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const activeLanguage = LANGUAGES.find(lang => lang.code === currentLanguage());
+  // null follows the device, undefined while loading
+  const [speechLanguage, setSpeechLanguage] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    getSavedSpeechLanguage().then(setSpeechLanguage);
+  }, []);
   const { llmPreferences, providerToName } = useLLMPreference();
   const scrollViewRef = useRef<ScrollView>(null);
   const [changelogVisible, setChangelogVisible] = useState(false);
@@ -322,6 +329,19 @@ export function MainView({ goToPage }: MainViewProps) {
                 icon={<Translate size={18} color="#FFF" />}
                 value={activeLanguage?.nativeName}
                 onPress={() => goToPage('language')}
+              />
+              {/* Dictation language - follows the device unless picked, independent of the UI language */}
+              <SupportItem
+                title={t('settings.language.voice_input_language')}
+                icon={<Microphone size={18} color="#FFF" />}
+                value={
+                  speechLanguage === undefined
+                    ? undefined
+                    : speechLanguage === null
+                      ? t('voice_input_language.device_default')
+                      : findSpeechLanguage(speechLanguage)?.nativeName ?? speechLanguage
+                }
+                onPress={() => goToPage('voice_input_language')}
               />
               <SupportItem
                 title={t('settings.utility.tool_auto_approvals')}

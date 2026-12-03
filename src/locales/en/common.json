@@ -67,13 +67,20 @@
     "no_results": "No languages match \"{{query}}\"",
     "changed": "Language changed to {{language}}"
   },
+  "voice_input_language": {
+    "title": "Voice input language",
+    "description": "The language you speak when dictating a prompt. It can be different from the app language.",
+    "device_default": "Device language",
+    "changed": "Voice input set to {{language}}"
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM Preference",
       "description": "This is the LLM preference that will be used for all workspaces. You can change it to use a different LLM provider or on-device model."
     },
     "language": {
-      "app_language": "App language"
+      "app_language": "App language",
+      "voice_input_language": "Voice input language"
     },
     "special_tools": {
       "title": "Special Tools",
@@ -870,7 +877,8 @@
       "permission_title": "Microphone access",
       "permission_message": "AnythingLLM needs microphone access to transcribe your speech into a prompt.",
       "permission_required_title": "Microphone access required",
-      "permission_required_message": "Enable microphone access in your device settings to use speech-to-text."
+      "permission_required_message": "Enable microphone access in your device settings to use speech-to-text.",
+      "language_unavailable": "Voice input is not available in {{language}} on this device. Pick another language in Settings > Voice input language."
     },
     "attachments": {
       "vectors_cleared": "Workspace vectors cleared",

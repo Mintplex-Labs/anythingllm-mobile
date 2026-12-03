@@ -23,7 +23,7 @@ export const LANGUAGES: Language[] = (LANGUAGE_LIST as Language[]).filter(
 );
 
 /** Locales the OS reports for this user, most preferred first, eg. ["pt-BR", "en-US"]. */
-function deviceLocales(): string[] {
+export function deviceLocales(): string[] {
   const locales: string[] = [];
   try {
     if (Platform.OS === "ios") {

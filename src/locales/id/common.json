@@ -67,13 +67,20 @@
     "no_results": "Tidak ada bahasa yang cocok \"{{query}}\"",
     "changed": "Bahasa diubah ke {{language}}"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Preferensi LLM",
       "description": "Ini adalah preferensi LLM yang akan digunakan untuk semua ruang kerja. Anda dapat mengubahnya untuk menggunakan penyedia LLM atau model on-device yang berbeda."
     },
     "language": {
-      "app_language": "Bahasa aplikasi"
+      "app_language": "Bahasa aplikasi",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "Alat Khusus",
@@ -836,7 +843,8 @@
       "permission_title": "Akses mikrofon",
       "permission_message": "AnythingLLM memerlukan akses mikrofon untuk mentranskripsikan ucapan Anda menjadi prompt.",
       "permission_required_title": "Akses mikrofon diperlukan",
-      "permission_required_message": "Aktifkan akses mikrofon di pengaturan perangkat Anda untuk menggunakan speech-to-text."
+      "permission_required_message": "Aktifkan akses mikrofon di pengaturan perangkat Anda untuk menggunakan speech-to-text.",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "Vektor ruang kerja dihapus",

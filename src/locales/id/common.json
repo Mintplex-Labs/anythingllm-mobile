@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Preferensi LLM",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "Bahasa aplikasi",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "Alat Khusus",
@@ -844,7 +853,8 @@
       "permission_message": "AnythingLLM memerlukan akses mikrofon untuk mentranskripsikan ucapan Anda menjadi prompt.",
       "permission_required_title": "Akses mikrofon diperlukan",
       "permission_required_message": "Aktifkan akses mikrofon di pengaturan perangkat Anda untuk menggunakan speech-to-text.",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "Vektor ruang kerja dihapus",

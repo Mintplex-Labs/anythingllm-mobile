@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM प्राथमिकता",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "ऐप भाषा",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "विशेष उपकरण",
@@ -878,7 +887,8 @@
       "permission_message": "AnythingLLM को आपके भाषण को एक प्रॉम्प्ट में ट्रांसक्राइब करने के लिए माइक्रोफ़ोन पहुंच की आवश्यकता है।",
       "permission_required_title": "माइक्रोफ़ोन पहुंच आवश्यक",
       "permission_required_message": "भाषण-से-पाठ का उपयोग करने के लिए अपनी डिवाइस सेटिंग्स में माइक्रोफ़ोन पहुंच सक्षम करें।",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "कार्यक्षेत्र वेक्टर साफ कर दिए गए",

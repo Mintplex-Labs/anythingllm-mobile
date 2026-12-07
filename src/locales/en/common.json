@@ -73,6 +73,14 @@
     "device_default": "Device language",
     "changed": "Voice input set to {{language}}"
   },
+  "voice_input_engine": {
+    "title": "Voice input engine",
+    "description": "The speech recognizer that turns your voice into text. Automatic uses Google's whenever it is installed.",
+    "automatic": "Automatic",
+    "system_default": "System default",
+    "none_installed": "No speech recognizer is installed on this device.",
+    "changed": "Voice input engine set to {{engine}}"
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM Preference",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "App language",
-      "voice_input_language": "Voice input language"
+      "voice_input_language": "Voice input language",
+      "voice_input_engine": "Voice input engine"
     },
     "special_tools": {
       "title": "Special Tools",
@@ -878,7 +887,8 @@
       "permission_message": "AnythingLLM needs microphone access to transcribe your speech into a prompt.",
       "permission_required_title": "Microphone access required",
       "permission_required_message": "Enable microphone access in your device settings to use speech-to-text.",
-      "language_unavailable": "Voice input is not available in {{language}} on this device. Pick another language in Settings > Voice input language."
+      "language_unavailable": "Voice input is not available in {{language}} on this device. Pick another language in Settings > Voice input language.",
+      "recognizer_failed": "Voice input didn't work. Pick another voice input engine in Settings."
     },
     "attachments": {
       "vectors_cleared": "Workspace vectors cleared",

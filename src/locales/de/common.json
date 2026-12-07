@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM-Voreinstellung",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "App-Sprache",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "Spezielle Tools",
@@ -878,7 +887,8 @@
       "permission_message": "AnythingLLM benötigt Mikrofonzugriff, um Ihre Sprache in eine Eingabeaufforderung umzuschreiben.",
       "permission_required_title": "Mikrofonzugriff erforderlich",
       "permission_required_message": "Aktivieren Sie den Mikrofonzugriff in Ihren Geräteeinstellungen, um Sprache-zu-Text zu verwenden.",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "Workspace-Vektoren gelöscht",

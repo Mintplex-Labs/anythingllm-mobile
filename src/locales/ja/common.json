@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM環境設定",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "アプリの言語",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "特別なツール",
@@ -844,7 +853,8 @@
       "permission_message": "AnythingLLMはマイクにアクセスしてスピーチをプロンプトに変換する必要があります。",
       "permission_required_title": "マイクアクセスが必要",
       "permission_required_message": "音声テキスト変換を使用するには、デバイス設定でマイクアクセスを有効にしてください。",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "ワークスペースベクトルがクリアされました",

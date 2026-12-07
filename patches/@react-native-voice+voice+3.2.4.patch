@@ -13,10 +13,110 @@ index 8fce879..3147125 100644
      implementation 'com.facebook.react:react-native:+'
  }
 diff --git a/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java b/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java
-index f22833e..8a3e596 100644
+index f22833e..c76eb7a 100644
 --- a/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java
 +++ b/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java
-@@ -119,6 +119,14 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -5,6 +5,7 @@ import android.content.ComponentName;
+ import android.content.Intent;
+ import android.content.pm.PackageManager;
+ import android.content.pm.ResolveInfo;
++import android.content.pm.ServiceInfo;
+ import android.os.Bundle;
+ import android.os.Handler;
+ import android.speech.RecognitionListener;
+@@ -46,6 +47,66 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+     this.reactContext = reactContext;
+   }
+ 
++  /**
++   * Google's recognizers, tried in order when the user has not picked one. The system default is not
++   * trusted: some OEM builds (eg. Vivo) make their own engine the default, and it either refuses
++   * other apps or is not installed at all, so the mic fails without a word.
++   */
++  private static final String[] GOOGLE_RECOGNIZER_PACKAGES = {
++      "com.google.android.googlequicksearchbox",
++      "com.google.android.tts",
++  };
++
++  /**
++   * Installed speech recognizers, Google's first. Leaves out this app's own: the assistant's
++   * recognition service only forwards to one of the others.
++   */
++  private List<ServiceInfo> installedRecognizers() {
++    PackageManager pm = this.reactContext.getPackageManager();
++    List<ResolveInfo> services = pm.queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0);
++    String ownPackage = this.reactContext.getPackageName();
++    List<ServiceInfo> google = new ArrayList<>();
++    List<ServiceInfo> others = new ArrayList<>();
++    for (String pkg : GOOGLE_RECOGNIZER_PACKAGES) {
++      for (ResolveInfo service : services) {
++        if (service.serviceInfo != null && service.serviceInfo.packageName.equals(pkg)) google.add(service.serviceInfo);
++      }
++    }
++    for (ResolveInfo service : services) {
++      ServiceInfo info = service.serviceInfo;
++      if (info == null || info.packageName.equals(ownPackage) || google.contains(info)) continue;
++      others.add(info);
++    }
++    google.addAll(others);
++    return google;
++  }
++
++  private static boolean isGoogleRecognizer(ServiceInfo info) {
++    for (String pkg : GOOGLE_RECOGNIZER_PACKAGES) {
++      if (info.packageName.equals(pkg)) return true;
++    }
++    return false;
++  }
++
++  /**
++   * The recognizer to listen with: the one the user picked while it is still installed, else
++   * Google's. Null means neither is there and the system default is all that is left.
++   */
++  @Nullable
++  private ComponentName pickRecognizer(@Nullable String requested) {
++    List<ServiceInfo> installed = installedRecognizers();
++    ComponentName wanted = requested != null ? ComponentName.unflattenFromString(requested) : null;
++    if (wanted != null) {
++      for (ServiceInfo info : installed) {
++        if (info.packageName.equals(wanted.getPackageName()) && info.name.equals(wanted.getClassName())) return wanted;
++      }
++    }
++    for (ServiceInfo info : installed) {
++      if (isGoogleRecognizer(info)) return new ComponentName(info.packageName, info.name);
++    }
++    return null;
++  }
++
+   private String getLocale(String locale) {
+     if (locale != null && !locale.equals("")) {
+       return locale;
+@@ -60,18 +121,12 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+       speech = null;
+     }
+     
+-    if(opts.hasKey("RECOGNIZER_ENGINE")) {
+-      switch (opts.getString("RECOGNIZER_ENGINE")) {
+-        case "GOOGLE": {
+-          speech = SpeechRecognizer.createSpeechRecognizer(this.reactContext, ComponentName.unflattenFromString("com.google.android.googlequicksearchbox/com.google.android.voicesearch.serviceapi.GoogleRecognitionService"));
+-          break;
+-        }
+-        default:
+-          speech = SpeechRecognizer.createSpeechRecognizer(this.reactContext);
+-      }
+-    } else {
+-      speech = SpeechRecognizer.createSpeechRecognizer(this.reactContext);
+-    }
++    ComponentName recognizer = pickRecognizer(
++        opts.hasKey("RECOGNIZER_COMPONENT") ? opts.getString("RECOGNIZER_COMPONENT") : null);
++    speech = recognizer != null
++        ? SpeechRecognizer.createSpeechRecognizer(this.reactContext, recognizer)
++        : SpeechRecognizer.createSpeechRecognizer(this.reactContext);
++    Log.d("ASR", "startListening() with " + (recognizer != null ? recognizer.flattenToShortString() : "the system default"));
+ 
+     speech.setRecognitionListener(this);
+ 
+@@ -119,6 +174,14 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, extras.intValue());
            break;
          }
@@ -31,7 +131,7 @@ index f22833e..8a3e596 100644
        }
      }
  
-@@ -146,7 +154,10 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -146,7 +209,10 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
  
    @Override
    public String getName() {
@@ -43,7 +143,41 @@ index f22833e..8a3e596 100644
    }
  
    @ReactMethod
-@@ -321,9 +332,16 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -260,6 +326,33 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+     promise.resolve(serviceNames);
+   }
+ 
++  /**
++   * The recognizers a user can pick (Google's first) and the one used when they pick none.
++   * Resolves { recognizers: [{ component, packageName, appLabel, serviceLabel }], automatic: component | null }.
++   */
++  @ReactMethod
++  public void getRecognizers(Promise promise) {
++    try {
++      PackageManager pm = this.reactContext.getPackageManager();
++      WritableArray recognizers = Arguments.createArray();
++      for (ServiceInfo info : installedRecognizers()) {
++        WritableMap recognizer = Arguments.createMap();
++        recognizer.putString("component", new ComponentName(info.packageName, info.name).flattenToString());
++        recognizer.putString("packageName", info.packageName);
++        recognizer.putString("appLabel", String.valueOf(info.applicationInfo.loadLabel(pm)));
++        recognizer.putString("serviceLabel", String.valueOf(info.loadLabel(pm)));
++        recognizers.pushMap(recognizer);
++      }
++      ComponentName automatic = pickRecognizer(null);
++      WritableMap result = Arguments.createMap();
++      result.putArray("recognizers", recognizers);
++      result.putString("automatic", automatic != null ? automatic.flattenToString() : null);
++      promise.resolve(result);
++    } catch (Exception e) {
++      promise.reject("recognizers_unavailable", e);
++    }
++  }
++
+   private boolean isPermissionGranted() {
+     String permission = Manifest.permission.RECORD_AUDIO;
+     int res = getReactApplicationContext().checkCallingOrSelfPermission(permission);
+@@ -321,9 +414,16 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
    public void onPartialResults(Bundle results) {
      WritableArray arr = Arguments.createArray();
  
@@ -63,7 +197,7 @@ index f22833e..8a3e596 100644
      }
  
      WritableMap event = Arguments.createMap();
-@@ -344,9 +362,16 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -344,9 +444,16 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
    public void onResults(Bundle results) {
      WritableArray arr = Arguments.createArray();
  

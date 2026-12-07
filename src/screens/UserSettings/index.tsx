@@ -9,6 +9,7 @@ import AssistantSettings from './Assistant';
 import AnonymousTelemetry from './AnonymousTelemetry';
 import LanguageSettings from './Language';
 import VoiceInputLanguage from './VoiceInputLanguage';
+import VoiceInputEngine from './VoiceInputEngine';
 import ToolAutoApprovals from './ToolAutoApprovals';
 
 const PAGES = {
@@ -21,6 +22,7 @@ const PAGES = {
   anonymous_telemetry: (props: any) => <AnonymousTelemetry {...props} />,
   language: (props: any) => <LanguageSettings {...props} />,
   voice_input_language: (props: any) => <VoiceInputLanguage {...props} />,
+  voice_input_engine: (props: any) => <VoiceInputEngine {...props} />,
   tool_auto_approvals: (props: any) => <ToolAutoApprovals {...props} />,
 };
 export type IWorkspacePageKey = keyof typeof PAGES;

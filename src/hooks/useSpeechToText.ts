@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
 import i18n from '@/i18n';
+import { showToast } from '@/utils/Notification';
+import { resolveSpeechLanguage } from '@/utils/speechLanguage';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Voice, {
     SpeechResultsEvent,
@@ -115,6 +117,8 @@ export default function useSpeechToText(
     // both, so a new utterance can never wipe out earlier ones.
     const committedText = useRef('');
     const segmentText = useRef('');
+    // Recognizer language of the current session, named in the error when it is not available.
+    const speechLanguage = useRef('');
 
     const clearSilenceTimer = useCallback(() => {
         if (silenceTimer.current) {
@@ -198,6 +202,11 @@ export default function useSpeechToText(
             if (code === '6' || code === 'no-speech') return;
             // "recognition busy" / code 8 means another recognizer is active
             if (code === '8' || code === 'recognition-busy') return;
+            // Android: the recognizer does not support, or has not downloaded, the requested language
+            if (code === '12' || code === '13') {
+                showToast(i18n.t('models.speech_to_text.language_unavailable', { language: speechLanguage.current }), 'long');
+                return;
+            }
             console.warn('[STT] error', e.error);
         }
 
@@ -231,8 +240,9 @@ export default function useSpeechToText(
         segmentText.current = '';
 
         try {
+            speechLanguage.current = await resolveSpeechLanguage();
             await Voice.start(
-                'en-US',
+                speechLanguage.current,
                 Platform.OS === 'android' ? ANDROID_START_OPTIONS : undefined,
             );
             setIsListening(true);

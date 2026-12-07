@@ -67,13 +67,20 @@
     "no_results": "\"{{query}}\" ile eşleşen dil yok",
     "changed": "Dil {{language}} olarak değiştirildi"
   },
+  "voice_input_language": {
+    "title": null,
+    "description": null,
+    "device_default": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM Tercihi",
       "description": "Bu, tüm çalışma alanları için kullanılacak LLM tercihidir. Farklı bir LLM sağlayıcısı veya cihazda çalışan modeli kullanmak için değiştirebilirsiniz."
     },
     "language": {
-      "app_language": "Uygulama dili"
+      "app_language": "Uygulama dili",
+      "voice_input_language": null
     },
     "special_tools": {
       "title": "Özel Araçlar",
@@ -870,7 +877,8 @@
       "permission_title": "Mikrofon erişimi",
       "permission_message": "AnythingLLM'ın, konuşmanızı metne dönüştürebilmesi için mikrofon erişimine ihtiyacı vardır.",
       "permission_required_title": "Mikrofon erişimi gereklidir",
-      "permission_required_message": "Sesli metne dönüştürme özelliğini kullanmak için cihazınızın ayarlarında mikrofon erişimini etkinleştirin."
+      "permission_required_message": "Sesli metne dönüştürme özelliğini kullanmak için cihazınızın ayarlarında mikrofon erişimini etkinleştirin.",
+      "language_unavailable": null
     },
     "attachments": {
       "vectors_cleared": "Çalışma alanı verileri temizlendi",

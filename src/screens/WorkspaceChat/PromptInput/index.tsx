@@ -142,16 +142,49 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
     );
   }, [sheetIndex, keyboardHeight]);
 
-  // Do not manage the cursor/selection from JS here. IME-based keyboards
-  // (Japanese, Korean, Chinese, etc.) replace the composing text in place
-  // without changing the string length, so any cursor arithmetic based on
-  // length deltas fights the native IME and drags the caret back to 0.
-  // Leaving the TextInput uncontrolled for selection lets Android/iOS own
-  // composition and the long-press selection handles. See GH issue #30.
+  // Leave the text and cursor to the native input while the user types.
+  // IME keyboards (Japanese, Korean, Chinese, etc.) edit a composing region in
+  // place. JS must not set the selection (GH #30), and it must not hand typed
+  // text back either: on Android every change to the input's text prop
+  // rewrites the whole field, which breaks Hangul composition and throws the
+  // caret left (GH #166). So `inputText` changes only when the prompt changes
+  // from outside the keyboard: sending clears it, dictation fills it.
+  const textInputRef =
+    useRef<React.ComponentRef<typeof BottomSheetTextInput>>(null);
+  const [inputText, setInputText] = useState(chatHandler.prompt);
+  const typedText = useRef(chatHandler.prompt);
+  const pendingInputText = useRef<string | null>(null);
+
   const handleTextInputChange = useCallback(
-    (text: string) => chatHandler.setPrompt(text),
+    (text: string) => {
+      typedText.current = text;
+      chatHandler.setPrompt(text);
+    },
     [chatHandler],
   );
+
+  useEffect(() => {
+    const next = chatHandler.prompt;
+    if (next === typedText.current) return;
+    typedText.current = next;
+    if (next !== inputText) {
+      setInputText(next);
+    } else if (next === "") {
+      // The prop is already "" (the user typed since), so it would not reach
+      // native again. Clear the field directly.
+      textInputRef.current?.clear();
+    } else {
+      // Same, with text: blank the prop for one render, then set it.
+      pendingInputText.current = next;
+      setInputText("");
+    }
+  }, [chatHandler.prompt]);
+
+  useEffect(() => {
+    if (pendingInputText.current === null) return;
+    setInputText(pendingInputText.current);
+    pendingInputText.current = null;
+  }, [inputText]);
 
   useEffect(() => {
     registerSheet(BOTTOM_SHEET_NAMES.PRIMARY_PROMPT_INPUT, bottomSheetRef);
@@ -222,6 +255,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
           className={"flex flex-col justify-between"}>
           <BottomSheetTextInput
             key="primaryPromptInput"
+            ref={textInputRef}
             keyboardType="default"
             multiline={true}
             placeholder={
@@ -245,7 +279,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
               bottomSheetRef.current?.snapToIndex(0);
               Keyboard.dismiss();
             }}
-            defaultValue={chatHandler.prompt}
+            defaultValue={inputText}
             onChangeText={handleTextInputChange}
             scrollEnabled={true}
             style={{

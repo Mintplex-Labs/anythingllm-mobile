@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM 偏好設定",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "應用程式語言",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "特殊工具",
@@ -844,7 +853,8 @@
       "permission_message": "AnythingLLM 需要麥克風存取權限以將您的語音轉錄為提示。",
       "permission_required_title": "需要麥克風存取",
       "permission_required_message": "在您的裝置設定中啟用麥克風存取以使用語音轉文字。",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "工作區向量已清除",

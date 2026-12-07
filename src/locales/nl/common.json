@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM Voorkeur",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "Taal van app",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "Speciale hulpmiddelen",
@@ -878,7 +887,8 @@
       "permission_message": "AnythingLLM heeft microfontoegang nodig om je spraak in een prompt om te zetten.",
       "permission_required_title": "Microfontoegang vereist",
       "permission_required_message": "Schakel microfontoegang in je apparaatinstellingen in om spraak-naar-tekst te gebruiken.",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "Werkruimtevectoren gewist",

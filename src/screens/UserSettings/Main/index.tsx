@@ -1,4 +1,4 @@
-import { Linking, Text, TouchableOpacity, View, ScrollView } from 'react-native';
+import { Linking, Platform, Text, TouchableOpacity, View, ScrollView } from 'react-native';
 import SafeView from '@/components/SafeView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -16,6 +16,7 @@ import {
   Sparkle,
   TextAa,
   Translate,
+  Waveform,
 } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import i18n, { LANGUAGES, currentLanguage, tKey } from '@/i18n';
@@ -40,6 +41,7 @@ import WorkspaceChat from '@/database/models/WorkspaceChat';
 import uninstallAllModels from '@/utils/models/manager';
 import { deleteAllAppFiles } from '@/utils/fs/cleanup';
 import { findSpeechLanguage, getSavedSpeechLanguage } from '@/utils/speechLanguage';
+import { getSavedSpeechRecognizer, listSpeechRecognizers, recognizerName } from '@/utils/speechRecognizer';
 import { showToast } from '@/utils/Notification';
 import MonoProviderIcon from '@/components/MonoProviderIcon';
 import ApkVersion from './ApkVersion';
@@ -120,6 +122,14 @@ export function MainView({ goToPage }: MainViewProps) {
   const [speechLanguage, setSpeechLanguage] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     getSavedSpeechLanguage().then(setSpeechLanguage);
+  }, []);
+  // Name of the picked recognizer, null when automatic (or the pick was uninstalled), undefined while loading
+  const [speechEngine, setSpeechEngine] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    Promise.all([getSavedSpeechRecognizer(), listSpeechRecognizers()]).then(([saved, { recognizers }]) => {
+      setSpeechEngine(recognizerName(recognizers.find(r => r.component === saved)) ?? null);
+    });
   }, []);
   const { llmPreferences, providerToName } = useLLMPreference();
   const scrollViewRef = useRef<ScrollView>(null);
@@ -343,6 +353,15 @@ export function MainView({ goToPage }: MainViewProps) {
                 }
                 onPress={() => goToPage('voice_input_language')}
               />
+              {/* Speech recognizer - Android only, Google's unless picked */}
+              {Platform.OS === 'android' && (
+                <SupportItem
+                  title={t('settings.language.voice_input_engine')}
+                  icon={<Waveform size={18} color="#FFF" />}
+                  value={speechEngine === undefined ? undefined : speechEngine ?? t('voice_input_engine.automatic')}
+                  onPress={() => goToPage('voice_input_engine')}
+                />
+              )}
               <SupportItem
                 title={t('settings.utility.tool_auto_approvals')}
                 icon={<ShieldCheck size={18} color="#FFF" />}
@@ -447,9 +466,23 @@ function SupportItem({
       }}
       onPress={onPress ? onPress : () => Linking.openURL(link ?? '')}>
       {icon}
-      <Text className="text-white text-lg flex-1">{title}</Text>
+      {/*
+        Every row stays one line tall. The title keeps its width (capped so a long translation still
+        leaves room) and the value gets what is left, truncated - a long value such as a speech
+        recognizer's name must never push the title onto more lines.
+      */}
+      <Text
+        numberOfLines={1}
+        className="text-white text-lg"
+        style={value ? { flexShrink: 0, maxWidth: '70%' } : { flex: 1 }}>
+        {title}
+      </Text>
       {value && (
-        <Text numberOfLines={1} style={{ color: '#9F9FA0' }} className="text-lg">
+        <Text
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={{ color: '#9F9FA0', flex: 1, minWidth: 0, textAlign: 'right' }}
+          className="text-lg">
           {value}
         </Text>
       )}

@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Preferenza LLM",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "Lingua dell'app",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "Strumenti speciali",
@@ -912,7 +921,8 @@
       "permission_message": "AnythingLLM ha bisogno dell'accesso al microfono per trascrivere il tuo discorso in un prompt.",
       "permission_required_title": "Accesso al microfono richiesto",
       "permission_required_message": "Abilita l'accesso al microfono nelle impostazioni del dispositivo per utilizzare la sintesi vocale.",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "Vettori del workspace cancellati",

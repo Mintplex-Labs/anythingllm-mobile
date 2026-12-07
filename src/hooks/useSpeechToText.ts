@@ -3,6 +3,8 @@ import { Alert, PermissionsAndroid, Platform } from 'react-native';
 import i18n from '@/i18n';
 import { showToast } from '@/utils/Notification';
 import { resolveSpeechLanguage } from '@/utils/speechLanguage';
+import { getSavedSpeechRecognizer } from '@/utils/speechRecognizer';
+import telemetry from '@/utils/Telemetry';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Voice, {
     SpeechResultsEvent,
@@ -41,6 +43,17 @@ const ANDROID_START_OPTIONS = {
     // the upstream module drops unknown extras.
     EXTRA_MASK_OFFENSIVE_WORDS: false,
 };
+
+/**
+ * Tell the user dictation failed, instead of the mic quietly doing nothing, and report it: an engine
+ * that will not serve us (eg. an OEM default recognizer) only shows up as an error code. Android only:
+ * iOS reports routine errors (eg. no speech detected) that the user does not need to hear about.
+ */
+function reportVoiceInputFailure(code: string, detail: string) {
+    if (Platform.OS !== 'android') return;
+    showToast(i18n.t('models.speech_to_text.recognizer_failed'), 'long');
+    telemetry.recordError(new Error(`[STT] recognizer error ${code}`), detail);
+}
 
 async function ensureMicPermission(): Promise<boolean> {
     if (Platform.OS !== 'android') return true;
@@ -119,6 +132,11 @@ export default function useSpeechToText(
     const segmentText = useRef('');
     // Recognizer language of the current session, named in the error when it is not available.
     const speechLanguage = useRef('');
+    // Whether a session is open and whether it has produced any text yet. The recognizer can still
+    // send an error after it delivered results or after we stopped it (eg. Google once the session
+    // closes); only an error that leaves the user with nothing at all is worth telling them about.
+    const sessionOpen = useRef(false);
+    const heardSpeech = useRef(false);
 
     const clearSilenceTimer = useCallback(() => {
         if (silenceTimer.current) {
@@ -128,6 +146,7 @@ export default function useSpeechToText(
     }, []);
 
     const stopListening = useCallback(async () => {
+        sessionOpen.current = false;
         clearSilenceTimer();
         try {
             await Voice.stop();
@@ -158,12 +177,14 @@ export default function useSpeechToText(
                 committedText.current = joinSegments(committedText.current, segmentText.current);
             }
             segmentText.current = text;
+            heardSpeech.current = true;
 
             onTranscriptRef.current(joinSegments(committedText.current, segmentText.current));
             resetSilenceTimer();
         }
 
         function finish() {
+            sessionOpen.current = false;
             clearSilenceTimer();
             volume.value = 0;
             setIsListening(false);
@@ -196,10 +217,15 @@ export default function useSpeechToText(
         }
 
         function onSpeechError(e: SpeechErrorEvent) {
+            const failedSession = sessionOpen.current && !heardSpeech.current;
             finish();
             const code = e.error?.code;
-            // "no-speech" / code 6 on Android means silence — not a real error
-            if (code === '6' || code === 'no-speech') return;
+            if (!failedSession) {
+                console.log('[STT] ignoring error after the session produced text or was stopped', e.error);
+                return;
+            }
+            // "no-speech" / code 6 on Android means silence, code 7 that nothing intelligible was said: not real errors
+            if (code === '6' || code === '7' || code === 'no-speech' || code === 'no-match') return;
             // "recognition busy" / code 8 means another recognizer is active
             if (code === '8' || code === 'recognition-busy') return;
             // Android: the recognizer does not support, or has not downloaded, the requested language
@@ -208,6 +234,7 @@ export default function useSpeechToText(
                 return;
             }
             console.warn('[STT] error', e.error);
+            reportVoiceInputFailure(code ?? 'unknown', e.error?.message ?? '');
         }
 
         function onSpeechVolumeChanged(e: SpeechVolumeChangeEvent) {
@@ -238,17 +265,27 @@ export default function useSpeechToText(
 
         committedText.current = '';
         segmentText.current = '';
+        heardSpeech.current = false;
+        // Open before start: a recognizer that cannot bind reports its error before start resolves.
+        sessionOpen.current = true;
 
         try {
             speechLanguage.current = await resolveSpeechLanguage();
+            // Unset uses Google's recognizer; our patch of @react-native-voice/voice falls back to the
+            // system default only when no Google recognizer is installed.
+            const recognizer = Platform.OS === 'android' ? await getSavedSpeechRecognizer() : null;
             await Voice.start(
                 speechLanguage.current,
-                Platform.OS === 'android' ? ANDROID_START_OPTIONS : undefined,
+                Platform.OS === 'android'
+                    ? { ...ANDROID_START_OPTIONS, ...(recognizer ? { RECOGNIZER_COMPONENT: recognizer } : {}) }
+                    : undefined,
             );
             setIsListening(true);
         } catch (err) {
             console.warn('[STT] failed to start', err);
+            sessionOpen.current = false;
             setIsListening(false);
+            reportVoiceInputFailure('start', String(err));
         }
     }, []);
 

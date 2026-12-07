@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Предпочтение LLM",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "Язык приложения",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "Специальные инструменты",
@@ -946,7 +955,8 @@
       "permission_message": "AnythingLLM требуется доступ к микрофону для транскрибирования вашей речи в подсказку.",
       "permission_required_title": "Требуется доступ к микрофону",
       "permission_required_message": "Включите доступ к микрофону в параметрах вашего устройства, чтобы использовать преобразование речи в текст.",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "Векторы рабочего пространства очищены",

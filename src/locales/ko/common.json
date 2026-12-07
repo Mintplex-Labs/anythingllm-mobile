@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "LLM 선호",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "앱 언어",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "특수 도구",
@@ -844,7 +853,8 @@
       "permission_message": "AnythingLLM은 음성을 프롬프트로 변환하기 위해 마이크 접근이 필요합니다.",
       "permission_required_title": "마이크 접근 필요",
       "permission_required_message": "음성-텍스트를 사용하려면 기기 설정에서 마이크 접근을 활성화하세요.",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "워크스페이스 벡터 지워짐",

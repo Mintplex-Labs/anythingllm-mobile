@@ -73,6 +73,14 @@
     "device_default": null,
     "changed": null
   },
+  "voice_input_engine": {
+    "title": null,
+    "description": null,
+    "automatic": null,
+    "system_default": null,
+    "none_installed": null,
+    "changed": null
+  },
   "settings": {
     "llm_preference": {
       "title": "Tùy chọn LLM",
@@ -80,7 +88,8 @@
     },
     "language": {
       "app_language": "Ngôn ngữ ứng dụng",
-      "voice_input_language": null
+      "voice_input_language": null,
+      "voice_input_engine": null
     },
     "special_tools": {
       "title": "Công cụ đặc biệt",
@@ -844,7 +853,8 @@
       "permission_message": "AnythingLLM cần quyền truy cập micrô để chuyển đổi bài phát biểu của bạn thành lời nhắc.",
       "permission_required_title": "Cần quyền truy cập micrô",
       "permission_required_message": "Kích hoạt quyền truy cập micrô trong cài đặt thiết bị của bạn để sử dụng chuyển đổi giọng nói thành văn bản.",
-      "language_unavailable": null
+      "language_unavailable": null,
+      "recognizer_failed": null
     },
     "attachments": {
       "vectors_cleared": "Vectơ không gian làm việc đã được xóa",

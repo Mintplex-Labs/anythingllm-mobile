@@ -35,7 +35,7 @@ import useLlmPreference from "@/hooks/useLLMPreference";
 import useSpeechToText from "@/hooks/useSpeechToText";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
-import { CTA_BLUE } from "@/utils/theme";
+import { ATTENTION_YELLOW, CTA_BLUE } from "@/utils/theme";
 
 /** Height of the "another chat is replying" notice between the input and the action menu */
 const REPLYING_ELSEWHERE_HEIGHT = 28;
@@ -319,8 +319,8 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
               accessibilityRole="button"
               style={{ height: REPLYING_ELSEWHERE_HEIGHT, paddingHorizontal: 20 }}
               className="flex justify-center">
-              <Text numberOfLines={1} className="text-sm" style={{ color: CTA_BLUE }}>
-                {t("chat.prompt_input.replying_elsewhere")}
+              <Text numberOfLines={1} className="text-sm" style={{ color: replyingElsewhere.awaitingApproval ? ATTENTION_YELLOW : CTA_BLUE }}>
+                {replyingElsewhere.awaitingApproval ? t("chat.prompt_input.approval_elsewhere") : t("chat.prompt_input.replying_elsewhere")}
               </Text>
             </TouchableOpacity>
           )}

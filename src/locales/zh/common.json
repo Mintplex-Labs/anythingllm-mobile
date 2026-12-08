@@ -390,7 +390,8 @@
       "stop_recording": "停止录制",
       "voice_input": "语音输入",
       "send_prompt": "发送提示",
-      "replying_elsewhere": null
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "文件",
@@ -808,8 +809,10 @@
     "rename_thread_placeholder": "输入新的线程名称",
     "open": null,
     "open_unread": null,
+    "open_needs_approval": null,
     "thread_replying": null,
-    "thread_unread": null
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "从 Hugging Face 添加模型",
@@ -1402,7 +1405,9 @@
       "ready_title": "回复已准备好",
       "failed_title": "回复失败",
       "ready_body": "您的回复已准备好。",
-      "failed_body": "您的回复无法完成。点击查看发生了什么。"
+      "failed_body": "您的回复无法完成。点击查看发生了什么。",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} 已完成",

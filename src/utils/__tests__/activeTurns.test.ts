@@ -7,6 +7,7 @@ function makeTurn(overrides: Partial<ActiveChatTurn> = {}): ActiveChatTurn {
         threadSlug: 'thread-a',
         chat: { uuid: 'turn-1', prompt: 'hi', response: { textResponse: '' } } as any,
         provider: {},
+        awaitingApproval: false,
         abort: jest.fn(),
         ...overrides,
     };

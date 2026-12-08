@@ -18,6 +18,11 @@ export type ActiveChatTurn = {
      * which replies on the remote instance and holds no local provider.
      */
     provider: unknown;
+    /**
+     * The reply is paused on a tool approval only the user can answer. It waits for as long as it
+     * takes - the drawer flags the thread so the user knows it needs them.
+     */
+    awaitingApproval: boolean;
     /** Stops the model and discards the reply */
     abort: () => void;
 };
@@ -57,6 +62,13 @@ export class ActiveChatTurns {
         const turn = this.turns.get(threadSlug);
         if (!turn || turn.uuid !== uuid) return;
         turn.provider = provider;
+        this.listChanged();
+    }
+
+    setAwaitingApproval(threadSlug: string, uuid: string, awaitingApproval: boolean) {
+        const turn = this.turns.get(threadSlug);
+        if (!turn || turn.uuid !== uuid || turn.awaitingApproval === awaitingApproval) return;
+        turn.awaitingApproval = awaitingApproval;
         this.listChanged();
     }
 

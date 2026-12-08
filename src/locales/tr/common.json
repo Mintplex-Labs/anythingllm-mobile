@@ -402,7 +402,8 @@
       "stop_recording": "Kaydı durdur",
       "voice_input": "Ses Girişi",
       "send_prompt": "İstemi gönder",
-      "replying_elsewhere": null
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "Dosyalar",
@@ -841,8 +842,10 @@
     "rename_thread_placeholder": "Yeni iş parçacığı adını girin",
     "open": null,
     "open_unread": null,
+    "open_needs_approval": null,
     "thread_replying": null,
-    "thread_unread": null
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Hugging Face'den bir model ekleyin",
@@ -1448,7 +1451,9 @@
       "ready_title": "Yanıt hazır",
       "failed_title": "Yanıtlanamadı",
       "ready_body": "Yanıtınız hazır.",
-      "failed_body": "Yanıtınız tamamlanamadı. Detayları görmek için tıklayın."
+      "failed_body": "Yanıtınız tamamlanamadı. Detayları görmek için tıklayın.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} tamamlandi",

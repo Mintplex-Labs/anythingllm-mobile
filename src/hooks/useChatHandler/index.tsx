@@ -417,8 +417,34 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             });
         };
 
+        // Keep the screen on while the reply generates - but not while it is paused on a tool approval,
+        // which waits for the user however long they take (the approval card keeps the screen on while
+        // they are looking at it).
+        let keepingAwake = false;
+        const keepAwake = (on: boolean) => {
+            if (on === keepingAwake) return;
+            keepingAwake = on;
+            if (on) activateKeepAwake();
+            else deactivateKeepAwake();
+        };
+        let awaitingApproval = false;
+        const syncApprovalWait = () => {
+            if (turn.awaitingApproval === awaitingApproval) return;
+            awaitingApproval = turn.awaitingApproval;
+            try {
+                keepAwake(!awaitingApproval);
+            } catch (err) {
+                debug('Error updating keep awake around a tool approval', err);
+            }
+            if (ephemeral) return;
+            // Flag the thread in the drawer, and buzz the user if the phone is locked - nothing
+            // times the request out while they are away, so they need to know it is waiting.
+            ActiveChatTurns.setAwaitingApproval(thread.slug, turn.uuid, awaitingApproval);
+            if (awaitingApproval) PushNotifications.notifyChatNeedsApproval({ workspaceName: workspace?.name, route: { wsSlug: workspace.slug, threadSlug: thread.slug } });
+        };
+
         try {
-            activateKeepAwake();
+            keepAwake(true);
             debug('Creating new chat', turn.uuid);
             if (ephemeral) upsertChat(turn.snapshot());
             else ActiveChatTurns.begin({
@@ -427,6 +453,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
                 threadSlug: thread.slug,
                 chat: turn.snapshot(),
                 provider: holdsProvider ? llmProvider : null,
+                awaitingApproval: false,
                 abort: () => abortController.abort(),
             });
             uiStore.emitter.emit(CHAT_HANDLER_EVENTS.NEW_CHAT_STARTED, { uuid: turn.uuid });
@@ -437,6 +464,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             const handleStreamEvent = (event: IStreamEvent, data: IStreamResponse) => {
                 const { changed, immediate } = turn.applyEvent(event, data);
                 if (changed) scheduleFlush(immediate);
+                syncApprovalWait();
             };
 
             // Establish the caller as the local provider
@@ -519,7 +547,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             if (!ephemeral) ActiveChatTurns.end(thread.slug, turn.uuid, endedWith);
             if (abortControllerRef.current === abortController) abortControllerRef.current = null;
             if (holdsProvider) llmProvider.attachAbortSignal(null);
-            deactivateKeepAwake();
+            keepAwake(false);
         }
     }, [thread, upsertChat, removeChat, llmProvider, concludeChat, isRemote, workspace, ephemeral, remoteThreadSlug, isBlocked]);
 

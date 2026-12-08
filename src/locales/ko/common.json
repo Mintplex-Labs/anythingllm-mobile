@@ -390,7 +390,8 @@
       "stop_recording": "녹음 중지",
       "voice_input": "음성 입력",
       "send_prompt": "프롬프트 전송",
-      "replying_elsewhere": null
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "파일",
@@ -808,8 +809,10 @@
     "rename_thread_placeholder": "새 스레드 이름 입력",
     "open": null,
     "open_unread": null,
+    "open_needs_approval": null,
     "thread_replying": null,
-    "thread_unread": null
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Hugging Face에서 모델 추가",
@@ -1402,7 +1405,9 @@
       "ready_title": "답변 준비됨",
       "failed_title": "답변 실패",
       "ready_body": "답변이 준비되었습니다.",
-      "failed_body": "답변을 완료할 수 없습니다. 무엇이 잘못되었는지 보려면 탭하세요."
+      "failed_body": "답변을 완료할 수 없습니다. 무엇이 잘못되었는지 보려면 탭하세요.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} 완료",

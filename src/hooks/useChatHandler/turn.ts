@@ -74,6 +74,11 @@ export default class AssistantTurn {
         return this.chat.uuid as string;
     }
 
+    /** Whether the reply is paused on a tool approval the user has not answered yet */
+    get awaitingApproval(): boolean {
+        return this.activity.some((node) => node.type === 'toolApproval' && node.approved === null);
+    }
+
     /**
      * Stamps `endedAt` on thought/status nodes that are still open. Tool calls and
      * approval requests are left alone - they close when their result arrives so

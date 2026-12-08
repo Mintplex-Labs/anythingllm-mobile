@@ -402,7 +402,8 @@
       "stop_recording": "Aufnahme beenden",
       "voice_input": "Spracheingabe",
       "send_prompt": "Eingabeaufforderung senden",
-      "replying_elsewhere": null
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "Dateien",
@@ -841,8 +842,10 @@
     "rename_thread_placeholder": "Geben Sie einen neuen Thread-Namen ein",
     "open": null,
     "open_unread": null,
+    "open_needs_approval": null,
     "thread_replying": null,
-    "thread_unread": null
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Fügen Sie ein Modell von Hugging Face hinzu",
@@ -1448,7 +1451,9 @@
       "ready_title": "Antwort bereit",
       "failed_title": "Antwort fehlgeschlagen",
       "ready_body": "Ihre Antwort ist bereit.",
-      "failed_body": "Ihre Antwort konnte nicht abgeschlossen werden. Tippen Sie, um zu sehen, was passiert ist."
+      "failed_body": "Ihre Antwort konnte nicht abgeschlossen werden. Tippen Sie, um zu sehen, was passiert ist.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} fertig",

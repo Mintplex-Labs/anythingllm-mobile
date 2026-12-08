@@ -402,7 +402,8 @@
       "stop_recording": "Stop recording",
       "voice_input": "Voice input",
       "send_prompt": "Send prompt",
-      "replying_elsewhere": "Another chat is still replying. Tap to view it."
+      "replying_elsewhere": "Another chat is still replying. Tap to view it.",
+      "approval_elsewhere": "Another chat is waiting for your approval. Tap to view it."
     },
     "files": {
       "title": "Files",
@@ -841,8 +842,10 @@
     "rename_thread_placeholder": "Enter new thread name",
     "open": "Open workspaces",
     "open_unread": "Open workspaces, a reply is waiting",
+    "open_needs_approval": "Open workspaces, a chat is waiting for your approval",
     "thread_replying": "{{name}}, replying",
-    "thread_unread": "{{name}}, new reply"
+    "thread_unread": "{{name}}, new reply",
+    "thread_needs_approval": "{{name}}, waiting for your approval"
   },
   "hf_import": {
     "title": "Add a model from Hugging Face",
@@ -1448,7 +1451,9 @@
       "ready_title": "Reply ready",
       "failed_title": "Reply failed",
       "ready_body": "Your reply is ready.",
-      "failed_body": "Your reply could not be completed. Tap to see what happened."
+      "failed_body": "Your reply could not be completed. Tap to see what happened.",
+      "approval_title": "Approval needed",
+      "approval_body": "A chat is waiting for your approval before it can continue. Tap to review it."
     },
     "scheduled_job": {
       "finished_title": "{{name}} finished",

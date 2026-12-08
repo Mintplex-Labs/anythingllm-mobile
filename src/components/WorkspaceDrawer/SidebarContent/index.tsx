@@ -30,6 +30,9 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
   const unreadThreads = useUnreadThreads();
   const activeTurns = useActiveChatTurns();
   const replyingThreads = React.useMemo(() => new Set(activeTurns.map((turn) => turn.threadSlug)), [activeTurns]);
+  // Replies paused on a tool approval - they wait for the user, so they get their own marker
+  const approvalThreads = React.useMemo(() => new Set(activeTurns.filter((turn) => turn.awaitingApproval).map((turn) => turn.threadSlug)), [activeTurns]);
+  const approvalWorkspaces = React.useMemo(() => new Set(activeTurns.filter((turn) => turn.awaitingApproval).map((turn) => turn.workspaceSlug)), [activeTurns]);
 
   const goToScheduledJobs = () => {
     uiStore.emitter.emit(uiStore.globalEvents.REDIRECT, {
@@ -137,6 +140,8 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
                   unreadThreads={unreadThreads.threads}
                   hasUnread={unreadThreads.workspaces.has(ws.slug)}
                   replyingThreads={replyingThreads}
+                  approvalThreads={approvalThreads}
+                  needsApproval={approvalWorkspaces.has(ws.slug)}
                 />
               ))}
             </DrawerContentScrollView>

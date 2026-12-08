@@ -390,7 +390,8 @@
       "stop_recording": "Dừng ghi",
       "voice_input": "Nhập giọng nói",
       "send_prompt": "Gửi lời nhắc",
-      "replying_elsewhere": null
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "Tệp",
@@ -808,8 +809,10 @@
     "rename_thread_placeholder": "Nhập tên luồng mới",
     "open": null,
     "open_unread": null,
+    "open_needs_approval": null,
     "thread_replying": null,
-    "thread_unread": null
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Thêm mô hình từ Hugging Face",
@@ -1402,7 +1405,9 @@
       "ready_title": "Câu trả lời sẵn sàng",
       "failed_title": "Câu trả lời thất bại",
       "ready_body": "Câu trả lời của bạn sẵn sàng.",
-      "failed_body": "Câu trả lời của bạn không thể hoàn thành. Nhấn để xem chuyện gì đã xảy ra."
+      "failed_body": "Câu trả lời của bạn không thể hoàn thành. Nhấn để xem chuyện gì đã xảy ra.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} đã hoàn thành",

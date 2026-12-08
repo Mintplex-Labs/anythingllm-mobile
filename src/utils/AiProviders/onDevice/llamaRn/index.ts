@@ -66,6 +66,9 @@ export default class LlamaRnWrapper {
   /** Prompt-processing batch size. Larger batches are faster but use more memory. */
   static N_BATCH = 512;
 
+  /** How often a stopped round re-sends the stop until llama.rn returns - see `runCompletionUnlocked`. */
+  static STOP_REASSERT_INTERVAL_MS = 250;
+
   /**
    * Share of the context window kept free for the model's answer when trimming history.
    * With a 1024 token window we keep ~350 tokens for the response.
@@ -642,7 +645,15 @@ export default class LlamaRnWrapper {
     // The user may have stopped while the model was loading or the prompt was being fitted -
     // never start generating in that case. Once generating, an abort interrupts the native loop.
     throwIfAborted(signal);
-    const onAbort = () => { this.stop().catch((e) => this.log('Failed to stop generation on abort', e)); };
+    // `completion()` formats the chat (async, slow on low-end CPUs) before the native round starts,
+    // and starting it clears llama.rn's stop flag - a stop landing in that window is lost and the
+    // whole reply generates anyway. Keep re-sending it (a cheap flag set) until the round returns.
+    let stopTimer: ReturnType<typeof setInterval> | null = null;
+    const sendStop = () => { this.stop().catch((e) => this.log('Failed to stop generation on abort', e)); };
+    const onAbort = () => {
+      sendStop();
+      stopTimer = setInterval(sendStop, LlamaRnWrapper.STOP_REASSERT_INTERVAL_MS);
+    };
     signal?.addEventListener('abort', onAbort, { once: true });
 
     this.isGenerating = true;
@@ -662,6 +673,7 @@ export default class LlamaRnWrapper {
       );
       return { ...result, cappedByContext };
     } finally {
+      if (stopTimer) clearInterval(stopTimer);
       this.isGenerating = false;
       signal?.removeEventListener('abort', onAbort);
       this.keepAlive();

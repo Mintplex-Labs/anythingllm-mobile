@@ -138,6 +138,12 @@
       "star_github": "Gwiazdka na GitHubie",
       "join_community": "Dołącz do dyskusji"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "Narzędzia",
       "anonymous_telemetry": "Anonimowa telemetria",

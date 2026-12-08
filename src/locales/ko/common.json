@@ -138,6 +138,12 @@
       "star_github": "GitHub에서 별 추가",
       "join_community": "토론에 참여"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "유틸리티",
       "anonymous_telemetry": "익명 원격 분석",

@@ -323,6 +323,75 @@ export function MainView({ goToPage }: MainViewProps) {
           <View className="w-full flex flex-col" style={{ gap: 12 }}>
             <View className="flex flex-row items-end justify-between">
               <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+                {t('settings.voice.title')}
+              </Text>
+            </View>
+            <View
+              className="flex flex-col"
+              style={{
+                backgroundColor: '#1B1B1E',
+                padding: 14,
+                gap: 12,
+                borderRadius: 8,
+              }}>
+              {/* Dictation language - follows the device unless picked, independent of the UI language */}
+              <SupportItem
+                title={t('settings.language.voice_input_language')}
+                icon={<Microphone size={18} color="#FFF" />}
+                value={
+                  speechLanguage === undefined
+                    ? undefined
+                    : speechLanguage === null
+                      ? t('voice_input_language.device_default')
+                      : findSpeechLanguage(speechLanguage)?.nativeName ?? speechLanguage
+                }
+                onPress={() => goToPage('voice_input_language')}
+                borderBottom={Platform.OS === 'android'}
+              />
+              {/* Speech recognizer - Android only, Google's unless picked */}
+              {Platform.OS === 'android' && (
+                <SupportItem
+                  title={t('settings.language.voice_input_engine')}
+                  icon={<Waveform size={18} color="#FFF" />}
+                  value={speechEngine === undefined ? undefined : speechEngine ?? t('voice_input_engine.automatic')}
+                  onPress={() => goToPage('voice_input_engine')}
+                  borderBottom={false}
+                />
+              )}
+            </View>
+          </View>
+
+          <View className="w-full flex flex-col" style={{ gap: 12 }}>
+            <View className="flex flex-row items-end justify-between">
+              <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+                {t('settings.tool_calling.title')}
+              </Text>
+            </View>
+            <View
+              className="flex flex-col"
+              style={{
+                backgroundColor: '#1B1B1E',
+                padding: 14,
+                gap: 12,
+                borderRadius: 8,
+              }}>
+              <SupportItem
+                title={t('settings.utility.tool_limits')}
+                icon={<Wrench size={18} color="#FFF" />}
+                onPress={() => goToPage('tool_limits')}
+              />
+              <SupportItem
+                title={t('settings.utility.tool_auto_approvals')}
+                icon={<ShieldCheck size={18} color="#FFF" />}
+                onPress={() => goToPage('tool_auto_approvals')}
+                borderBottom={false}
+              />
+            </View>
+          </View>
+
+          <View className="w-full flex flex-col" style={{ gap: 12 }}>
+            <View className="flex flex-row items-end justify-between">
+              <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
                 {t('settings.utility.title')}
               </Text>
             </View>
@@ -340,38 +409,6 @@ export function MainView({ goToPage }: MainViewProps) {
                 icon={<Translate size={18} color="#FFF" />}
                 value={activeLanguage?.nativeName}
                 onPress={() => goToPage('language')}
-              />
-              {/* Dictation language - follows the device unless picked, independent of the UI language */}
-              <SupportItem
-                title={t('settings.language.voice_input_language')}
-                icon={<Microphone size={18} color="#FFF" />}
-                value={
-                  speechLanguage === undefined
-                    ? undefined
-                    : speechLanguage === null
-                      ? t('voice_input_language.device_default')
-                      : findSpeechLanguage(speechLanguage)?.nativeName ?? speechLanguage
-                }
-                onPress={() => goToPage('voice_input_language')}
-              />
-              {/* Speech recognizer - Android only, Google's unless picked */}
-              {Platform.OS === 'android' && (
-                <SupportItem
-                  title={t('settings.language.voice_input_engine')}
-                  icon={<Waveform size={18} color="#FFF" />}
-                  value={speechEngine === undefined ? undefined : speechEngine ?? t('voice_input_engine.automatic')}
-                  onPress={() => goToPage('voice_input_engine')}
-                />
-              )}
-              <SupportItem
-                title={t('settings.utility.tool_limits')}
-                icon={<Wrench size={18} color="#FFF" />}
-                onPress={() => goToPage('tool_limits')}
-              />
-              <SupportItem
-                title={t('settings.utility.tool_auto_approvals')}
-                icon={<ShieldCheck size={18} color="#FFF" />}
-                onPress={() => goToPage('tool_auto_approvals')}
               />
               <SupportItem
                 title={t('settings.utility.anonymous_telemetry')}

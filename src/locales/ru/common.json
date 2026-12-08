@@ -138,6 +138,12 @@
       "star_github": "Звёздочка на GitHub",
       "join_community": "Присоединиться к обсуждению"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "Утилиты",
       "anonymous_telemetry": "Анонимная телеметрия",

@@ -14,7 +14,7 @@ interface ToolLimitsProps {
 }
 
 /**
- * Settings > Utility > Tool limits: the most tools offered to the model in one reply, set apart
+ * Settings > Tool calling > Tool limits: the most tools offered to the model in one reply, set apart
  * for cloud providers and on-device models. With more tools enabled than the limit, only the most
  * relevant ones for the prompt are offered. Applies to every workspace and saves as it is typed.
  */

@@ -413,7 +413,8 @@
       "stop_generating": "Arrêter la génération",
       "stop_recording": "Arrêter l'enregistrement",
       "voice_input": "Entrée vocale",
-      "send_prompt": "Envoyer l'invite"
+      "send_prompt": "Envoyer l'invite",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "Fichiers",
@@ -447,6 +448,7 @@
     },
     "errors": {
       "processing": "Erreur lors du traitement du chat",
+      "model_busy": null,
       "timed_out": "La demande a expiré avant la réception d'une réponse. La connexion peut être perdue.",
       "show_more": "Afficher plus",
       "show_less": "Afficher moins"
@@ -869,7 +871,11 @@
     "delete_workspace_message": "Êtes-vous sûr de vouloir supprimer cet espace de travail ? Tous les fils seront perdus.",
     "delete_workspace_message_remote": "Êtes-vous sûr de vouloir supprimer cet espace de travail ? Tous les fils seront perdus.\n\nCela ne supprimera pas l'espace de travail dans votre instance distante.",
     "rename_thread": "Renommer le fil",
-    "rename_thread_placeholder": "Entrez le nouveau nom du fil"
+    "rename_thread_placeholder": "Entrez le nouveau nom du fil",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "Ajouter un modèle à partir de Hugging Face",

@@ -401,7 +401,8 @@
       "stop_generating": "Oluşturmayı durdur",
       "stop_recording": "Kaydı durdur",
       "voice_input": "Ses Girişi",
-      "send_prompt": "İstemi gönder"
+      "send_prompt": "İstemi gönder",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "Dosyalar",
@@ -434,6 +435,7 @@
     },
     "errors": {
       "processing": "Sohbet işlemede hata",
+      "model_busy": null,
       "timed_out": "Bir yanıt alınmadan istek zaman aşımına uğradı. Bağlantı kaybolmuş olabilir.",
       "show_more": "Daha fazla",
       "show_less": "Daha az göster"
@@ -836,7 +838,11 @@
     "delete_workspace_message": "Bu çalışma alanını silmek istediğinizden emin misiniz? Tüm iş parçacıkları kaybedilecektir.",
     "delete_workspace_message_remote": "Bu çalışma alanını silmek istediğinizden emin misiniz? Tüm iş parçacıkları kaybedilecektir.\n\nBu, uzak örneğinizde çalışma alanını silmeyecektir.",
     "rename_thread": "İş Parçacığını Yeniden Adlandır",
-    "rename_thread_placeholder": "Yeni iş parçacığı adını girin"
+    "rename_thread_placeholder": "Yeni iş parçacığı adını girin",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "Hugging Face'den bir model ekleyin",

@@ -2,6 +2,16 @@ import { schemaMigrations, addColumns, createTable } from '@nozbe/watermelondb/S
 
 export default schemaMigrations({
   migrations: [
+    // v6 -> v7: unread marker for threads whose reply finished while they were not open
+    {
+      toVersion: 7,
+      steps: [
+        addColumns({
+          table: 'workspace_threads',
+          columns: [{ name: 'unread_at', type: 'number', isOptional: true }],
+        }),
+      ],
+    },
     // v5 -> v6: per-workspace agent tool call cap (null = provider type default, 0 = no limit)
     {
       toVersion: 6,

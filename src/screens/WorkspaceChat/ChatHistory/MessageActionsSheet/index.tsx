@@ -38,7 +38,9 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
-  const { isWorking, isRemote, deleteChat, retryChat } = useChatHandlerContext();
+  const { isWorking, isRemote, deleteChat, retryChat, replyingElsewhere } = useChatHandlerContext();
+  // Retry resends right away - wait for this thread's reply, or one generating in another thread
+  const cannotRetry = isWorking || !!replyingElsewhere;
   const [focused, setFocused] = useState<MessageActionsFocusEvent | null>(null);
   const [forking, setForking] = useState(false);
 
@@ -80,7 +82,7 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
   };
 
   const handleRetry = () => {
-    if (!focused?.chat.uuid || isWorking) return;
+    if (!focused?.chat.uuid || cannotRetry) return;
     const { uuid } = focused.chat;
     dismiss();
     // Fire after dismiss so the sheet animation is not blocked by the model spinning up.
@@ -154,8 +156,8 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
           <MenuRow
             icon={<ArrowClockwise size={22} color="#FFF" />}
             title={t('common.retry')}
-            description={isWorking ? t('chat.message_actions.retry_wait') : t('chat.message_actions.retry_description')}
-            disabled={isWorking}
+            description={cannotRetry ? t('chat.message_actions.retry_wait') : t('chat.message_actions.retry_description')}
+            disabled={cannotRetry}
             onPress={handleRetry}
             trailing={null}
           />

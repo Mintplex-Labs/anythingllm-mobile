@@ -389,7 +389,8 @@
       "stop_generating": "停止生成",
       "stop_recording": "停止录制",
       "voice_input": "语音输入",
-      "send_prompt": "发送提示"
+      "send_prompt": "发送提示",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "文件",
@@ -421,6 +422,7 @@
     },
     "errors": {
       "processing": "处理聊天时出错",
+      "model_busy": null,
       "timed_out": "在收到响应之前请求超时。连接可能丢失。",
       "show_more": "显示更多",
       "show_less": "显示更少"
@@ -803,7 +805,11 @@
     "delete_workspace_message": "您确定要删除此工作区吗？所有线程将丢失。",
     "delete_workspace_message_remote": "您确定要删除此工作区吗？所有线程将丢失。\n\n这不会删除您的远程实例中的工作区。",
     "rename_thread": "重命名线程",
-    "rename_thread_placeholder": "输入新的线程名称"
+    "rename_thread_placeholder": "输入新的线程名称",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "从 Hugging Face 添加模型",

@@ -389,7 +389,8 @@
       "stop_generating": "生成を停止",
       "stop_recording": "録音を停止",
       "voice_input": "音声入力",
-      "send_prompt": "プロンプトを送信"
+      "send_prompt": "プロンプトを送信",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "ファイル",
@@ -421,6 +422,7 @@
     },
     "errors": {
       "processing": "チャット処理エラー",
+      "model_busy": null,
       "timed_out": "応答が受信される前にリクエストがタイムアウトしました。接続が失われている可能性があります。",
       "show_more": "詳細を見る",
       "show_less": "詳細を表示しない"
@@ -803,7 +805,11 @@
     "delete_workspace_message": "このワークスペースを削除してもよろしいですか？すべてのスレッドが失われます。",
     "delete_workspace_message_remote": "このワークスペースを削除してもよろしいですか？すべてのスレッドが失われます。\n\nこれはリモートインスタンスのワークスペースを削除しません。",
     "rename_thread": "スレッドの名前を変更",
-    "rename_thread_placeholder": "新しいスレッド名を入力"
+    "rename_thread_placeholder": "新しいスレッド名を入力",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "Hugging Faceからモデルを追加",

@@ -308,7 +308,7 @@ function CardBody({ session, mode, onModeChange, switching, selectedText, dismis
     const savedCount = chats.filter((chat) => !chat.isLoading).length;
     const lastChat = chats[chats.length - 1];
     const lastReply = lastChat && !lastChat.isLoading && lastChat.type !== 'error' ? (lastChat.response?.textResponse || '').trim() : '';
-    const actionsDisabled = chatHandler.promptDisabled || switching;
+    const actionsDisabled = chatHandler.promptDisabled || !!chatHandler.replyingElsewhere || switching;
 
     // Leaving mid-reply stops the model first - an aborted turn is never saved, so every further token
     // would be wasted. (The chat handler aborts on unmount as well, as a backstop.)

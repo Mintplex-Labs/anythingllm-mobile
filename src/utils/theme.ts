@@ -15,6 +15,9 @@ const md3BaseColors: Partial<MD3BaseColors> = {
   error: '#FF653F',
 };
 
+/** Accent for calls to action and for the dots and spinners that flag something new */
+export const CTA_BLUE = '#84CAFF';
+
 const AnythingLLMColors = (_isDark: boolean = false) => {
   // TODO: add light theme colors
   const darkThemeColors = {
@@ -25,7 +28,7 @@ const AnythingLLMColors = (_isDark: boolean = false) => {
     background: {
       primary: '#000000',
       secondary: '#111111',
-      ctaBlue: '#84CAFF',
+      ctaBlue: CTA_BLUE,
       ctaBlueProgressBar: '#7cd4fd',
       ctaLightBlue: '#36bffa',
     },

@@ -425,7 +425,8 @@
       "stop_generating": "Zatrzymaj generowanie",
       "stop_recording": "Zatrzymaj nagrywanie",
       "voice_input": "Wejście głosowe",
-      "send_prompt": "Wyślij podpowiedź"
+      "send_prompt": "Wyślij podpowiedź",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "Pliki",
@@ -460,6 +461,7 @@
     },
     "errors": {
       "processing": "Błąd podczas przetwarzania czatu",
+      "model_busy": null,
       "timed_out": "Żądanie upłynęło przed otrzymaniem odpowiedzi. Połączenie mogło zostać utracone.",
       "show_more": "Pokaż więcej",
       "show_less": "Pokaż mniej"
@@ -902,7 +904,11 @@
     "delete_workspace_message": "Czy na pewno chcesz usunąć ten obszar roboczy? Wszystkie wątki zostaną utracone.",
     "delete_workspace_message_remote": "Czy na pewno chcesz usunąć ten obszar roboczy? Wszystkie wątki zostaną utracone.\n\nTo nie usunie obszaru roboczego w Twojej instancji zdalnej.",
     "rename_thread": "Zmień nazwę wątku",
-    "rename_thread_placeholder": "Wprowadź nową nazwę wątku"
+    "rename_thread_placeholder": "Wprowadź nową nazwę wątku",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "Dodaj model z Hugging Face",

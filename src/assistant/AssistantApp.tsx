@@ -315,7 +315,7 @@ function AssistantBody({ session, preferences, dismissRef, onStartedChange, save
     const started = chats.length > 0;
     useEffect(() => { onStartedChange(started); }, [started, onStartedChange]);
     savedRef.current = chats.filter((chat) => !chat.isLoading).length;
-    const disabled = chatHandler.promptDisabled || sending;
+    const disabled = chatHandler.promptDisabled || !!chatHandler.replyingElsewhere || sending;
 
     useEffect(() => {
         let cancelled = false;

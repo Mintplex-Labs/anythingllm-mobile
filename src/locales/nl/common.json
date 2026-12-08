@@ -401,7 +401,8 @@
       "stop_generating": "Stoppen met genereren",
       "stop_recording": "Stop met opnemen",
       "voice_input": "Spraakinvoer",
-      "send_prompt": "Prompt verzenden"
+      "send_prompt": "Prompt verzenden",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "Bestanden",
@@ -434,6 +435,7 @@
     },
     "errors": {
       "processing": "Fout bij chatverwerking",
+      "model_busy": null,
       "timed_out": "Het verzoek is verlopen voordat een respons werd ontvangen. De verbinding kan verloren zijn.",
       "show_more": "Meer zien",
       "show_less": "Minder weergeven"
@@ -836,7 +838,11 @@
     "delete_workspace_message": "Weet je zeker dat je deze werkruimte wilt verwijderen? Alle draadje gaat verloren.",
     "delete_workspace_message_remote": "Weet je zeker dat je deze werkruimte wilt verwijderen? Alle draadje gaat verloren.\n\nDit zal de werkruimte in je externe instantie niet verwijderen.",
     "rename_thread": "Draadje hernoemen",
-    "rename_thread_placeholder": "Voer nieuwe draadjenaam in"
+    "rename_thread_placeholder": "Voer nieuwe draadjenaam in",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "Voeg een model van Hugging Face toe",

@@ -389,7 +389,8 @@
       "stop_generating": "Dừng tạo",
       "stop_recording": "Dừng ghi",
       "voice_input": "Nhập giọng nói",
-      "send_prompt": "Gửi lời nhắc"
+      "send_prompt": "Gửi lời nhắc",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "Tệp",
@@ -421,6 +422,7 @@
     },
     "errors": {
       "processing": "Lỗi xử lý trò chuyện",
+      "model_busy": null,
       "timed_out": "Yêu cầu hết thời gian chờ trước khi nhận được phản hồi. Kết nối có thể đã mất.",
       "show_more": "Xem thêm",
       "show_less": "Hiển thị ít hơn"
@@ -803,7 +805,11 @@
     "delete_workspace_message": "Bạn có chắc chắn muốn xóa không gian làm việc này không? Tất cả các luồng sẽ bị mất.",
     "delete_workspace_message_remote": "Bạn có chắc chắn muốn xóa không gian làm việc này không? Tất cả các luồng sẽ bị mất.\n\nĐiều này sẽ không xóa không gian làm việc trong phiên bản từ xa của bạn.",
     "rename_thread": "Đổi tên luồng",
-    "rename_thread_placeholder": "Nhập tên luồng mới"
+    "rename_thread_placeholder": "Nhập tên luồng mới",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "Thêm mô hình từ Hugging Face",

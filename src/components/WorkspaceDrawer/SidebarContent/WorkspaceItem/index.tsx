@@ -1,3 +1,4 @@
+import UnreadDot from '@/components/UnreadDot';
 import { View, Text, Alert, TextInput, Modal, TouchableOpacity, KeyboardAvoidingView, Platform } from "react-native";
 import { SquaresFour, CaretUp, Laptop, Cloud } from "phosphor-react-native";
 import { Fragment, useEffect, useState } from "react";
@@ -13,10 +14,16 @@ interface IWorkspaceItem {
   workspace: any;
   isActive?: boolean;
   currentThreadSlug: string | null;
+  /** Threads with a reply the user has not opened yet */
+  unreadThreads: Set<string>;
+  /** Whether any thread of this workspace is in `unreadThreads` */
+  hasUnread: boolean;
+  /** Threads generating a reply right now */
+  replyingThreads: Set<string>;
 }
 
 const eventEmitter = new NativeEventEmitter();
-function WorkspaceItem({ workspace, isActive = false, currentThreadSlug }: IWorkspaceItem) {
+function WorkspaceItem({ workspace, isActive = false, currentThreadSlug, unreadThreads, hasUnread, replyingThreads }: IWorkspaceItem) {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const _activeThreadIdx = workspace.threads?.findIndex((t: any) => t.slug === currentThreadSlug);
@@ -135,6 +142,7 @@ function WorkspaceItem({ workspace, isActive = false, currentThreadSlug }: IWork
           workspace={workspace}
           isActive={isActive}
           isExpanded={isExpanded}
+          hasUnread={hasUnread}
           onClick={() => setIsExpanded(!isExpanded)}
           handleWorkspaceDelete={handleWorkspaceDelete}
         />
@@ -146,6 +154,8 @@ function WorkspaceItem({ workspace, isActive = false, currentThreadSlug }: IWork
             handleThreadDelete={handleThreadDelete}
             setThreadSlug={setThreadSlug}
             setIsRenameModalVisible={setIsRenameModalVisible}
+            unreadThreads={unreadThreads}
+            replyingThreads={replyingThreads}
           />
         )}
       </View>
@@ -195,11 +205,12 @@ interface IWorkspaceHeader {
   workspace: any;
   isActive: boolean;
   isExpanded: boolean;
+  hasUnread: boolean;
   onClick: () => void;
   handleWorkspaceDelete: () => void;
 }
 
-function WorkspaceHeader({ workspace, isActive, isExpanded, onClick, handleWorkspaceDelete }: IWorkspaceHeader) {
+function WorkspaceHeader({ workspace, isActive, isExpanded, hasUnread, onClick, handleWorkspaceDelete }: IWorkspaceHeader) {
   const WorkspaceIcon = workspace.isRemote ? (workspace.remoteConfig.platform === 'desktop' ? Laptop : Cloud) : SquaresFour;
   return (
     <TouchableOpacity
@@ -217,8 +228,12 @@ function WorkspaceHeader({ workspace, isActive, isExpanded, onClick, handleWorks
           {workspace.name}
         </Text>
       </View>
-      <View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }} className={`flex items-center justify-center`}>
-        <CaretUp size={14} color='#FFF' weight="bold" />
+      <View className='flex flex-row items-center' style={{ gap: 8 }}>
+        {/* Collapsed workspaces still say a reply is waiting in one of their threads */}
+        {hasUnread && !isExpanded && <UnreadDot />}
+        <View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }} className={`flex items-center justify-center`}>
+          <CaretUp size={14} color='#FFF' weight="bold" />
+        </View>
       </View>
     </TouchableOpacity >
   );
@@ -231,8 +246,10 @@ interface IWorkspaceThreadsContainer {
   handleThreadDelete: (slug: string) => void;
   setThreadSlug: (slug: string) => void;
   setIsRenameModalVisible: (visible: boolean) => void;
+  unreadThreads: Set<string>;
+  replyingThreads: Set<string>;
 }
-function WorkspaceThreadsContainer({ workspace, activeThreadIdx, setActiveThreadIdx, handleThreadDelete, setThreadSlug, setIsRenameModalVisible }: IWorkspaceThreadsContainer) {
+function WorkspaceThreadsContainer({ workspace, activeThreadIdx, setActiveThreadIdx, handleThreadDelete, setThreadSlug, setIsRenameModalVisible, unreadThreads, replyingThreads }: IWorkspaceThreadsContainer) {
   const navigation = useNavigation();
 
   // Note: this used to subscribe to REDIRECT and call removeAllListeners on unmount,
@@ -248,6 +265,8 @@ function WorkspaceThreadsContainer({ workspace, activeThreadIdx, setActiveThread
             key={thread.slug}
             isActive={workspace.isActive && idx === activeThreadIdx}
             thread={thread}
+            isUnread={unreadThreads.has(thread.slug)}
+            isReplying={replyingThreads.has(thread.slug)}
             onPress={() => {
               setActiveThreadIdx(idx)
               navigation.reset({

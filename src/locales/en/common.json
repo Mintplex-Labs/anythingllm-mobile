@@ -401,7 +401,8 @@
       "stop_generating": "Stop generating",
       "stop_recording": "Stop recording",
       "voice_input": "Voice input",
-      "send_prompt": "Send prompt"
+      "send_prompt": "Send prompt",
+      "replying_elsewhere": "Another chat is still replying. Tap to view it."
     },
     "files": {
       "title": "Files",
@@ -434,6 +435,7 @@
     },
     "errors": {
       "processing": "Error processing chat",
+      "model_busy": "The model is busy replying in another chat. Try again when it finishes.",
       "timed_out": "The request timed out before a response was received. Connection may be lost.",
       "show_more": "Show more",
       "show_less": "Show less"
@@ -836,7 +838,11 @@
     "delete_workspace_message": "Are you sure you want to delete this workspace? All threads will be lost.",
     "delete_workspace_message_remote": "Are you sure you want to delete this workspace? All threads will be lost.\n\nThis will not delete the workspace in your remote instance.",
     "rename_thread": "Rename Thread",
-    "rename_thread_placeholder": "Enter new thread name"
+    "rename_thread_placeholder": "Enter new thread name",
+    "open": "Open workspaces",
+    "open_unread": "Open workspaces, a reply is waiting",
+    "thread_replying": "{{name}}, replying",
+    "thread_unread": "{{name}}, new reply"
   },
   "hf_import": {
     "title": "Add a model from Hugging Face",

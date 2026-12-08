@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 export default appSchema({
-  version: 6,
+  version: 7,
   tables: [
     tableSchema({
       name: 'workspaces',
@@ -28,6 +28,8 @@ export default appSchema({
         { name: 'remote_config', type: 'string', isOptional: true },
         // Rolling summary of the oldest chats used to keep long threads inside small context windows (JSON, see ThreadContextSummary)
         { name: 'context_summary', type: 'string', isOptional: true },
+        // Set when a reply finished while the thread was not open, cleared when it is opened - drives the unread dots
+        { name: 'unread_at', type: 'number', isOptional: true },
         { name: 'created_at', type: 'number' },
       ],
     }),

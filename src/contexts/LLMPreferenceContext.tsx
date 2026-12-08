@@ -4,6 +4,7 @@ import getLLM, { LLMProvider } from '@/utils/AiProviders';
 import { OnDeviceProviderConstructorProps } from '@/utils/AiProviders/onDevice';
 import { findProviderDefinition, providerDisplayName } from '@/utils/llmproviders';
 import ToolsManager from '@/utils/ToolsManager';
+import ActiveChatTurns from '@/utils/chat/activeTurns';
 
 interface LLMPreferenceContextType {
     llmPreferences: { provider: string; config: any };
@@ -70,6 +71,11 @@ export function LLMPreferenceProvider({ children }: { children: ReactNode }) {
                 case 'native': {
                     const onDeviceConfig = event.details.config as OnDeviceProviderConstructorProps['config'];
                     llmProvider = getLLM(event.details.provider, onDeviceConfig);
+                    // Replies keep running after their chat screen closes, so one may still be generating on
+                    // the shared on-device model. Swapping the model would cut it off and save the partial
+                    // reply as if it were complete - stop it the way the stop button does instead.
+                    const onDevice = llmProvider;
+                    if (onDevice.model !== (onDeviceConfig?.model ?? null)) ActiveChatTurns.abortWhere((turn) => turn.provider === onDevice);
                     llmProvider.loadNewModel(onDeviceConfig!.model as string);
                     break;
                 }

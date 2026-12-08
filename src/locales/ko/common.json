@@ -389,7 +389,8 @@
       "stop_generating": "생성 중지",
       "stop_recording": "녹음 중지",
       "voice_input": "음성 입력",
-      "send_prompt": "프롬프트 전송"
+      "send_prompt": "프롬프트 전송",
+      "replying_elsewhere": null
     },
     "files": {
       "title": "파일",
@@ -421,6 +422,7 @@
     },
     "errors": {
       "processing": "채팅 처리 중 오류",
+      "model_busy": null,
       "timed_out": "응답을 받기 전에 요청 시간이 초과됨. 연결이 끊어졌을 수 있습니다.",
       "show_more": "더 보기",
       "show_less": "더 보기"
@@ -803,7 +805,11 @@
     "delete_workspace_message": "이 워크스페이스를 삭제하시겠습니까? 모든 스레드가 손실됩니다.",
     "delete_workspace_message_remote": "이 워크스페이스를 삭제하시겠습니까? 모든 스레드가 손실됩니다.\n\n이것은 원격 인스턴스에서 워크스페이스를 삭제하지 않습니다.",
     "rename_thread": "스레드 이름 바꾸기",
-    "rename_thread_placeholder": "새 스레드 이름 입력"
+    "rename_thread_placeholder": "새 스레드 이름 입력",
+    "open": null,
+    "open_unread": null,
+    "thread_replying": null,
+    "thread_unread": null
   },
   "hf_import": {
     "title": "Hugging Face에서 모델 추가",

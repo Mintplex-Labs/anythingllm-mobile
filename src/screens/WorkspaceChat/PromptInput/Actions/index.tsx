@@ -61,7 +61,8 @@ export default function ActionMenu({ isFullScreen, chatHandler, speechToText, ..
                     <TouchableOpacity
                         onLongPress={chatHandler.reset}
                         onPress={() => chatHandler.submitPrompt(undefined, props.attachmentHandler.imageAttachments)}
-                        disabled={chatHandler.promptDisabled}
+                        // Typing and dictating a draft stay open while another chat replies - only sending waits
+                        disabled={chatHandler.promptDisabled || !!chatHandler.replyingElsewhere}
                         accessibilityLabel={t('chat.prompt_input.send_prompt')}
                         className='flex flex-row items-center gap-x-2 disabled:opacity-50'
                     >

@@ -458,6 +458,27 @@
     },
     "status": {
       "recalling_notes": "Werkruimteopmerkingen oproepen"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": null,
+        "find_place": null,
+        "play_music": null,
+        "call": null,
+        "watch_video": null,
+        "open_app": null
+      },
+      "cta": {
+        "navigate": null,
+        "find_place": null,
+        "play_music": null,
+        "call": null,
+        "watch_video": null,
+        "open_app": null
+      },
+      "open_label": null,
+      "open_failed": null,
+      "unavailable": null
     }
   },
   "quick_context": {
@@ -779,6 +800,18 @@
     },
     "approval": {
       "auto_approved_status": "{{tool}} automatisch goedgekeurd"
+    },
+    "open_in_app": {
+      "name": null,
+      "description": null,
+      "status": {
+        "navigate": null,
+        "find_place": null,
+        "play_music": null,
+        "call": null,
+        "watch_video": null,
+        "open_app": null
+      }
     }
   },
   "top_bar": {

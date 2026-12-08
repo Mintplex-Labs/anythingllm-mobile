@@ -20,6 +20,7 @@ import com.anythingllm.quickcontext.QuickContextPackage
 import com.anythingllm.assistant.AssistantPackage
 import com.anythingllm.messaging.MessagingPackage
 import com.anythingllm.alarms.AlarmPackage
+import com.anythingllm.appactions.AppActionsPackage
 import com.anythingllm.loopbackauth.LoopbackAuthPackage
 import com.anythingllm.network.SafeCookieJarContainer
 
@@ -43,6 +44,7 @@ class MainApplication : Application(), ReactApplication {
               add(AssistantPackage())
               add(MessagingPackage())
               add(AlarmPackage())
+              add(AppActionsPackage())
               add(LoopbackAuthPackage())
             }
 

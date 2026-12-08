@@ -458,6 +458,27 @@
     },
     "status": {
       "recalling_notes": "Recalling workspace notes"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Directions",
+        "find_place": "Maps",
+        "play_music": "Music",
+        "call": "Phone call",
+        "watch_video": "Video search",
+        "open_app": "App"
+      },
+      "cta": {
+        "navigate": "Navigate",
+        "find_place": "View",
+        "play_music": "Play",
+        "call": "Call",
+        "watch_video": "Watch",
+        "open_app": "Open"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Could not open the app",
+      "unavailable": "No app on this phone can open this"
     }
   },
   "quick_context": {
@@ -779,6 +800,18 @@
     },
     "approval": {
       "auto_approved_status": "Approved {{tool}} automatically"
+    },
+    "open_in_app": {
+      "name": "Open in Apps",
+      "description": "Get a card to open directions, music, a phone number, a YouTube search or any app on your phone. Nothing opens until you tap it.",
+      "status": {
+        "navigate": "Getting directions to {{query}} ready",
+        "find_place": "Getting {{query}} ready in maps",
+        "play_music": "Getting {{query}} ready to play",
+        "call": "Getting {{query}} ready to call",
+        "watch_video": "Getting a video search for {{query}} ready",
+        "open_app": "Finding {{query}} on this phone"
+      }
     }
   },
   "top_bar": {

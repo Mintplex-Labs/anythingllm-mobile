@@ -40,6 +40,8 @@ import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 /** Height of the "another chat is replying" notice between the input and the action menu */
 const REPLYING_ELSEWHERE_HEIGHT = 28;
+/** Wide layout: space kept under the action row where the system reserves none (a desktop window has no gesture bar). */
+const WIDE_MIN_BOTTOM_GAP = 5;
 const defaultPadding = [0, 0, 32]; // top padding for snap points
 export const snapPointsDefault = ["22%", "60%", "100%"];
 
@@ -171,14 +173,14 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
       : ACTION_MENU_HEIGHT;
     return (
       windowHeight * currentSnapPoint -
-      insets.bottom -
+      (isWide ? Math.max(insets.bottom, WIDE_MIN_BOTTOM_GAP) : insets.bottom) -
       actionMenuHeight -
       (isReplyingElsewhere ? REPLYING_ELSEWHERE_HEIGHT : 0) -
       // The wide layout's sheet rides above the keyboard at its own size; only a sheet that grew
       // into the keyboard's space (phones, or full screen) gives that space up.
       (isWide && !isFullScreen ? 0 : keyboardHeight)
     );
-  }, [sheetIndex, keyboardHeight, isReplyingElsewhere, windowHeight, isWide, isFullScreen]);
+  }, [sheetIndex, keyboardHeight, isReplyingElsewhere, windowHeight, isWide, isFullScreen, insets.bottom]);
 
   // Leave the text and cursor to the native input while the user types.
   // IME keyboards (Japanese, Korean, Chinese, etc.) edit a composing region in

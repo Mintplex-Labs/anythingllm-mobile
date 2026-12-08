@@ -123,6 +123,8 @@
       "setup_steps": "Trong cài đặt Android, hãy chọn \"Ứng dụng trợ lý số mặc định\" và chọn AnythingLLM. Trang này có thể nằm trong mục \"Ứng dụng\" > \"Ứng dụng mặc định\". Quay lại đây khi bạn đã hoàn thành.",
       "description": "Mở AnythingLLM trên bất kỳ ứng dụng nào bằng cử chỉ trợ lý của điện thoại – thường là nhấn giữ nút \"Trang chủ\" hoặc thanh điều hướng – và hỏi với mô hình bạn đã chọn, trên thiết bị hoặc trên máy chủ của bạn. Nó thay thế Gemini; bạn có thể chuyển lại bất kỳ lúc nào trong cùng một cài đặt Android.",
       "description_unavailable": "Trên Android, AnythingLLM có thể là trợ lý của điện thoại, thay thế cho Gemini, có thể mở bằng cử chỉ trên bất kỳ ứng dụng nào. iOS không cho phép các ứng dụng thay thế Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Cần hỗ trợ?",
       "circle_to_search_note": "Nếu nhấn giữ nút Trang chủ lại mở Khoanh tròn để tìm kiếm, hãy tắt Khoanh tròn để tìm kiếm trong Cài đặt Android > Màn hình > Thanh điều hướng. Khi tính năng này đang bật, Android luôn dành cử chỉ đó cho Google, bất kể bạn chọn trợ lý nào.",
       "open_settings_failed": "Không thể mở Android",

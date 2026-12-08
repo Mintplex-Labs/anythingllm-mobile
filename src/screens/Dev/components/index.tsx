@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View, StyleProp, ViewStyle } from 'react-native
 import { ArrowLeft, CaretRight } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import { usePageColumn } from '@/components/SafeView';
 
 // Palette lifted from the Settings screens so the developer tools feel like the rest of the app.
 export function useDevColors() {
@@ -38,9 +39,10 @@ export function DevHeader({
 }) {
   const insets = useSafeAreaInsets();
   const colors = useDevColors();
+  const column = usePageColumn();
   return (
     <View
-      style={{ paddingTop: insets.top, paddingBottom: 20 }}
+      style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
       className="w-full flex flex-row items-center justify-center relative">
       <TouchableOpacity
         onPress={onBack}

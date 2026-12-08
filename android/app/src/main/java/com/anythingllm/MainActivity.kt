@@ -3,6 +3,7 @@ package com.anythingllm
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle  // Required for onCreate parameter
@@ -36,6 +37,12 @@ class MainActivity : ReactActivity() {
       // See: https://github.com/software-mansion/react-native-screens/issues/17
       // and https://github.com/software-mansion/react-native-screens?tab=readme-ov-file#android
       super.onCreate(null)
+      // Phones stay in portrait. Tablets, foldables' inner screens, Chromebooks and desktop windows rotate and
+      // resize freely and get the wide layout (src/hooks/useWideLayout.ts). Set here and not in the manifest,
+      // where it would apply to every device and keep large screens letterboxed in portrait.
+      if (resources.configuration.smallestScreenWidthDp < 600) {
+          requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+      }
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {

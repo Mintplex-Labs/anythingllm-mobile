@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ChartBar } from 'phosphor-react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import usePalette from '@/hooks/usePalette';
@@ -24,6 +24,7 @@ export default function AnonymousTelemetry({ goToPage }: AnonymousTelemetryProps
   const { t } = useTranslation();
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const goBack = () => {
     goToPage('main');
     return true;
@@ -38,7 +39,7 @@ export default function AnonymousTelemetry({ goToPage }: AnonymousTelemetryProps
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{ paddingTop: insets.top, paddingBottom: 20 }}
+        style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
@@ -48,7 +49,7 @@ export default function AnonymousTelemetry({ goToPage }: AnonymousTelemetryProps
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24 }}>
+        contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24 }, column]}>
         <TelemetrySetting />
       </ScrollView>
     </SafeView>

@@ -123,6 +123,8 @@
       "setup_steps": "열리는 Android 설정에서 \"기본 디지털 어시스턴트 앱\"을 탭하고 AnythingLLM을 선택하세요. 이 페이지는 앱 > 기본 앱 아래에 있는 경우도 있습니다. 완료되면 여기로 돌아오세요.",
       "description": "휴대폰의 어시스턴트 제스처(보통 홈 버튼이나 탐색 메뉴 길게 누르기)로 어떤 앱 위에서든 AnythingLLM을 열고, 선택한 모델(기기 내 또는 자체 서버)로 질문하세요. Gemini를 대신하며, 같은 Android 설정에서 언제든지 다시 전환할 수 있습니다.",
       "description_unavailable": "Android에서, AnythingLLM는 Gemini와 유사하게, 앱 내에서 어시스턴트 기능을 사용할 수 있습니다. iOS는 Siri를 대체하는 앱 사용을 제한합니다.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "설정에 어려움을 겪고 계신가요?",
       "circle_to_search_note": "홈 버튼을 길게 눌렀을 때 서클 투 서치가 대신 열린다면, Android 설정 > 디스플레이 > 탐색 메뉴에서 서클 투 서치를 끄세요. 이 기능이 켜져 있는 동안에는 어떤 어시스턴트를 선택하든 Android가 항상 해당 제스처를 Google에 할당합니다.",
       "open_settings_failed": "Android 설정 열기 실패",

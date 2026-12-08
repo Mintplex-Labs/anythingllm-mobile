@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowsClockwise, CaretLeft, CaretRight } from 'phosphor-react-native';
 import { database, databaseTables } from '@/database';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
+import { usePageColumn } from '@/components/SafeView';
 import { showToast } from '@/utils/Notification';
 import { Button, Card, DevHeader, Pill, Row, Section, useDevColors } from '../../components';
 
@@ -33,6 +34,7 @@ function formatValue(value: unknown): string {
 export default function DatabaseInspectorView({ onExit }: { onExit: () => void }) {
   const insets = useSafeAreaInsets();
   const colors = useDevColors();
+  const column = usePageColumn();
   const [data, setData] = useState<CollectionData>({});
   const [loading, setLoading] = useState(false);
   const [collection, setCollection] = useState<string | null>(null);
@@ -107,12 +109,12 @@ export default function DatabaseInspectorView({ onExit }: { onExit: () => void }
       <DevHeader title={title} onBack={goBack} right={headerRight} />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
+        contentContainerStyle={[{
           paddingHorizontal: 8,
           paddingBottom: insets.bottom + 20,
           gap: 24,
           flexGrow: 1,
-        }}>
+        }, column]}>
         {!collection && (
           <Section
             title="Collections"

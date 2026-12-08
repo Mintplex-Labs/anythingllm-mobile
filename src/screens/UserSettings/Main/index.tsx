@@ -1,5 +1,5 @@
 import { Linking, Platform, Text, TouchableOpacity, View, ScrollView } from 'react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
@@ -124,6 +124,7 @@ export function MainView({ goToPage }: MainViewProps) {
   const palette = usePalette();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const activeLanguage = LANGUAGES.find(lang => lang.code === currentLanguage());
   // null follows the device, undefined while loading
   const [speechLanguage, setSpeechLanguage] = useState<string | null | undefined>(undefined);
@@ -191,11 +192,11 @@ export function MainView({ goToPage }: MainViewProps) {
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{
+        style={[{
           paddingHorizontal: 30,
           paddingTop: insets.top,
           paddingBottom: 20,
-        }}
+        }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity
           onPress={goBack}
@@ -215,12 +216,12 @@ export function MainView({ goToPage }: MainViewProps) {
         ref={scrollViewRef}
         showsVerticalScrollIndicator={false}
         contentContainerClassName="flex flex-col justify-between"
-        contentContainerStyle={{
+        contentContainerStyle={[{
           paddingHorizontal: 8,
           paddingBottom: insets.bottom + 20,
           gap: 24,
           flexGrow: 1,
-        }}>
+        }, column]}>
         <View className="w-full flex flex-col" style={{ gap: 24 }}>
           {/* Selected Provider and Model */}
           <View className="w-full flex flex-col" style={{ gap: 12 }}>

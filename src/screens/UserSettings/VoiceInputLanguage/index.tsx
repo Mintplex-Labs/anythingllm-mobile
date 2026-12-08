@@ -3,7 +3,7 @@ import { FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, CheckCircle, MagnifyingGlass, X } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
@@ -47,6 +47,7 @@ export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps
   const isLight = useIsLightMode();
   const selectedAccent = isLight ? '#0284C7' : '#36bffa';
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const [query, setQuery] = useState('');
   // undefined while loading, null when following the device
   const [saved, setSaved] = useState<string | null | undefined>(undefined);
@@ -93,7 +94,7 @@ export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{ paddingTop: insets.top, paddingBottom: 20 }}
+        style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
@@ -101,26 +102,28 @@ export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps
         <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('voice_input_language.title')}</Text>
       </View>
 
-      <Text className="text-sm mx-2 mb-4" style={{ color: palette.textSecondary }}>
-        {t('voice_input_language.description')}
-      </Text>
+      <View style={column}>
+        <Text className="text-sm mx-2 mb-4" style={{ color: palette.textSecondary }}>
+          {t('voice_input_language.description')}
+        </Text>
 
-      <View className="flex flex-row items-center mx-2 mb-4 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
-        <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('language.search_placeholder')}
-          placeholderTextColor={palette.placeholder}
-          className="flex-1 h-[44px] ml-2 text-white light:text-[#0E0F0F]"
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
-        {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')}>
-            <X size={20} color={palette.icon} />
-          </TouchableOpacity>
-        )}
+        <View className="flex flex-row items-center mx-2 mb-4 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
+          <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('language.search_placeholder')}
+            placeholderTextColor={palette.placeholder}
+            className="flex-1 h-[44px] ml-2 text-white light:text-[#0E0F0F]"
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+          {query.length > 0 && (
+            <TouchableOpacity onPress={() => setQuery('')}>
+              <X size={20} color={palette.icon} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <FlatList
@@ -128,7 +131,7 @@ export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps
         keyExtractor={row => (row === DEVICE_ROW ? DEVICE_ROW : row.code)}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20 }}
+        contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20 }, column]}
         getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
         // Only on mount - searching resets to the top of the filtered list.
         initialScrollIndex={!query && activeIndex > 2 ? activeIndex - 2 : undefined}

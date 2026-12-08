@@ -13,7 +13,7 @@ import {
   Plugs,
   Trash,
 } from 'phosphor-react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import AwaitableAlert from '@/components/AwaitableAlert';
 import useRedirect from '@/hooks/useRedirect';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
@@ -34,6 +34,7 @@ export default function DevToolsMenu() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const colors = useDevColors();
+  const column = usePageColumn();
   const [page, setPage] = useState<DevPage>('main');
   const pageRef = useRef<DevPage>('main');
   const [demoBusy, setDemoBusy] = useState(false);
@@ -170,12 +171,12 @@ export default function DevToolsMenu() {
           <DevHeader title="Developer Tools" onBack={goHome} />
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{
+            contentContainerStyle={[{
               paddingHorizontal: 8,
               paddingBottom: insets.bottom + 20,
               gap: 24,
               flexGrow: 1,
-            }}>
+            }, column]}>
             <Section
               title="Tools"
               description="Internal utilities for inspecting and debugging the app on this device.">

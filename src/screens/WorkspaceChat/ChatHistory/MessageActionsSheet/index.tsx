@@ -10,6 +10,7 @@ import { ArrowClockwise, Copy, GitBranch, Trash } from 'phosphor-react-native';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
 import { MenuRow } from '@/components/SheetMenu';
 import usePalette from '@/hooks/usePalette';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 import { useChatHandlerContext } from '@/hooks/useChatHandler';
 import WorkspaceThread, { type WorkspaceThreadType } from '@/database/models/WorkspaceThread';
 import WorkspaceChat from '@/database/models/WorkspaceChat';
@@ -37,6 +38,7 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const palette = usePalette();
+  const sheetFrame = useSheetFrame();
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
@@ -144,6 +146,7 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
   return (
     <BottomSheetModal
       ref={sheetRef}
+      style={sheetFrame}
       index={0}
       enableDynamicSizing
       enablePanDownToClose

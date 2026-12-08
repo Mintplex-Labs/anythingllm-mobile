@@ -123,6 +123,8 @@
       "setup_steps": "在開啟的 Android 設定中，輕觸「預設數位助理應用程式」並選擇 AnythingLLM。此頁面有時位於「應用程式」>「預設應用程式」中。完成後請返回此處。",
       "description": "透過手機助理手勢（通常是長按主畫面或導航欄）在任何應用程式中開啟 AnythingLLM，然後使用您選擇的模型（無論是裝置內或您自己的伺服器），詢問。這取代了 Gemini 功能；您可以在相同的 Android 設定中隨時切換回。",
       "description_unavailable": "在 Android 上，AnythingLLM 可以取代 Gemini，作為手機上的助理，透過任何應用程式的動作即可開啟。iOS 不允許應用程式取代 Siri。",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "需要協助設定？",
       "circle_to_search_note": "如果長按主畫面按鈕開啟的是「圈選即搜」，請在 Android 設定 > 螢幕 > 導覽列中關閉「圈選即搜」。只要此功能處於開啟狀態，無論您選擇哪個助理，Android 都會將該手勢交給 Google。",
       "open_settings_failed": "無法開啟 Android 設定",

@@ -123,6 +123,8 @@
       "setup_steps": "Dans les paramètres Android, sélectionnez « Application d'assistant numérique par défaut » et choisissez AnythingLLM. Vous trouverez parfois cette page dans « Applications > Applications par défaut ». Revenez ici lorsque vous aurez terminé.",
       "description": "Ouvrez AnythingLLM depuis n'importe quelle application en utilisant la fonction d'assistance de votre téléphone (généralement un long appui sur le bouton d'accueil ou la barre de navigation) et demandez à votre modèle, que ce soit sur l'appareil ou sur votre propre serveur. Cela remplace Gemini. Vous pouvez revenir à cette configuration à tout moment dans le même Android.",
       "description_unavailable": "Sur Android, AnythingLLM peut être l'assistant de votre téléphone à la place de Gemini, accessible via une action spécifique dans n'importe quelle application. iOS ne permet pas aux applications de remplacer Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Besoin d'aide pour la configuration ?",
       "circle_to_search_note": "Si un appui long sur le bouton d'accueil ouvre plutôt Entourer pour chercher, désactivez Entourer pour chercher dans Paramètres Android > Affichage > Barre de navigation. Tant que cette option est activée, Android attribue toujours ce geste à Google, quel que soit l'assistant choisi.",
       "open_settings_failed": "Impossible d'ouvrir les paramètres Android",

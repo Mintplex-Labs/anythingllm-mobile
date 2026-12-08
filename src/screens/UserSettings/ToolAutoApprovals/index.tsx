@@ -5,7 +5,7 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 import { ArrowLeft, ShieldCheck, Trash } from 'phosphor-react-native';
 import moment from 'moment';
 import { useTranslation } from 'react-i18next';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
@@ -26,6 +26,7 @@ export default function ToolAutoApprovals({ goToPage }: ToolAutoApprovalsProps) 
   const { t } = useTranslation();
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const [approvals, setApprovals] = useState<ToolAutoApproval[] | null>(null);
   const goBack = () => {
     goToPage('main');
@@ -60,7 +61,7 @@ export default function ToolAutoApprovals({ goToPage }: ToolAutoApprovalsProps) 
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{ paddingTop: insets.top, paddingBottom: 20 }}
+        style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
@@ -72,7 +73,7 @@ export default function ToolAutoApprovals({ goToPage }: ToolAutoApprovalsProps) 
         data={approvals ?? []}
         keyExtractor={item => item.skillName}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 8 }}
+        contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 8 }, column]}
         ListHeaderComponent={
           <Text style={{ color: palette.textSecondary }} className="text-sm mb-2">
             {t('settings.tool_auto_approvals.description')}

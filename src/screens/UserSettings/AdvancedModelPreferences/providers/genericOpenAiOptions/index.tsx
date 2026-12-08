@@ -1,8 +1,8 @@
-import { View, Text, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { screenDimensions } from '@/utils/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import useKeyboardHeight from '@/hooks/useKeyboardHeight';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { X, MagnifyingGlass, CaretDown } from 'phosphor-react-native';
 import getLLM from '@/utils/AiProviders';
@@ -69,6 +69,8 @@ export default function GenericOpenAiOptions({
 
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
+  const { height: windowHeight } = useWindowDimensions();
+  const sheetFrame = useSheetFrame();
   const [currentApiKey, setCurrentApiKey] = useState(apiKey || '');
   const [currentBaseUrl, setCurrentBaseUrl] = useState(baseUrl || '');
   const [currentRegion, setCurrentRegion] = useState(region || definition?.defaultConfig.region || '');
@@ -88,7 +90,7 @@ export default function GenericOpenAiOptions({
   currentModelRef.current = currentModel;
   onModelChangeRef.current = onModelChange;
 
-  const maxInputHeight = screenDimensions.height - keyboardHeight - insets.top - insets.bottom - 200;
+  const maxInputHeight = windowHeight - keyboardHeight - insets.top - insets.bottom - 200;
 
   const filteredModels = useMemo(() => {
     return availableModels.filter(m => m.id.toLowerCase().includes(searchQuery.toLowerCase()));
@@ -349,6 +351,7 @@ export default function GenericOpenAiOptions({
         index={0}
         snapPoints={['60%', '95%']}
         enableDynamicSizing={false}
+        style={sheetFrame}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: palette.surface }}
         handleIndicatorStyle={{
@@ -410,6 +413,7 @@ export default function GenericOpenAiOptions({
           index={0}
           snapPoints={['60%', '95%']}
           enableDynamicSizing={false}
+          style={sheetFrame}
           backdropComponent={renderBackdrop}
           backgroundStyle={{ backgroundColor: palette.surface }}
           handleIndicatorStyle={{

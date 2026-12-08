@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowsClockwise, CaretDown, CaretUp, Trash } from 'phosphor-react-native';
 import uiStore, { UIStore, type StorageKeys } from '@/store/UIStore';
 import AwaitableAlert from '@/components/AwaitableAlert';
+import { usePageColumn } from '@/components/SafeView';
 import { showToast } from '@/utils/Notification';
 import { Card, DevHeader, Pill, Section, useDevColors } from '../../components';
 
@@ -37,6 +38,7 @@ function pretty(raw: string | null): string {
 export default function StorageInspectorView({ onExit }: { onExit: () => void }) {
   const insets = useSafeAreaInsets();
   const colors = useDevColors();
+  const column = usePageColumn();
   const [values, setValues] = useState<StoredValues>({});
   const [expanded, setExpanded] = useState<StorageKeys | null>(null);
 
@@ -81,12 +83,12 @@ export default function StorageInspectorView({ onExit }: { onExit: () => void })
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
+        contentContainerStyle={[{
           paddingHorizontal: 8,
           paddingBottom: insets.bottom + 20,
           gap: 24,
           flexGrow: 1,
-        }}>
+        }, column]}>
         <Section
           title="Stored keys"
           description="Everything the UI store persists between launches. Tap a key to view its raw value. Clearing a key removes it and the app uses its default.">

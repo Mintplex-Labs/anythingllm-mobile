@@ -1,6 +1,7 @@
 import { View, Alert, ScrollView, PermissionsAndroid } from "react-native";
 import { useState, useCallback, useMemo, useEffect, useRef, createContext, useContext } from "react";
-import { generateUUID, getCurrentDeviceInfo, screenDimensions, } from "@/utils/constants";
+import { generateUUID, getCurrentDeviceInfo, } from "@/utils/constants";
+import useWideLayout, { CHAT_MAX_WIDTH } from "@/hooks/useWideLayout";
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import Storage from "@/utils/storage";
 import { pick, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
@@ -620,13 +621,18 @@ export default function useAttachments(wsSlug: string, threadSlug: string | null
 const ATTACHMENTS_SECTION_HEIGHT = ATTACHMENT_CHIP_HEIGHT; // height of one chip row; the container adds bottom padding
 export function ChatWindowAttachmentsContainer({ attachmentHandler }: { attachmentHandler: AttachmentInterface }) {
     const insets = useSafeAreaInsets();
+    const { isWide, windowHeight, contentWidth } = useWideLayout();
     const getTopPosition = useCallback(() => {
         const snapPoint = parseInt(snapPointsDefault[0]) / 100;
-        return screenDimensions.height - (screenDimensions.height * snapPoint) - insets.top - ATTACHMENTS_SECTION_HEIGHT;
-    }, [insets.bottom]);
+        return windowHeight - (windowHeight * snapPoint) - insets.top - ATTACHMENTS_SECTION_HEIGHT;
+    }, [insets.top, windowHeight]);
+    // The wide layout centers the prompt sheet in the content area at up to CHAT_MAX_WIDTH (see
+    // useSheetFrame): start the chips at its left edge and keep them within its width.
+    const composerWidth = Math.min(contentWidth, CHAT_MAX_WIDTH);
+    const wideFrame = isWide ? { left: (contentWidth - composerWidth) / 2, maxWidth: composerWidth } : null;
 
     return (
-        <View style={{ position: 'absolute', zIndex: 2, left: 0, top: getTopPosition(), height: ATTACHMENTS_SECTION_HEIGHT + 10 }}>
+        <View style={{ position: 'absolute', zIndex: 2, left: 0, top: getTopPosition(), height: ATTACHMENTS_SECTION_HEIGHT + 10, ...wideFrame }}>
             {attachmentHandler.renderAttachments()}
         </View>
     );

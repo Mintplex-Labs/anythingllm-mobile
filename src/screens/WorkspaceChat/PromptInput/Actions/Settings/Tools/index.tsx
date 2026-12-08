@@ -13,6 +13,7 @@ import { showToast } from "@/utils/Notification";
 import Telemetry from "@/utils/Telemetry";
 import { useTranslation } from "react-i18next";
 import usePalette from "@/hooks/usePalette";
+import { useSheetFrame } from "@/hooks/useWideLayout";
 
 type ToolsPage = 'menu' | ToolGroupId;
 
@@ -29,6 +30,7 @@ export default function ToolsActionSheet() {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const palette = usePalette();
+    const sheetFrame = useSheetFrame();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, isSheetActive } = useBottomSheet();
     const { llmPreferences } = useLLMPreference();
@@ -95,6 +97,7 @@ export default function ToolsActionSheet() {
     return (
         <BottomSheetModal
             ref={bottomSheetRef}
+            style={sheetFrame}
             index={0}
             snapPoints={['50%', '90%']}
             enableDynamicSizing={false}

@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, View, ScrollView } from 'react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'phosphor-react-native';
 import { useEffect } from 'react';
@@ -31,6 +31,7 @@ export default function AdvancedModelPreferences({
   const { t } = useTranslation();
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const {
     llmPreferences,
     LLMProvider,
@@ -127,10 +128,10 @@ export default function AdvancedModelPreferences({
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{
+        style={[{
           paddingTop: insets.top,
           paddingBottom: 20,
-        }}
+        }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity
           onPress={() => goToPage('main')}
@@ -143,7 +144,7 @@ export default function AdvancedModelPreferences({
       </View>
 
       {/* Provider Selection */}
-      <View style={{ gap: 16, marginBottom: 31 }} className="flex flex-col">
+      <View style={[{ gap: 16, marginBottom: 31 }, column]} className="flex flex-col">
         <Text className="text-white light:text-[#0E0F0F] font-semibold text-lg">
           {t('settings.advanced_model_preferences.choose_provider')}
         </Text>
@@ -158,16 +159,16 @@ export default function AdvancedModelPreferences({
       </View>
 
       <View style={{ gap: 16 }} className="flex flex-col flex-1">
-        <Text className="text-white light:text-[#0E0F0F] font-semibold text-lg">
+        <Text style={column} className="text-white light:text-[#0E0F0F] font-semibold text-lg">
           {llmPreferences.provider === 'native' ? t('settings.advanced_model_preferences.llm_model') : t('settings.advanced_model_preferences.provider_settings')}
         </Text>
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{
+          contentContainerStyle={[{
             paddingHorizontal: 8,
             paddingBottom: insets.bottom + 20,
             gap: 16,
-          }}
+          }, column]}
           showsVerticalScrollIndicator={true}
         >
           {renderProviderOptions()}

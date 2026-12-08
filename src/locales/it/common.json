@@ -123,6 +123,8 @@
       "setup_steps": "Nelle impostazioni di Android che si aprono, tocca \"App assistente digitale predefinita\" e scegli AnythingLLM. A volte la pagina si trova in App > App predefinite. Torna qui quando hai finito.",
       "description": "Attiva AnythingLLM da qualsiasi app utilizzando il gesto del tuo assistente - solitamente un lungo tocco sul pulsante Home o sulla barra di navigazione - e chiedi al modello che hai selezionato, sia sul dispositivo che sul tuo server. Sostituisce Gemini; puoi tornare indietro in qualsiasi momento, sempre nelle stesse impostazioni di Android.",
       "description_unavailable": "Su Android, AnythingLLM può essere l'assistente del tuo telefono al posto di Gemini, accessibile tramite un gesto da qualsiasi app. iOS non permette alle app di sostituire Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Hai bisogno di aiuto per la configurazione?",
       "circle_to_search_note": "Se una pressione prolungata sul pulsante Home apre invece Cerchia e Cerca, disattiva Cerchia e Cerca in Impostazioni di Android > Display > Barra di navigazione. Finché è attivo, Android assegna sempre quel gesto a Google, qualunque assistente tu scelga.",
       "open_settings_failed": "Impossibile aprire le impostazioni Android",

@@ -24,6 +24,7 @@ import {
   BottomSheetFlatList,
   useBottomSheetInternal,
 } from '@gorhom/bottom-sheet';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 import { ArrowsClockwise, Check, MagnifyingGlass, Tag, Warning, WarningCircle, X } from 'phosphor-react-native';
 import { findIconByModelName, findIconByProvider } from '@/components/MonoProviderIcon';
 import useLlmPreference from '@/hooks/useLLMPreference';
@@ -98,6 +99,7 @@ export default function ModelChip({ workspace }: { workspace: WorkspaceType }) {
   const { llmPreferences, LLMProvider } = useLlmPreference();
   const [modelName, setModelName] = useState<string | null>(null);
   const palette = usePalette();
+  const sheetFrame = useSheetFrame();
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -174,6 +176,7 @@ export default function ModelChip({ workspace }: { workspace: WorkspaceType }) {
       </View>
       <BottomSheetModal
         ref={bottomSheetRef}
+        style={sheetFrame}
         index={0}
         snapPoints={['50%', '95%']}
         enableDynamicSizing={false}

@@ -11,6 +11,7 @@ import { PATHS } from "@/utils/paths";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import usePalette, { useIsLightMode } from "@/hooks/usePalette";
+import useWideLayout from "@/hooks/useWideLayout";
 
 interface IWorkspaceItem {
   workspace: any;
@@ -34,6 +35,7 @@ function WorkspaceItem({ workspace, isActive = false, currentThreadSlug, unreadT
   const navigation = useNavigation();
   const palette = usePalette();
   const isLight = useIsLightMode();
+  const { isWide } = useWideLayout();
   const _activeThreadIdx = workspace.threads?.findIndex((t: any) => t.slug === currentThreadSlug);
   const [isRenameModalVisible, setIsRenameModalVisible] = useState(false);
   const [threadSlug, setThreadSlug] = useState('');
@@ -181,7 +183,7 @@ function WorkspaceItem({ workspace, isActive = false, currentThreadSlug, unreadT
           className="flex-1"
         >
           <View className="flex-1 justify-center items-center bg-black/50">
-            <View className="bg-[--primary-bg] rounded-lg p-6 w-4/5 max-h-[80%]">
+            <View className={`bg-[--primary-bg] rounded-lg p-6 w-4/5 max-h-[80%] ${isWide ? 'max-w-[480px]' : ''}`}>
               <Text className="text-xl font-bold mb-4 text-[--primary-text]">{t('drawer.rename_thread')}</Text>
               <TextInput
                 className="border border-white/20 light:border-black/10 rounded-lg p-2 mb-4 text-[--secondary-bg] !text-white light:!text-[#0E0F0F] placeholder:text-white/50 light:placeholder:text-[#9CA3AF]"
@@ -226,6 +228,9 @@ function WorkspaceHeader({ workspace, isActive, isExpanded, hasUnread, needsAppr
   const WorkspaceIcon = workspace.isRemote ? (workspace.remoteConfig.platform === 'desktop' ? Laptop : Cloud) : SquaresFour;
   const palette = usePalette();
   const isLight = useIsLightMode();
+  // The wide layout's sidebar is narrower than the slide-over drawer, so there the name takes whatever
+  // room is left beside the markers instead of a fixed width that would push them out of the row.
+  const { isWide } = useWideLayout();
   return (
     <TouchableOpacity
       key={workspace.slug}
@@ -234,11 +239,11 @@ function WorkspaceHeader({ workspace, isActive, isExpanded, hasUnread, needsAppr
       activeOpacity={0.8}
       className={`flex flex-row items-center justify-between w-full pl-[16px] pr-2 rounded-lg py-[8px] ${isActive ? 'bg-white/5 light:bg-black/5' : 'bg-transparent'}`}
     >
-      <View className="flex flex-row items-center gap-x-[6px]">
+      <View className={`flex flex-row items-center gap-x-[6px] ${isWide ? 'flex-1 mr-2' : ''}`}>
         <View className='w-[24px] h-[24px] flex items-center justify-center'>
           <WorkspaceIcon size={24} color={palette.icon} />
         </View>
-        <Text className='text-lg text-white light:text-[#0E0F0F]' numberOfLines={1} ellipsizeMode="tail" style={{ width: 200 }}>
+        <Text className='text-lg text-white light:text-[#0E0F0F]' numberOfLines={1} ellipsizeMode="tail" style={isWide ? { flex: 1 } : { width: 200 }}>
           {workspace.name}
         </Text>
       </View>

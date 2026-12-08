@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useCallback } from "react";
 import { FlatList, RefreshControl, View, NativeSyntheticEvent, NativeScrollEvent, LayoutChangeEvent, TouchableOpacity, ListRenderItem } from "react-native";
-import { screenDimensions } from "@/utils/constants";
+import useWideLayout, { CHAT_MAX_WIDTH } from "@/hooks/useWideLayout";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { snapPointsDefault } from "../PromptInput";
 import UserAssistantPair from "./Messages";
@@ -42,9 +42,10 @@ export default function ChatHistory() {
     const [refreshing, setRefreshing] = useState(false);
     const [isAtBottom, setIsAtBottom] = useState(true);
     const keyboardHeight = useKeyboardHeight();
-    const promptInputHeight = useMemo(() => (screenDimensions.height * (100 - parseFloat(snapPointsDefault[0])) / 100), []);
-    const chatHistoryHeight = useMemo(() => promptInputHeight - (65 + insets.top + 13), [insets.top]);
-    const promptInputContainerHeight = useMemo(() => screenDimensions.height - promptInputHeight, [promptInputHeight]);
+    const { isWide, windowHeight } = useWideLayout();
+    const promptInputHeight = useMemo(() => (windowHeight * (100 - parseFloat(snapPointsDefault[0])) / 100), [windowHeight]);
+    const chatHistoryHeight = useMemo(() => promptInputHeight - (65 + insets.top + 13), [promptInputHeight, insets.top]);
+    const promptInputContainerHeight = useMemo(() => windowHeight - promptInputHeight, [windowHeight, promptInputHeight]);
     const footerHeight = useMemo(() => {
         return promptInputContainerHeight + 20;
     }, [promptInputContainerHeight]);
@@ -52,13 +53,16 @@ export default function ChatHistory() {
     // Padding lives on the content container (not the list's own style) so the scroll viewport
     // reported by scroll events matches the view height we measure - otherwise the "at bottom"
     // math is off by the padding and the jump-to-bottom button never dismisses.
+    // In the wide layout the messages narrow to a centered column above the composer; the list
+    // itself stays full width so it scrolls from anywhere beside the column too.
     const contentContainerStyle = useMemo(() => {
         return {
             paddingTop: 20,
             paddingHorizontal: 10,
             paddingBottom: keyboardHeight > 0 ? keyboardHeight + insets.bottom : insets.bottom,
+            ...(isWide ? { width: '100%', maxWidth: CHAT_MAX_WIDTH, alignSelf: 'center' } as const : null),
         }
-    }, [keyboardHeight, insets.bottom]);
+    }, [keyboardHeight, insets.bottom, isWide]);
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);

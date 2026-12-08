@@ -123,6 +123,8 @@
       "setup_steps": "在打开的Android设置中，点击“默认数字助手应用”，然后选择AnythingLLM。 此页面有时位于“应用”>“默认应用”中。 完成后，请返回此处。",
       "description": "使用手机的助手手势（通常是长按主屏幕按钮或导航栏）在任何应用上打开 AnythingLLM，并使用您选择的模型提问，无论是设备端还是您自己的服务器。它将取代 Gemini；您可以随时在同一 Android 设置中切换回来。",
       "description_unavailable": "在 Android 上，AnythingLLM 可以作为你的手机助手，代替 Gemini，通过任何应用中的助手手势进行操作。iOS 不允许应用取代 Siri。",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "需要帮助设置？",
       "circle_to_search_note": "如果长按主屏幕按钮打开的是“圈定即搜”，请在 Android 设置 > 显示 > 导航栏中关闭“圈定即搜”。只要该功能处于开启状态，无论您选择哪个助手，Android 都会将该手势交给 Google。",
       "open_settings_failed": "无法打开 Android 设置",

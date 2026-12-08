@@ -3,8 +3,8 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetBackdropProps, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brain, CheckCircle, DotsThreeVertical, Export, FileCode, FileMd, FilePdf, FileText, FolderOpen, ShareNetwork } from 'phosphor-react-native';
-import { screenDimensions } from '@/utils/constants';
 import useKeyboardHeight from '@/hooks/useKeyboardHeight';
+import useWideLayout, { useSheetFrame } from '@/hooks/useWideLayout';
 import MemoriesPage from './MemoriesPage';
 import { MenuRow, SheetHeader, useSheetColors } from '@/components/SheetMenu';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
@@ -63,6 +63,8 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
   // Dynamic-sized sheets do not grow for the keyboard on their own: pad the content by its height so
   // the sheet extends and the memory input stays above it (see PromptInput for the same trick).
   const keyboardHeight = useKeyboardHeight();
+  const { windowHeight } = useWideLayout();
+  const sheetFrame = useSheetFrame();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, dismissSheet, dismissAllSheets } = useBottomSheet();
   const { llmPreferences } = useLlmPreference();
@@ -139,9 +141,10 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
   return (
     <BottomSheetModal
       ref={sheetRef}
+      style={sheetFrame}
       index={0}
       enableDynamicSizing
-      maxDynamicContentSize={screenDimensions.height * 0.85}
+      maxDynamicContentSize={windowHeight * 0.85}
       enablePanDownToClose
       keyboardBehavior="extend"
       keyboardBlurBehavior="restore"

@@ -6,6 +6,7 @@ import UnreadDot from '@/components/UnreadDot';
 import { ATTENTION_YELLOW, CTA_BLUE } from '@/utils/theme';
 import { HandPalm } from 'phosphor-react-native';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import useWideLayout, { useSheetFrame } from '@/hooks/useWideLayout';
 
 export default function ThreadItem({
   isActive,
@@ -20,6 +21,9 @@ export default function ThreadItem({
   const { t } = useTranslation();
   const palette = usePalette();
   const isLight = useIsLightMode();
+  const sheetFrame = useSheetFrame();
+  // The wide layout's sidebar gives the name the whole row; the slide-over drawer keeps its fixed width.
+  const { isWide } = useWideLayout();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const renderBackdrop = useCallback(
     (props) => (
@@ -73,13 +77,14 @@ export default function ThreadItem({
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
-          className={`text-left text-lg w-[150px] ${isActive || isUnread || needsApproval ? "font-medium text-[--primary-text]" : "text-[--secondary-text]"}`}
+          className={`text-left text-lg ${isWide ? 'w-full pr-2' : 'w-[150px]'} ${isActive || isUnread || needsApproval ? "font-medium text-[--primary-text]" : "text-[--secondary-text]"}`}
         >
           {thread.name}
         </Text>
       </TouchableOpacity>
       <BottomSheetModal
         ref={bottomSheetRef}
+        style={sheetFrame}
         index={0}
         snapPoints={['25%']}
         enableDynamicSizing={false}

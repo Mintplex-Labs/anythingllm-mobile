@@ -1,10 +1,11 @@
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import Markdown, { MarkdownIt } from 'react-native-markdown-display';
 import { type WorkspaceChatResponseType } from '@/database/models/WorkspaceChat';
 import { markdownTheme } from './rules';
 import { useAppColorScheme } from '@/hooks/usePalette';
 import { useTranslation } from 'react-i18next';
+import useWideLayout from '@/hooks/useWideLayout';
 import { formatDuration, formatGroupedNumber, formatNumber } from '@/utils/formatters';
 
 /**
@@ -12,6 +13,9 @@ import { formatDuration, formatGroupedNumber, formatNumber } from '@/utils/forma
  * per render when none is supplied, which is wasted work on every stream flush.
  */
 const markdownIt = MarkdownIt({ typographer: true, linkify: true });
+
+/** Images fill the message width, which suits a phone. The wide layout's column would blow them up, so cap them there. */
+const WIDE_IMAGE_MAX_WIDTH = 480;
 
 export default memo(function TextResponseContainer({
   uuid,
@@ -27,7 +31,12 @@ export default memo(function TextResponseContainer({
 }) {
   const { t } = useTranslation();
   const [showMetrics, setShowMetrics] = useState(false);
-  const { rules: markdownRules, styles: markdownStyles } = markdownTheme(useAppColorScheme());
+  const { rules: markdownRules, styles: themeStyles } = markdownTheme(useAppColorScheme());
+  const { isWide } = useWideLayout();
+  const markdownStyles = useMemo(
+    () => (isWide ? { ...themeStyles, image: { ...(themeStyles as any).image, maxWidth: WIDE_IMAGE_MAX_WIDTH } } : themeStyles),
+    [themeStyles, isWide],
+  );
   if (!textResponse) return null;
   const totalTokens = Number(metrics?.total_tokens) || 0;
 

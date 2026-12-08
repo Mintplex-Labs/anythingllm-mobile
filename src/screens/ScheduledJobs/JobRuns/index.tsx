@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { CaretRight, PencilSimple, Play, Stop } from 'phosphor-react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import useTableChanges from '@/hooks/useTableChanges';
@@ -22,6 +22,7 @@ export default function JobRuns({ jobUuid, onBack, onEdit, onOpenRun }: { jobUui
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     const { blocked } = useJobsBlockedReason();
     const [job, setJob] = useState<ScheduledJobType | null>(null);
     const [runs, setRuns] = useState<ScheduledJobRunType[]>([]);
@@ -101,7 +102,7 @@ export default function JobRuns({ jobUuid, onBack, onEdit, onOpenRun }: { jobUui
             {loading || !job ? (
                 <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color={JOB_COLORS.text} /></View>
             ) : (
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 24 }}>
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 24 }, column]}>
                     {blocked && <NoticeBanner title={t(BLOCKED_COPY[blocked].title)} body={t(BLOCKED_COPY[blocked].body)} />}
 
                     {/* Summary + controls */}

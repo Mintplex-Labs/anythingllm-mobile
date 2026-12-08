@@ -123,6 +123,8 @@
       "setup_steps": "Di pengaturan Android yang terbuka, ketuk \"Aplikasi asisten digital default\" dan pilih AnythingLLM. Halaman ini terkadang berada di > Aplikasi > Aplikasi default. Kembali ke sini setelah selesai.",
       "description": "Buka AnythingLLM melalui aplikasi apa pun dengan gerakan asisten di ponsel Anda – biasanya dengan menekan lama tombol beranda atau bilah navigasi – dan tanyakan dengan model yang Anda pilih, baik di perangkat atau di server Anda sendiri. Ini menggantikan Gemini; Anda dapat kembali ke pengaturan yang sama di Android kapan saja.",
       "description_unavailable": "Pada Android, AnythingLLM dapat menjadi asisten ponsel Anda, menggantikan Gemini, yang dapat diakses melalui gestur apa pun di dalam aplikasi. iOS tidak memungkinkan aplikasi menggantikan Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Butuh bantuan untuk memulai?",
       "circle_to_search_note": "Jika menekan lama tombol beranda malah membuka Circle to Search, nonaktifkan Circle to Search di Setelan Android > Tampilan > Menu navigasi. Selama fitur ini aktif, Android selalu memberikan gerakan tersebut ke Google, apa pun asisten yang Anda pilih.",
       "open_settings_failed": "Tidak dapat membuka pengaturan Android",

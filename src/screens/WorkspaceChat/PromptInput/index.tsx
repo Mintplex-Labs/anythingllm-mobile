@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { BottomSheetModal, BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { ArrowsInSimple, ArrowsOutSimple } from "phosphor-react-native";
-import { screenDimensions } from "@/utils/constants";
+import useWideLayout, { CHAT_MAX_WIDTH, useSheetFrame } from "@/hooks/useWideLayout";
 import ActionMenu, { ACTION_MENU_HEIGHT } from "./Actions";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -40,6 +40,8 @@ import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 /** Height of the "another chat is replying" notice between the input and the action menu */
 const REPLYING_ELSEWHERE_HEIGHT = 28;
+/** Wide layout: space kept under the action row where the system reserves none (a desktop window has no gesture bar). */
+const WIDE_MIN_BOTTOM_GAP = 5;
 const defaultPadding = [0, 0, 32]; // top padding for snap points
 export const snapPointsDefault = ["22%", "60%", "100%"];
 
@@ -54,7 +56,12 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   const insets = useSafeAreaInsets();
   const { currentRoute } = useRouteObserver();
   const keyboardHeight = useKeyboardHeight();
-  const drawerStatus = useDrawerStatus();
+  const { isWide, windowHeight } = useWideLayout();
+  // In the wide layout the sheet is a composer under the chat column, clear of the sidebar.
+  const sheetFrame = useSheetFrame(CHAT_MAX_WIDTH);
+  // The wide layout's sidebar is a permanent drawer that never covers the chat, so it counts as closed.
+  const slideOverStatus = useDrawerStatus();
+  const drawerStatus = isWide ? "closed" : slideOverStatus;
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, activeSheet } = useBottomSheet();
   const paddingAnim = useRef(new Animated.Value(defaultPadding[0])).current;
@@ -82,6 +89,12 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   const [sheetIndex, setSheetIndex] = useState(0);
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  // The wide layout's composer keeps its size while typing and sits on top of a docked keyboard instead.
+  // A hardware or floating keyboard reports no height, which leaves it at the bottom of the window.
+  const sheetStyle = useMemo(
+    () => (sheetFrame && keyboardHeight > 0 && !isFullScreen ? { ...sheetFrame, marginTop: -keyboardHeight } : sheetFrame),
+    [sheetFrame, keyboardHeight, isFullScreen],
+  );
 
   const speechToText = useSpeechToText(
     useCallback((text: string) => chatHandler.setPrompt(text), [chatHandler]),
@@ -142,7 +155,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
           top: paddingAnim,
           width: 40,
           position: "absolute",
-          left: screenDimensions.width - 50,
+          right: 10,
         }}
         className="p-4">
         <TouchableOpacity onPress={handleExpand}>{icon}</TouchableOpacity>
@@ -159,13 +172,15 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
       ? ACTION_MENU_HEIGHT * 2
       : ACTION_MENU_HEIGHT;
     return (
-      screenDimensions.height * currentSnapPoint -
-      insets.bottom -
+      windowHeight * currentSnapPoint -
+      (isWide ? Math.max(insets.bottom, WIDE_MIN_BOTTOM_GAP) : insets.bottom) -
       actionMenuHeight -
       (isReplyingElsewhere ? REPLYING_ELSEWHERE_HEIGHT : 0) -
-      keyboardHeight
+      // The wide layout's sheet rides above the keyboard at its own size; only a sheet that grew
+      // into the keyboard's space (phones, or full screen) gives that space up.
+      (isWide && !isFullScreen ? 0 : keyboardHeight)
     );
-  }, [sheetIndex, keyboardHeight, isReplyingElsewhere]);
+  }, [sheetIndex, keyboardHeight, isReplyingElsewhere, windowHeight, isWide, isFullScreen, insets.bottom]);
 
   // Leave the text and cursor to the native input while the user types.
   // IME keyboards (Japanese, Korean, Chinese, etc.) edit a composing region in
@@ -261,9 +276,13 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
       )}
       <BottomSheetModal
         ref={bottomSheetRef}
+        style={sheetStyle}
         index={0}
         snapPoints={snapPoints}
-        keyboardBehavior="extend"
+        // Phones grow the sheet to its tallest size while a keyboard is up. The wide layout keeps the composer
+        // as it is: with these two the library leaves the sheet alone, and its style lifts it above the keyboard.
+        keyboardBehavior={isWide ? "interactive" : "extend"}
+        android_keyboardInputMode={isWide ? "adjustResize" : "adjustPan"}
         enableDynamicSizing={false}
         enablePanDownToClose={false}
         onChange={handleSheetChanges}
@@ -299,7 +318,9 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
                 presentSheet(BOTTOM_SHEET_NAMES.MODEL_CHIP_SELECTION);
                 return;
               }
-              if (sheetIndex === 0) bottomSheetRef.current?.snapToIndex(1);
+              // Phones grow the sheet for typing. The wide layout keeps a compact composer: a hardware
+              // keyboard needs no room made for it, and a soft one lifts the sheet as it is.
+              if (sheetIndex === 0 && !isWide) bottomSheetRef.current?.snapToIndex(1);
               setIsInputFocused(true);
             }}
             onBlur={() => {

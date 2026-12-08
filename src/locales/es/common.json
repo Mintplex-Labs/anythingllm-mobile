@@ -123,6 +123,8 @@
       "setup_steps": "En la configuración Android, toque \"Aplicación de asistente digital predeterminada\" y seleccione AnythingLLM. La página puede estar en la sección \"Aplicaciones\" > \"Aplicaciones predeterminadas\". Regrese aquí cuando haya terminado.",
       "description": "Inicie AnythingLLM desde cualquier aplicación utilizando el gesto de su asistente en el teléfono (normalmente, mantener pulsado el botón de inicio o la barra de navegación) y pregunte con el modelo que haya seleccionado, ya sea en el dispositivo o en su propio servidor. Esto reemplaza a Gemini: puede volver a configurarlo en cualquier momento, dentro de la misma Android.",
       "description_unavailable": "En Android, AnythingLLM puede ser el asistente de tu teléfono en lugar de Gemini, que se abre con cualquier gesto en cualquier aplicación. iOS no permite que las aplicaciones reemplacen a Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "¿Necesitas ayuda para configurarlo?",
       "circle_to_search_note": "Si al mantener pulsado el botón de inicio se abre Rodea para buscar, desactívalo en Ajustes de Android > Pantalla > Barra de navegación. Mientras esté activado, Android siempre asigna ese gesto a Google, independientemente del asistente que elijas.",
       "open_settings_failed": "No se pudo abrir la configuración de Android",

@@ -3,7 +3,7 @@ import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, CheckCircle } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
@@ -36,6 +36,7 @@ export default function VoiceInputEngine({ goToPage }: VoiceInputEngineProps) {
   const isLight = useIsLightMode();
   const selectedAccent = isLight ? '#0284C7' : '#36bffa';
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   // undefined while loading, null when automatic
   const [saved, setSaved] = useState<string | null | undefined>(undefined);
   const [available, setAvailable] = useState<SpeechRecognizers | null>(null);
@@ -77,7 +78,7 @@ export default function VoiceInputEngine({ goToPage }: VoiceInputEngineProps) {
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{ paddingTop: insets.top, paddingBottom: 20 }}
+        style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
@@ -85,15 +86,17 @@ export default function VoiceInputEngine({ goToPage }: VoiceInputEngineProps) {
         <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('voice_input_engine.title')}</Text>
       </View>
 
-      <Text className="text-sm mx-2 mb-4" style={{ color: palette.textSecondary }}>
-        {t('voice_input_engine.description')}
-      </Text>
+      <View style={column}>
+        <Text className="text-sm mx-2 mb-4" style={{ color: palette.textSecondary }}>
+          {t('voice_input_engine.description')}
+        </Text>
+      </View>
 
       <FlatList
         data={rows}
         keyExtractor={row => (row === AUTOMATIC_ROW ? AUTOMATIC_ROW : row.component)}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20 }}
+        contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20 }, column]}
         ListFooterComponent={
           available.recognizers.length === 0 ? (
             <Text className="text-center pt-4" style={{ color: palette.textSecondary }}>

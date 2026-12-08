@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetBackdropProps, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Clipboard from '@react-native-clipboard/clipboard';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
@@ -80,6 +81,7 @@ export default function DraftSheet() {
   const insets = useSafeAreaInsets();
   const palette = usePalette();
   const isLight = useIsLightMode();
+  const sheetFrame = useSheetFrame();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
   const [focused, setFocused] = useState<FocusedDraft | null>(null);
@@ -170,6 +172,7 @@ export default function DraftSheet() {
   return (
     <BottomSheetModal
       ref={sheetRef}
+      style={sheetFrame}
       index={0}
       enableDynamicSizing
       enablePanDownToClose

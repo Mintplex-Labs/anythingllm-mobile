@@ -389,7 +389,9 @@
       "stop_generating": "Hentikan pembuatan",
       "stop_recording": "Hentikan perekaman",
       "voice_input": "Input suara",
-      "send_prompt": "Kirim prompt"
+      "send_prompt": "Kirim prompt",
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "File",
@@ -421,6 +423,7 @@
     },
     "errors": {
       "processing": "Error memproses obrolan",
+      "model_busy": null,
       "timed_out": "Permintaan habis waktu sebelum respons diterima. Koneksi mungkin terputus.",
       "show_more": "Tampilkan lebih banyak",
       "show_less": "Tampilkan lebih sedikit"
@@ -803,7 +806,13 @@
     "delete_workspace_message": "Apakah Anda yakin ingin menghapus ruang kerja ini? Semua thread akan hilang.",
     "delete_workspace_message_remote": "Apakah Anda yakin ingin menghapus ruang kerja ini? Semua thread akan hilang.\n\nIni tidak akan menghapus ruang kerja di instans jarak jauh Anda.",
     "rename_thread": "Ubah nama Thread",
-    "rename_thread_placeholder": "Masukkan nama thread baru"
+    "rename_thread_placeholder": "Masukkan nama thread baru",
+    "open": null,
+    "open_unread": null,
+    "open_needs_approval": null,
+    "thread_replying": null,
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Tambahkan model dari Hugging Face",
@@ -1396,7 +1405,9 @@
       "ready_title": "Balasan siap",
       "failed_title": "Balasan gagal",
       "ready_body": "Balasan Anda siap.",
-      "failed_body": "Balasan Anda tidak dapat diselesaikan. Ketuk untuk melihat apa yang terjadi."
+      "failed_body": "Balasan Anda tidak dapat diselesaikan. Ketuk untuk melihat apa yang terjadi.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} selesai",

@@ -1,11 +1,17 @@
 import React, { useRef, useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { useTranslation } from 'react-i18next';
+import UnreadDot from '@/components/UnreadDot';
+import { ATTENTION_YELLOW, CTA_BLUE } from '@/utils/theme';
+import { HandPalm } from 'phosphor-react-native';
 
 export default function ThreadItem({
   isActive,
   thread,
+  isUnread = false,
+  isReplying = false,
+  needsApproval = false,
   onPress,
   onDelete,
   onRename,
@@ -43,12 +49,28 @@ export default function ThreadItem({
       <TouchableOpacity
         onPress={onPress}
         onLongPress={handleLongPress}
+        accessibilityLabel={needsApproval ? t('drawer.thread_needs_approval', { name: thread.name }) : isReplying ? t('drawer.thread_replying', { name: thread.name }) : isUnread ? t('drawer.thread_unread', { name: thread.name }) : thread.name}
         className="w-full pl-2 py-1"
       >
+        {/*
+          Replies keep generating after the thread is left - say which one is still going, which is stopped
+          until the user answers a tool approval, and which finished unseen. Sits in the indent to the left of the name so names stay aligned whether or not it shows.
+        */}
+        {(isReplying || isUnread) && (
+          <View style={{ position: 'absolute', left: -14, top: 0, bottom: 0, width: 16, alignItems: 'center', justifyContent: 'center' }}>
+            {needsApproval ? (
+              <HandPalm size={14} color={ATTENTION_YELLOW} weight="bold" />
+            ) : isReplying ? (
+              <ActivityIndicator size="small" color={CTA_BLUE} style={{ transform: [{ scale: 0.7 }] }} />
+            ) : (
+              <UnreadDot />
+            )}
+          </View>
+        )}
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
-          className={`text-left text-lg w-[150px] ${isActive ? "font-medium text-[--primary-text]" : "text-[--secondary-text]"}`}
+          className={`text-left text-lg w-[150px] ${isActive || isUnread || needsApproval ? "font-medium text-[--primary-text]" : "text-[--secondary-text]"}`}
         >
           {thread.name}
         </Text>

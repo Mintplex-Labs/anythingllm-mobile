@@ -7,7 +7,7 @@ import uiStore from "@/store/UIStore";
 import WorkspaceChat from "@/database/models/WorkspaceChat";
 import { IAttachment, IStreamEvent, IStreamResponse } from "@/utils/AiProviders/baseOpenAILikeProvider";
 import { activateKeepAwake, deactivateKeepAwake } from "@/utils/keepAwake";
-import { Keyboard } from "react-native";
+import { AppState, Keyboard } from "react-native";
 import DelegatedProvider from "@/utils/AiProviders/delegatedProvider";
 import AwaitableAlert from "@/components/AwaitableAlert";
 import Telemetry from "@/utils/Telemetry";
@@ -17,6 +17,8 @@ import PushNotifications from "@/utils/PushNotifications";
 import { claimLowMemoryWarning, type LowMemoryStatus } from "@/utils/models/lowMemory";
 import LowMemoryModal from "@/components/LowMemoryModal";
 import i18n from "@/i18n";
+import ActiveChatTurns, { type ActiveChatTurn } from "@/utils/chat/activeTurns";
+import useActiveChatTurns from "@/hooks/useActiveChatTurns";
 
 type LowMemoryWarning = { status: LowMemoryStatus; resolve: (proceed: boolean) => void };
 
@@ -52,7 +54,7 @@ export interface ChatHandlerInterface {
      * Submit the prompt for the workspace thread - if no prompt is passed, use the current prompt state.
      * `attachments` are the images to send with this prompt (see `useAttachments.imageAttachments`).
      */
-    submitPrompt: (prompt?: string, attachments?: IAttachment[]) => void;
+    submitPrompt: (prompt?: string, attachments?: IAttachment[]) => Promise<void>;
     /**
      * Stop the reply currently being generated. Aborts the model (on-device, external API
      * or remote instance) and discards the unfinished chat - nothing is saved.
@@ -70,6 +72,13 @@ export interface ChatHandlerInterface {
     retryChat: (uuid: string) => Promise<void>;
     /** Whether the chat workspace/thread is remote */
     isRemote: boolean;
+    /**
+     * A reply generating in another thread on the same model instance, if any. The on-device model
+     * runs one reply at a time, so sending here waits until it finishes. External providers get an
+     * instance per chat screen, so their replies run side by side and never set this. Neither do
+     * remote threads, which reply on the remote instance. Typing stays open - only sending waits.
+     */
+    replyingElsewhere: ActiveChatTurn | null;
 }
 
 /**
@@ -127,10 +136,22 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
     const [isLoadingChats, setIsLoadingChats] = useState(true);
     const [errorLoadingChats, setErrorLoadingChats] = useState<Error | null>(null);
     const [_promptDisabled, _setPromptDisabled] = useState<boolean>(false);
-    const [isWorking, setIsWorking] = useState<boolean>(false);
+    /** From submit until this handler's reply settles - covers the steps before the reply starts */
+    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
     const [isRemote] = useState<boolean>(!!(workspace?.isRemote || thread?.isRemote));
     /** Pending send-time low memory warning - `ChatHandlerWrapper` renders it and resolves with the user's choice. */
     const [lowMemoryWarning, setLowMemoryWarning] = useState<LowMemoryWarning | null>(null);
+
+    // Replies outlive the chat screen that started them (see utils/chat/activeTurns). This thread's
+    // reply - started here or before the screen was reopened - keeps the stop button up. A reply in
+    // another thread only holds the send button when it runs on this same provider instance: the
+    // on-device model is a singleton that generates one reply at a time, while every chat screen gets
+    // its own external provider instance, so cloud replies in different threads run side by side.
+    // A remote thread replies on the remote instance and holds no local provider at all.
+    const activeTurns = useActiveChatTurns();
+    const ownTurn = ephemeral ? null : activeTurns.find((turn) => turn.threadSlug === thread?.slug) ?? null;
+    const replyingElsewhere = isRemote ? null : activeTurns.find((turn) => turn.provider === llmProvider && (ephemeral || turn.threadSlug !== thread?.slug)) ?? null;
+    const isWorking = isSubmitting || !!ownTurn;
 
     // Keep the latest chatsMap in a ref to avoid stale closures inside callbacks
     const chatsMapRef = useRef(chatsMap);
@@ -196,10 +217,19 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
 
     const abortChat = useCallback(() => {
         const controller = abortControllerRef.current;
-        if (!controller || controller.signal.aborted) return;
-        debug('Aborting current chat generation');
-        controller.abort();
-    }, []);
+        if (controller && !controller.signal.aborted) {
+            debug('Aborting current chat generation');
+            return controller.abort();
+        }
+        // The reply was started by an earlier visit to this thread - stop it through the registry.
+        if (!ephemeral && thread?.slug && ActiveChatTurns.get(thread.slug)) {
+            debug('Aborting chat generation started before this screen opened');
+            ActiveChatTurns.abort(thread.slug);
+        }
+    }, [ephemeral, thread?.slug]);
+
+    /** uuids of chats this handler took from the registry - kept across a history refetch until saved */
+    const liveChatUuidsRef = useRef<Set<string>>(new Set());
 
     const fetchChats = useCallback(async () => {
         try {
@@ -209,7 +239,18 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
                 [{ field: 'workspace_thread_slug', value: thread.slug }],
                 [{ field: 'created_at', direction: 'asc' }]
             );
-            setChatsMap(new Map(chats.map(chat => [chat.uuid, { ...chat, isLoading: false }])));
+            setChatsMap((prev) => {
+                const next = new Map<string, DynamicChatMessage>(chats.map(chat => [chat.uuid, { ...chat, isLoading: false }]));
+                // A reply still generating is not saved yet, and one that finished while the query ran
+                // may be missing from it - keep both.
+                for (const uuid of liveChatUuidsRef.current) {
+                    const chat = prev.get(uuid);
+                    if (chat && !next.has(uuid)) next.set(uuid, chat);
+                }
+                const live = ActiveChatTurns.get(thread.slug);
+                if (live) next.set(live.uuid, live.chat);
+                return next;
+            });
             debug('Fetched chats', chats.length);
         } catch (err) {
             debug('Error fetching chats', err);
@@ -267,9 +308,9 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         });
     }, [workspace, thread]);
 
-    const concludeChat = useCallback(async (turn: AssistantTurn) => {
+    const concludeChat = useCallback(async (turn: AssistantTurn, publish: (chat: DynamicChatMessage) => void) => {
         const chatToSave = turn.finalize();
-        upsertChat(chatToSave);
+        publish(chatToSave);
 
         // Emit the assistant response complete event
         uiStore.emitter.emit(CHAT_HANDLER_EVENTS.ASSISTANT_RESPONSE_COMPLETE, { uuid: turn.uuid });
@@ -279,14 +320,29 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             llmModel: llmProvider.model,
         });
         // An ephemeral exchange lives only in this handler's state - nothing to save, nowhere to notify about.
-        if (ephemeral) return logCompleted();
+        if (ephemeral) {
+            logCompleted();
+            return chatToSave;
+        }
 
         notifyIfLocked(chatToSave);
         await WorkspaceChat.create(chatToSave)
             .then(() => debug('Chat saved to database', chatToSave.uuid))
             .catch(err => debug('Error saving chat to database', err))
             .finally(logCompleted);
-    }, [upsertChat, llmProvider, notifyIfLocked, ephemeral]);
+        // The user left the thread, or left the app with it open, while it replied - flag it so the
+        // drawer shows the reply is waiting. Coming back to the open thread clears it again.
+        if (!ActiveChatTurns.isViewed(thread.slug) || AppState.currentState !== 'active') await WorkspaceThread.markUnread(thread.slug);
+        return chatToSave;
+    }, [llmProvider, notifyIfLocked, ephemeral, thread]);
+
+    /**
+     * Whether a new reply must wait: this thread is already replying, or another reply holds this model
+     * instance. Reads the registry, not render state, so it is right the moment a reply starts.
+     */
+    const isBlocked = useCallback(() => ActiveChatTurns.all().some((turn) =>
+        (!isRemote && turn.provider === llmProvider) || (!ephemeral && turn.threadSlug === thread?.slug)
+    ), [llmProvider, ephemeral, isRemote, thread?.slug]);
 
     /**
      * Process a chat and add it to the chat history
@@ -295,6 +351,13 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
     const _processChat = useCallback(async (prompt: string, attachments: IAttachment[] = []) => {
         // Image attachments live on the user's chat row so they render in the history and are re-sent
         // with the prompt. The remote (delegated) API cannot take images yet, so they are never offered there.
+        // Last check before the reply is registered, with no await in between: `submitPrompt` checks too,
+        // but it waits on dialogs afterwards, so two sends fired together could both get this far.
+        if (isBlocked()) {
+            debug('A reply started while this one was being prepared - not sending');
+            _setPrompt(prompt);
+            return;
+        }
         const newChat = WorkspaceChat.newChatItem({ workspaceThreadSlug: thread.slug, prompt, attachments }) as DynamicChatMessage;
         const turn = new AssistantTurn(newChat);
 
@@ -302,7 +365,27 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         const abortController = new AbortController();
         abortControllerRef.current = abortController;
         const { signal } = abortController;
-        llmProvider.attachAbortSignal(signal);
+        // A remote thread replies on the remote instance, so it leaves the local provider - and whatever
+        // reply another thread is running on it - alone, unless it ends up falling back to it below.
+        let holdsProvider = false;
+        const holdProvider = () => {
+            holdsProvider = true;
+            llmProvider.attachAbortSignal(signal);
+            // Screens opened while another reply ran may have left a shared provider on that reply's workspace.
+            if (workspace) llmProvider.attachWorkspaceToProvider(workspace);
+        };
+        if (!isRemote) holdProvider();
+        /** The user chose not to send at the remote-unreachable prompt - nothing worth keeping */
+        let declinedToSend = false;
+
+        // Replies are shown through the registry so they survive leaving the thread and reach whichever
+        // screen has it open. Ephemeral exchanges never leave this handler.
+        const publish = (chat: DynamicChatMessage) => {
+            if (ephemeral) upsertChat(chat);
+            else ActiveChatTurns.update(thread.slug, turn.uuid, chat);
+        };
+        /** Final chat handed to the registry when the turn ends - null discards it */
+        let endedWith: DynamicChatMessage | null = null;
 
         // Throttled publisher - see STREAM_FLUSH_INTERVAL_MS.
         let flushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -313,7 +396,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         const flush = () => {
             clearFlushTimer();
             if (signal.aborted) return; // never publish partial output after a stop
-            upsertChat(turn.snapshot());
+            publish(turn.snapshot());
         };
         const scheduleFlush = (immediate: boolean) => {
             if (immediate) return flush();
@@ -325,7 +408,8 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         const discardAbortedChat = () => {
             debug('Chat aborted by user - discarding unsaved chat', turn.uuid);
             clearFlushTimer();
-            removeChat(turn.uuid);
+            endedWith = null;
+            if (ephemeral) removeChat(turn.uuid);
             uiStore.emitter.emit(CHAT_HANDLER_EVENTS.ASSISTANT_RESPONSE_COMPLETE, { uuid: turn.uuid });
             Telemetry.logEvent(Telemetry.CUSTOM_EVENTS.ACTIONS.CHAT_ABORTED, {
                 llmProvider: llmProvider.name,
@@ -333,10 +417,45 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             });
         };
 
+        // Keep the screen on while the reply generates - but not while it is paused on a tool approval,
+        // which waits for the user however long they take (the approval card keeps the screen on while
+        // they are looking at it).
+        let keepingAwake = false;
+        const keepAwake = (on: boolean) => {
+            if (on === keepingAwake) return;
+            keepingAwake = on;
+            if (on) activateKeepAwake();
+            else deactivateKeepAwake();
+        };
+        let awaitingApproval = false;
+        const syncApprovalWait = () => {
+            if (turn.awaitingApproval === awaitingApproval) return;
+            awaitingApproval = turn.awaitingApproval;
+            try {
+                keepAwake(!awaitingApproval);
+            } catch (err) {
+                debug('Error updating keep awake around a tool approval', err);
+            }
+            if (ephemeral) return;
+            // Flag the thread in the drawer, and buzz the user if the phone is locked - nothing
+            // times the request out while they are away, so they need to know it is waiting.
+            ActiveChatTurns.setAwaitingApproval(thread.slug, turn.uuid, awaitingApproval);
+            if (awaitingApproval) PushNotifications.notifyChatNeedsApproval({ workspaceName: workspace?.name, route: { wsSlug: workspace.slug, threadSlug: thread.slug } });
+        };
+
         try {
-            activateKeepAwake();
+            keepAwake(true);
             debug('Creating new chat', turn.uuid);
-            upsertChat(turn.snapshot());
+            if (ephemeral) upsertChat(turn.snapshot());
+            else ActiveChatTurns.begin({
+                uuid: turn.uuid,
+                workspaceSlug: workspace.slug,
+                threadSlug: thread.slug,
+                chat: turn.snapshot(),
+                provider: holdsProvider ? llmProvider : null,
+                awaitingApproval: false,
+                abort: () => abortController.abort(),
+            });
             uiStore.emitter.emit(CHAT_HANDLER_EVENTS.NEW_CHAT_STARTED, { uuid: turn.uuid });
             // First message in an unnamed thread names the thread after the prompt (non-blocking).
             if (!ephemeral) WorkspaceThread.autoRename({ thread, prompt }).catch(err => debug('Error auto-renaming thread', err));
@@ -345,6 +464,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             const handleStreamEvent = (event: IStreamEvent, data: IStreamResponse) => {
                 const { changed, immediate } = turn.applyEvent(event, data);
                 if (changed) scheduleFlush(immediate);
+                syncApprovalWait();
             };
 
             // Establish the caller as the local provider
@@ -384,7 +504,14 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
                         { text: i18n.t('chat.remote_unreachable.continue'), style: 'default' },
                     );
                     // The message becomes the error reply shown in the chat.
-                    if (!continueLocally) throw new Error(i18n.t('chat.remote_unreachable.not_sent'));
+                    if (!continueLocally) {
+                        declinedToSend = true;
+                        throw new Error(i18n.t('chat.remote_unreachable.not_sent'));
+                    }
+                    // Falling back to the local model - it may be busy with another thread's reply by now.
+                    if (ActiveChatTurns.all().some((active) => active.provider === llmProvider)) throw new Error(i18n.t('chat.errors.model_busy'));
+                    holdProvider();
+                    if (!ephemeral) ActiveChatTurns.claimProvider(thread.slug, turn.uuid, llmProvider);
                 }
             }
 
@@ -400,21 +527,29 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
                 debug('Error processing chat', callerError);
                 turn.fail((callerError as Error)?.message || i18n.t('chat.errors.processing'));
             }
-            await concludeChat(turn);
+            endedWith = await concludeChat(turn, publish);
         } catch (err) {
             clearFlushTimer();
             if (signal.aborted || isAbortError(err)) return discardAbortedChat();
             debug('Error processing chat', err);
             turn.fail((err as Error).message || i18n.t('chat.errors.processing'));
-            const failedChat = turn.snapshot();
-            upsertChat(failedChat);
-            if (!ephemeral) notifyIfLocked(failedChat);
+            if (declinedToSend) {
+                const failedChat = turn.snapshot();
+                publish(failedChat);
+                endedWith = failedChat;
+            } else {
+                // Save the failure like any other reply. The user may have left the thread, and an error
+                // that only reached the open screen would take their question with it.
+                endedWith = await concludeChat(turn, publish);
+            }
         } finally {
+            // Always settle the registry entry so a failure can never leave the app stuck "replying".
+            if (!ephemeral) ActiveChatTurns.end(thread.slug, turn.uuid, endedWith);
             if (abortControllerRef.current === abortController) abortControllerRef.current = null;
-            llmProvider.attachAbortSignal(null);
-            deactivateKeepAwake();
+            if (holdsProvider) llmProvider.attachAbortSignal(null);
+            keepAwake(false);
         }
-    }, [thread, upsertChat, removeChat, llmProvider, concludeChat, isRemote, workspace, notifyIfLocked, ephemeral, remoteThreadSlug]);
+    }, [thread, upsertChat, removeChat, llmProvider, concludeChat, isRemote, workspace, ephemeral, remoteThreadSlug, isBlocked]);
 
     const canScrollChatHistory = useMemo(() => {
         return !isLoadingChats && chatsArray.length > 0;
@@ -422,6 +557,13 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
 
     const submitPrompt = useCallback(async (promptToSubmit?: string, attachments: IAttachment[] = []) => {
         if (!promptToSubmit) promptToSubmit = prompt;
+        // Read the registry, not render state, so a prompt sent by event right after a reply started is
+        // still refused. Keep the text in the input so it is not lost.
+        if (isBlocked()) {
+            debug('A reply is still generating on this thread or this model - not sending');
+            _setPrompt(promptToSubmit);
+            return;
+        }
         // Once per app launch, warn before an on-device model runs on nearly no free RAM. Runs before
         // PROMPT_SUBMITTED so "Cancel" leaves the prompt and its attachments in the input untouched.
         if (!isRemote) {
@@ -438,7 +580,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         try {
             _setPrompt('');
             disablePromptInput();
-            setIsWorking(true);
+            setIsSubmitting(true);
             // Sending a chat is the natural moment to ask for notifications: they exist so we can tell
             // the user their reply finished if they lock the phone while it generates. Shows the OS
             // dialog if never asked, or a one-time nudge to system settings if the app is blocked.
@@ -448,9 +590,9 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             debug('Error submitting prompt', err);
         } finally {
             enablePromptInput();
-            setIsWorking(false);
+            setIsSubmitting(false);
         }
-    }, [prompt, _processChat, disablePromptInput, enablePromptInput, isRemote, llmProvider]);
+    }, [prompt, _processChat, disablePromptInput, enablePromptInput, isRemote, llmProvider, isBlocked]);
 
     const setPrompt = useCallback((promptToSet: string, autoSubmit: boolean = false) => {
         _setPrompt(promptToSet);
@@ -458,7 +600,8 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
     }, [submitPrompt]);
 
     const retryChat = useCallback(async (uuid: string) => {
-        if (isWorking) return debug('Cannot retry while a reply is generating');
+        // Retry deletes the pair before resending - never do that when the resend would be refused.
+        if (isWorking || isBlocked()) return debug('Cannot retry while a reply is generating');
         const chat = chatsMapRef.current.get(uuid);
         if (!chat?.prompt) return debug('Cannot retry - chat not found or has no prompt', uuid);
         await deleteChat(uuid);
@@ -467,7 +610,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             llmModel: llmProvider.model,
         });
         await submitPrompt(chat.prompt, (chat.response?.attachments ?? []) as IAttachment[]);
-    }, [isWorking, deleteChat, submitPrompt, llmProvider]);
+    }, [isWorking, deleteChat, submitPrompt, llmProvider, isBlocked]);
 
     const hideKeyboard = useCallback(() => {
         Keyboard.dismiss();
@@ -477,15 +620,66 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         fetchChats();
         // On initial load, if a model is downloading, disable the prompt input to prevent crashes
         if (uiStore.session.has('@downloadInProgress')) disablePromptInput();
-        // Leaving the thread/workspace mid-reply stops the model - the turn can no longer be shown or saved.
-        return () => abortControllerRef.current?.abort();
+        // A reply keeps generating after its screen closes (see utils/chat/activeTurns), except an
+        // ephemeral one, which can never be shown or saved anywhere else.
+        return () => {
+            if (ephemeral) abortControllerRef.current?.abort();
+        };
     }, []);
 
-    useEffect(() => {
+    /**
+     * Point the provider at this workspace - unless a reply in another thread is running on the same
+     * instance. The on-device provider is a singleton, and re-pointing it mid-reply would run that
+     * reply's remaining tool calls and document searches against this workspace.
+     */
+    const attachWorkspace = useCallback(() => {
         if (!workspace) return;
         if (!llmProvider) return console.error('No LLM provider found - this should not happen and will crash');
+        const busyElsewhere = ActiveChatTurns.all().some((turn) => turn.provider === llmProvider && (ephemeral || turn.threadSlug !== thread?.slug));
+        if (busyElsewhere) return debug('Provider busy with another thread - attaching workspace once it finishes');
         llmProvider.attachWorkspaceToProvider(workspace);
-    }, [workspace, llmProvider]);
+    }, [workspace, llmProvider, ephemeral, thread?.slug]);
+
+    useEffect(() => {
+        attachWorkspace();
+        return ActiveChatTurns.watch((event) => {
+            if (event.type === 'end') attachWorkspace();
+        });
+    }, [attachWorkspace]);
+
+    /**
+     * Show this thread's reply from the registry - one started here, or one still running from an
+     * earlier visit - and mark the thread as open so a reply that finishes now is not flagged unread.
+     */
+    useEffect(() => {
+        if (ephemeral || !thread?.slug) return;
+        const threadSlug = thread.slug;
+        const releaseView = ActiveChatTurns.view(threadSlug);
+        WorkspaceThread.markRead(threadSlug);
+
+        const live = ActiveChatTurns.get(threadSlug);
+        if (live) {
+            liveChatUuidsRef.current.add(live.uuid);
+            upsertChat(live.chat);
+        }
+        const unwatch = ActiveChatTurns.watch((event) => {
+            if (event.turn.threadSlug !== threadSlug) return;
+            liveChatUuidsRef.current.add(event.turn.uuid);
+            if (event.type === 'update') return upsertChat(event.turn.chat);
+            if (event.chat) upsertChat(event.chat);
+            else removeChat(event.turn.uuid);
+        });
+        // A reply that finished while the app was in the background was flagged unread - the user is
+        // looking at it again now.
+        const appState = AppState.addEventListener('change', (state) => {
+            if (state === 'active') WorkspaceThread.markRead(threadSlug);
+        });
+        return () => {
+            unwatch();
+            releaseView();
+            appState.remove();
+        };
+    }, [thread?.slug, ephemeral, upsertChat, removeChat]);
 
     /**
      * Listen for events from the UI store to manage the prompt state
@@ -502,12 +696,10 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             uiStore.emitter.addListener(uiStore.globalEvents.MODEL_DOWNLOAD_COMPLETE, enablePromptInput),
             // The on-device provider is a singleton; after the Quick Actions card used it with its own
             // workspace, point it back at ours.
-            uiStore.emitter.addListener(uiStore.globalEvents.WORKSPACE_REATTACH_REQUESTED, () => {
-                if (workspace && llmProvider) llmProvider.attachWorkspaceToProvider(workspace);
-            }),
+            uiStore.emitter.addListener(uiStore.globalEvents.WORKSPACE_REATTACH_REQUESTED, attachWorkspace),
         ];
         return () => subscriptions.forEach((subscription) => subscription.remove());
-    }, [reset, disablePromptInput, enablePromptInput, hideKeyboard, workspace, llmProvider]);
+    }, [reset, disablePromptInput, enablePromptInput, hideKeyboard, attachWorkspace]);
 
     const handler = useMemo<ChatHandlerInterface>(() => ({
         isWorking,
@@ -521,7 +713,8 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         deleteChat,
         retryChat,
         isRemote,
-    }), [isWorking, fetchChats, reset, prompt, _promptDisabled, setPrompt, submitPrompt, abortChat, deleteChat, retryChat, isRemote]);
+        replyingElsewhere,
+    }), [isWorking, fetchChats, reset, prompt, _promptDisabled, setPrompt, submitPrompt, abortChat, deleteChat, retryChat, isRemote, replyingElsewhere]);
 
     const history = useMemo<ChatHistoryInterface>(() => ({
         chats: chatsArray,

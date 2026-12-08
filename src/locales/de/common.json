@@ -401,7 +401,9 @@
       "stop_generating": "Generierung stoppen",
       "stop_recording": "Aufnahme beenden",
       "voice_input": "Spracheingabe",
-      "send_prompt": "Eingabeaufforderung senden"
+      "send_prompt": "Eingabeaufforderung senden",
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "Dateien",
@@ -434,6 +436,7 @@
     },
     "errors": {
       "processing": "Fehler bei der Chat-Verarbeitung",
+      "model_busy": null,
       "timed_out": "Die Anfrage ist abgelaufen, bevor eine Antwort empfangen wurde. Die Verbindung kann unterbrochen worden sein.",
       "show_more": "Mehr anzeigen",
       "show_less": "Weniger anzeigen"
@@ -836,7 +839,13 @@
     "delete_workspace_message": "Sind Sie sicher, dass Sie diesen Workspace löschen möchten? Alle Threads gehen verloren.",
     "delete_workspace_message_remote": "Sind Sie sicher, dass Sie diesen Workspace löschen möchten? Alle Threads gehen verloren.\n\nDies löscht den Workspace in Ihrer Remote-Instanz nicht.",
     "rename_thread": "Thread umbenennen",
-    "rename_thread_placeholder": "Geben Sie einen neuen Thread-Namen ein"
+    "rename_thread_placeholder": "Geben Sie einen neuen Thread-Namen ein",
+    "open": null,
+    "open_unread": null,
+    "open_needs_approval": null,
+    "thread_replying": null,
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Fügen Sie ein Modell von Hugging Face hinzu",
@@ -1442,7 +1451,9 @@
       "ready_title": "Antwort bereit",
       "failed_title": "Antwort fehlgeschlagen",
       "ready_body": "Ihre Antwort ist bereit.",
-      "failed_body": "Ihre Antwort konnte nicht abgeschlossen werden. Tippen Sie, um zu sehen, was passiert ist."
+      "failed_body": "Ihre Antwort konnte nicht abgeschlossen werden. Tippen Sie, um zu sehen, was passiert ist.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} fertig",

@@ -6,6 +6,9 @@ import {
 } from '@react-navigation/drawer';
 import { ClockCountdown, Gear, QrCode } from 'phosphor-react-native';
 import useUnreadScheduledJobRuns from '@/hooks/useUnreadScheduledJobRuns';
+import useUnreadThreads from '@/hooks/useUnreadThreads';
+import UnreadDot from '@/components/UnreadDot';
+import useActiveChatTurns from '@/hooks/useActiveChatTurns';
 import WorkspaceItem from './WorkspaceItem';
 import useWorkspaces from '@/hooks/useWorkspaces';
 import NewWorkspaceModal, { useNewWorkspaceModal } from '@/components/NewWorkspaceModal';
@@ -24,6 +27,12 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
   const { showNewWorkspaceModal, openNewWorkspaceModal, closeNewWorkspaceModal } = useNewWorkspaceModal();
   const [refreshing, setRefreshing] = useState(false);
   const unseenJobRuns = useUnreadScheduledJobRuns();
+  const unreadThreads = useUnreadThreads();
+  const activeTurns = useActiveChatTurns();
+  const replyingThreads = React.useMemo(() => new Set(activeTurns.map((turn) => turn.threadSlug)), [activeTurns]);
+  // Replies paused on a tool approval - they wait for the user, so they get their own marker
+  const approvalThreads = React.useMemo(() => new Set(activeTurns.filter((turn) => turn.awaitingApproval).map((turn) => turn.threadSlug)), [activeTurns]);
+  const approvalWorkspaces = React.useMemo(() => new Set(activeTurns.filter((turn) => turn.awaitingApproval).map((turn) => turn.workspaceSlug)), [activeTurns]);
 
   const goToScheduledJobs = () => {
     uiStore.emitter.emit(uiStore.globalEvents.REDIRECT, {
@@ -89,7 +98,9 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
                 <ClockCountdown size={30} color='#FFF' />
                 {unseenJobRuns > 0 && (
                   // Unseen job results - same accent as the dots on the job and run rows
-                  <View style={{ position: 'absolute', top: -2, right: -2, width: 10, height: 10, borderRadius: 5, backgroundColor: '#84CAFF', borderWidth: 2, borderColor: '#1B1B1E' }} />
+                  <View style={{ position: 'absolute', top: -2, right: -2 }}>
+                    <UnreadDot size={10} ringColor="#1B1B1E" />
+                  </View>
                 )}
               </TouchableOpacity>
               <TouchableOpacity activeOpacity={0.6} onPress={goToUserSettings}>
@@ -126,6 +137,11 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
                   workspace={ws}
                   isActive={ws.slug === activeWorkspaceSlug}
                   currentThreadSlug={activeThreadSlug}
+                  unreadThreads={unreadThreads.threads}
+                  hasUnread={unreadThreads.workspaces.has(ws.slug)}
+                  replyingThreads={replyingThreads}
+                  approvalThreads={approvalThreads}
+                  needsApproval={approvalWorkspaces.has(ws.slug)}
                 />
               ))}
             </DrawerContentScrollView>

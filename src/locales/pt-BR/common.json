@@ -413,7 +413,9 @@
       "stop_generating": "Parar de gerar",
       "stop_recording": "Parar de gravar",
       "voice_input": "Entrada de voz",
-      "send_prompt": "Enviar prompt"
+      "send_prompt": "Enviar prompt",
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "Arquivos",
@@ -447,6 +449,7 @@
     },
     "errors": {
       "processing": "Erro ao processar chat",
+      "model_busy": null,
       "timed_out": "A solicitação expirou antes que uma resposta fosse recebida. A conexão pode estar perdida.",
       "show_more": "Ver mais",
       "show_less": "Mostrar menos"
@@ -869,7 +872,13 @@
     "delete_workspace_message": "Tem certeza de que deseja excluir este espaço de trabalho? Todas as threads serão perdidas.",
     "delete_workspace_message_remote": "Tem certeza de que deseja excluir este espaço de trabalho? Todas as threads serão perdidas.\n\nIsso não excluirá o espaço de trabalho em sua instância remota.",
     "rename_thread": "Renomear Thread",
-    "rename_thread_placeholder": "Digite o novo nome da thread"
+    "rename_thread_placeholder": "Digite o novo nome da thread",
+    "open": null,
+    "open_unread": null,
+    "open_needs_approval": null,
+    "thread_replying": null,
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Adicionar um modelo de Hugging Face",
@@ -1488,7 +1497,9 @@
       "ready_title": "Resposta pronta",
       "failed_title": "Resposta falhou",
       "ready_body": "Sua resposta está pronta.",
-      "failed_body": "Sua resposta não pôde ser concluída. Toque para ver o que aconteceu."
+      "failed_body": "Sua resposta não pôde ser concluída. Toque para ver o que aconteceu.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} concluído",

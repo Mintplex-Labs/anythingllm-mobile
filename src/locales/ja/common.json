@@ -389,7 +389,9 @@
       "stop_generating": "生成を停止",
       "stop_recording": "録音を停止",
       "voice_input": "音声入力",
-      "send_prompt": "プロンプトを送信"
+      "send_prompt": "プロンプトを送信",
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "ファイル",
@@ -421,6 +423,7 @@
     },
     "errors": {
       "processing": "チャット処理エラー",
+      "model_busy": null,
       "timed_out": "応答が受信される前にリクエストがタイムアウトしました。接続が失われている可能性があります。",
       "show_more": "詳細を見る",
       "show_less": "詳細を表示しない"
@@ -803,7 +806,13 @@
     "delete_workspace_message": "このワークスペースを削除してもよろしいですか？すべてのスレッドが失われます。",
     "delete_workspace_message_remote": "このワークスペースを削除してもよろしいですか？すべてのスレッドが失われます。\n\nこれはリモートインスタンスのワークスペースを削除しません。",
     "rename_thread": "スレッドの名前を変更",
-    "rename_thread_placeholder": "新しいスレッド名を入力"
+    "rename_thread_placeholder": "新しいスレッド名を入力",
+    "open": null,
+    "open_unread": null,
+    "open_needs_approval": null,
+    "thread_replying": null,
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Hugging Faceからモデルを追加",
@@ -1396,7 +1405,9 @@
       "ready_title": "返信準備完了",
       "failed_title": "返信に失敗しました",
       "ready_body": "あなたの返信は準備ができています。",
-      "failed_body": "返信を完了できませんでした。タップして何が起きたかを確認します。"
+      "failed_body": "返信を完了できませんでした。タップして何が起きたかを確認します。",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}}が完了",

@@ -15,6 +15,11 @@ import { PATHS } from '@/utils/paths';
 import ModelChip from './ModelChip';
 import ThreadMenuSheet, { ThreadMenuIcon } from './ThreadMenu';
 import uiStore from '@/store/UIStore';
+import useUnreadThreads from '@/hooks/useUnreadThreads';
+import UnreadDot from '@/components/UnreadDot';
+import useActiveChatTurns from '@/hooks/useActiveChatTurns';
+import { ATTENTION_YELLOW } from '@/utils/theme';
+import { useTranslation } from 'react-i18next';
 
 /** Left and right clusters share a width so the logo stays centered regardless of how many actions are shown */
 const SIDE_WIDTH = 72;
@@ -29,6 +34,12 @@ export default function TopBar({
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const { registerPress, showDebug } = useDevShortcut({ workspace, thread });
   const canMakeThread = !!workspace && !!thread;
+  const { t } = useTranslation();
+  const unreadThreads = useUnreadThreads();
+  // The open thread is marked read as it mounts - don't flash the dot for it meanwhile.
+  const hasUnreadElsewhere = Array.from(unreadThreads.threads).some((slug) => slug !== thread?.slug);
+  // A reply in another thread is stopped until the user answers its tool approval - that outranks an unread reply.
+  const needsApprovalElsewhere = useActiveChatTurns().some((turn) => turn.awaitingApproval && turn.threadSlug !== thread?.slug);
 
   function handleNewThread() {
     const eventEmitter = new NativeEventEmitter();
@@ -60,8 +71,16 @@ export default function TopBar({
   return (
     <View className="flex flex-row items-center justify-between h-fit min-h-[50px] pb-2">
       <View style={{ width: SIDE_WIDTH }} className="flex flex-row items-center justify-start">
-        <TouchableOpacity onPress={() => navigation.openDrawer()}>
+        <TouchableOpacity
+          onPress={() => navigation.openDrawer()}
+          accessibilityLabel={needsApprovalElsewhere ? t('drawer.open_needs_approval') : hasUnreadElsewhere ? t('drawer.open_unread') : t('drawer.open')}>
           <List size={34} color="white" />
+          {(hasUnreadElsewhere || needsApprovalElsewhere) && (
+            // Something in a thread the user left needs them - same accents as the drawer's markers
+            <View style={{ position: 'absolute', top: 0, right: -2 }}>
+              <UnreadDot size={10} ringColor="#000" color={needsApprovalElsewhere ? ATTENTION_YELLOW : undefined} />
+            </View>
+          )}
         </TouchableOpacity>
       </View>
       <View className="flex flex-col items-center gap-y-0">

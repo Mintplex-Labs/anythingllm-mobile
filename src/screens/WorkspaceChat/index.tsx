@@ -32,6 +32,9 @@ export default function WorkspaceChat() {
   const { loadingWorkspaceThread, workspace, thread, error: errorWorkspaceThread } = useWorkspaceThread(wsSlug, threadSlug);
   const attachmentHandler = useAttachments(wsSlug, threadSlug);
 
+  // Builds a fresh provider for every thread opened. External providers rely on this: a reply keeps
+  // running on the instance it started with after its thread is left, so each thread needs its own for
+  // cloud replies to run side by side. Sharing one would make every thread wait for the others.
   useEffect(() => {
     fetchLLMPreference();
   }, [wsSlug, threadSlug]);

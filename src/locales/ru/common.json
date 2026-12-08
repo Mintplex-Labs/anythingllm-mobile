@@ -425,7 +425,9 @@
       "stop_generating": "Остановить генерацию",
       "stop_recording": "Остановить запись",
       "voice_input": "Голосовой ввод",
-      "send_prompt": "Отправить подсказку"
+      "send_prompt": "Отправить подсказку",
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "Файлы",
@@ -460,6 +462,7 @@
     },
     "errors": {
       "processing": "Ошибка обработки чата",
+      "model_busy": null,
       "timed_out": "Истекло время ожидания ответа. Соединение может быть потеряно.",
       "show_more": "Показать больше",
       "show_less": "Показать меньше"
@@ -902,7 +905,13 @@
     "delete_workspace_message": "Вы уверены, что хотите удалить это рабочее пространство? Все потоки будут потеряны.",
     "delete_workspace_message_remote": "Вы уверены, что хотите удалить это рабочее пространство? Все потоки будут потеряны.\n\nЭто не удалит рабочее пространство в вашем удалённом экземпляре.",
     "rename_thread": "Переименовать поток",
-    "rename_thread_placeholder": "Введите новое имя потока"
+    "rename_thread_placeholder": "Введите новое имя потока",
+    "open": null,
+    "open_unread": null,
+    "open_needs_approval": null,
+    "thread_replying": null,
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Добавить модель с Hugging Face",
@@ -1534,7 +1543,9 @@
       "ready_title": "Ответ готов",
       "failed_title": "Ответ не удался",
       "ready_body": "Ваш ответ готов.",
-      "failed_body": "Ваш ответ не может быть завершён. Нажмите, чтобы увидеть, что произошло."
+      "failed_body": "Ваш ответ не может быть завершён. Нажмите, чтобы увидеть, что произошло.",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} завершена",

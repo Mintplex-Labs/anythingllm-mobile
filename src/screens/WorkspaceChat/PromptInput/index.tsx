@@ -10,6 +10,7 @@ import {
   Animated,
   BackHandler,
   Keyboard,
+  Text,
   View,
 } from "react-native";
 import { BottomSheetModal, BottomSheetTextInput } from "@gorhom/bottom-sheet";
@@ -33,7 +34,11 @@ import { useChatHandlerContext } from "@/hooks/useChatHandler/index";
 import useLlmPreference from "@/hooks/useLLMPreference";
 import useSpeechToText from "@/hooks/useSpeechToText";
 import { useTranslation } from "react-i18next";
+import { useNavigation } from "@react-navigation/native";
+import { ATTENTION_YELLOW, CTA_BLUE } from "@/utils/theme";
 
+/** Height of the "another chat is replying" notice between the input and the action menu */
+const REPLYING_ELSEWHERE_HEIGHT = 28;
 const defaultPadding = [0, 0, 32]; // top padding for snap points
 export const snapPointsDefault = ["22%", "60%", "100%"];
 
@@ -54,6 +59,19 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   const paddingAnim = useRef(new Animated.Value(defaultPadding[0])).current;
   const snapPoints = useMemo(() => snapPointsDefault, []);
   const inputRef = useRef<View>(null);
+  const navigation = useNavigation();
+  const replyingElsewhere = chatHandler.replyingElsewhere;
+  const isReplyingElsewhere = !!replyingElsewhere;
+
+  /** Open the thread whose reply is holding the send button, the way the drawer switches threads */
+  const goToReplyingThread = useCallback(() => {
+    if (!replyingElsewhere) return;
+    navigation.reset({
+      index: 0,
+      // @ts-ignore
+      routes: [{ name: PATHS.workspace_chat, params: { wsSlug: replyingElsewhere.workspaceSlug, threadSlug: replyingElsewhere.threadSlug } }],
+    });
+  }, [navigation, replyingElsewhere]);
 
   const [sheetIndex, setSheetIndex] = useState(0);
   const [isInputFocused, setIsInputFocused] = useState(false);
@@ -138,9 +156,10 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
       screenDimensions.height * currentSnapPoint -
       insets.bottom -
       actionMenuHeight -
+      (isReplyingElsewhere ? REPLYING_ELSEWHERE_HEIGHT : 0) -
       keyboardHeight
     );
-  }, [sheetIndex, keyboardHeight]);
+  }, [sheetIndex, keyboardHeight, isReplyingElsewhere]);
 
   // Leave the text and cursor to the native input while the user types.
   // IME keyboards (Japanese, Korean, Chinese, etc.) edit a composing region in
@@ -294,6 +313,17 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
               fontStyle: speechToText.isListening ? "italic" : "normal",
             }}
           />
+          {replyingElsewhere && (
+            <TouchableOpacity
+              onPress={goToReplyingThread}
+              accessibilityRole="button"
+              style={{ height: REPLYING_ELSEWHERE_HEIGHT, paddingHorizontal: 20 }}
+              className="flex justify-center">
+              <Text numberOfLines={1} className="text-sm" style={{ color: replyingElsewhere.awaitingApproval ? ATTENTION_YELLOW : CTA_BLUE }}>
+                {replyingElsewhere.awaitingApproval ? t("chat.prompt_input.approval_elsewhere") : t("chat.prompt_input.replying_elsewhere")}
+              </Text>
+            </TouchableOpacity>
+          )}
           <ActionMenu
             isFullScreen={isFullScreen}
             sheetIndex={sheetIndex}

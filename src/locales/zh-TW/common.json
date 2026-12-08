@@ -389,7 +389,9 @@
       "stop_generating": "停止產生",
       "stop_recording": "停止錄音",
       "voice_input": "語音輸入",
-      "send_prompt": "傳送提示"
+      "send_prompt": "傳送提示",
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "檔案",
@@ -421,6 +423,7 @@
     },
     "errors": {
       "processing": "處理聊天時出錯",
+      "model_busy": null,
       "timed_out": "要求在收到回應前逾時。連線可能已中斷。",
       "show_more": "顯示更多",
       "show_less": "顯示更少"
@@ -803,7 +806,13 @@
     "delete_workspace_message": "您確定要刪除此工作區嗎？所有執行緒將丟失。",
     "delete_workspace_message_remote": "您確定要刪除此工作區嗎？所有執行緒將丟失。\n\n這不會刪除遠端執行個體中的工作區。",
     "rename_thread": "重新命名執行緒",
-    "rename_thread_placeholder": "輸入新執行緒名稱"
+    "rename_thread_placeholder": "輸入新執行緒名稱",
+    "open": null,
+    "open_unread": null,
+    "open_needs_approval": null,
+    "thread_replying": null,
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "從 Hugging Face 新增模型",
@@ -1396,7 +1405,9 @@
       "ready_title": "回覆準備好",
       "failed_title": "回覆失敗",
       "ready_body": "您的回覆準備好了。",
-      "failed_body": "您的回覆無法完成。點按以查看發生了什麼。"
+      "failed_body": "您的回覆無法完成。點按以查看發生了什麼。",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} 已完成",

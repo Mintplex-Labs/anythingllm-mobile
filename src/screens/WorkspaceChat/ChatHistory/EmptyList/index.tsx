@@ -1,6 +1,6 @@
 import { screenDimensions } from "@/utils/constants";
 import { View, Text, TouchableOpacity, ActivityIndicator, Animated, StyleSheet } from "react-native";
-import { CHAT_HANDLER_EVENTS, useChatHandlerContext } from "@/hooks/useChatHandler";
+import { useChatHandlerContext } from "@/hooks/useChatHandler";
 import { type IAttachment } from "@/utils/AiProviders/baseOpenAILikeProvider";
 import LocationAgentTool from "@/utils/ToolsManager/tools/getLocation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
@@ -174,7 +174,7 @@ function AttachedSuggestions({ attachments, imageAttachments }: { attachments: A
     }));
     return (
         <View>
-            <SuggestionList suggestions={suggestions} disabled={processing || chatHandler.promptDisabled} />
+            <SuggestionList suggestions={suggestions} disabled={processing || chatHandler.promptDisabled || !!chatHandler.replyingElsewhere} />
             {processing && <ActivityIndicator style={{ marginTop: 12 }} size="small" color="#888" />}
         </View>
     );
@@ -207,12 +207,10 @@ function RandomSuggestions() {
 
     function onPress(item: NonNullable<typeof messages>[number]) {
         item.onClick.before();
-        chatHandler.setPrompt(item.text, true);
-        const listener = uiStore.emitter.addListener(CHAT_HANDLER_EVENTS.ASSISTANT_RESPONSE_COMPLETE, () => {
-            console.log("Assistant response complete - running default message after hook.");
-            item.onClick.after();
-            listener.remove();
-        });
+        chatHandler.setPrompt(item.text);
+        // Undo the suggestion's tool toggles once this send settles - reply finished, stopped, or never
+        // sent. Replies in other threads can be running too and must not switch the tool off here.
+        chatHandler.submitPrompt(item.text).finally(() => item.onClick.after());
     }
 
     // Reserve the rows' space while suggestions resolve (location lookup can be slow) so the

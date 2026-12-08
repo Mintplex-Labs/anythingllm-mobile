@@ -401,7 +401,9 @@
       "stop_generating": "उत्पादन रोकें",
       "stop_recording": "रिकॉर्डिंग रोकें",
       "voice_input": "आवाज़ इनपुट",
-      "send_prompt": "प्रॉम्प्ट भेजें"
+      "send_prompt": "प्रॉम्प्ट भेजें",
+      "replying_elsewhere": null,
+      "approval_elsewhere": null
     },
     "files": {
       "title": "फ़ाइलें",
@@ -434,6 +436,7 @@
     },
     "errors": {
       "processing": "चैट प्रसंस्करण में त्रुटि",
+      "model_busy": null,
       "timed_out": "प्रतिक्रिया प्राप्त होने से पहले अनुरोध का समय समाप्त हो गया। कनेक्शन खो सकता है।",
       "show_more": "और दिखाएं",
       "show_less": "कम दिखाएं"
@@ -836,7 +839,13 @@
     "delete_workspace_message": "क्या आप सुनिश्चित हैं कि आप इस कार्यक्षेत्र को हटाना चाहते हैं? सभी धागे खो जाएंगे।",
     "delete_workspace_message_remote": "क्या आप सुनिश्चित हैं कि आप इस कार्यक्षेत्र को हटाना चाहते हैं? सभी धागे खो जाएंगे।\n\nयह आपके रिमोट उदाहरण में कार्यक्षेत्र को नहीं हटाएगा।",
     "rename_thread": "धागा नाम बदलें",
-    "rename_thread_placeholder": "नया धागा नाम दर्ज करें"
+    "rename_thread_placeholder": "नया धागा नाम दर्ज करें",
+    "open": null,
+    "open_unread": null,
+    "open_needs_approval": null,
+    "thread_replying": null,
+    "thread_unread": null,
+    "thread_needs_approval": null
   },
   "hf_import": {
     "title": "Hugging Face से एक मॉडल जोड़ें",
@@ -1442,7 +1451,9 @@
       "ready_title": "उत्तर तैयार",
       "failed_title": "उत्तर विफल",
       "ready_body": "आपका उत्तर तैयार है।",
-      "failed_body": "आपका उत्तर पूर्ण नहीं किया जा सका। क्या हुआ यह देखने के लिए टैप करें।"
+      "failed_body": "आपका उत्तर पूर्ण नहीं किया जा सका। क्या हुआ यह देखने के लिए टैप करें।",
+      "approval_title": null,
+      "approval_body": null
     },
     "scheduled_job": {
       "finished_title": "{{name}} समाप्त",

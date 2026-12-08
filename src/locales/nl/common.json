@@ -68,18 +68,18 @@
     "changed": "Taal gewijzigd naar {{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Taal voor spraakherkenning",
+    "description": "De taal die je gebruikt wanneer je een opdracht dicteert. Dit kan afwijken van de taal van de app.",
+    "device_default": "Taal van het apparaat",
+    "changed": "Spraakherkenning ingesteld op {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Spraakherkenningsengine",
+    "description": "De spraakherkenning die je stem omzet in tekst. Automatisch gebruikt die van Google zodra deze is geïnstalleerd.",
+    "automatic": "Automatisch",
+    "system_default": "Systeemstandaard",
+    "none_installed": "Er is geen spraakherkenningsfunctie geïnstalleerd op dit apparaat.",
+    "changed": "Spraakherkenningsengine ingesteld op {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Taal van app",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Taal voor spraakherkenning",
+      "voice_input_engine": "Spraakherkenningsengine"
     },
     "special_tools": {
       "title": "Speciale hulpmiddelen",
@@ -139,26 +139,26 @@
       "join_community": "Doe mee aan de discussie"
     },
     "voice": {
-      "title": null
+      "title": "Spraakinstellingen"
     },
     "tool_calling": {
-      "title": null
+      "title": "Aanroepen van hulpmiddelen"
     },
     "utility": {
       "title": "Hulpprogramma",
       "anonymous_telemetry": "Anonieme telemetrie",
-      "tool_limits": null,
+      "tool_limits": "Limieten voor hulpmiddelen",
       "tool_auto_approvals": "Automatische toolgoedkeuringen",
       "clear_temp_files": "Tijdelijke bestanden wissen",
       "temp_files_cleared": "Tijdelijke bestanden gewist"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "Het maximale aantal hulpmiddelen dat het model in één antwoord krijgt. Heb je meer hulpmiddelen ingeschakeld dan de limiet, dan worden alleen de meest relevante voor je bericht aangeboden. Geldt voor alle werkruimten.",
+      "cloud_label": "Cloudleveranciers",
+      "cloud_hint": "Gebruikt met externe en cloudproviders. Verhoog de limiet om meer hulpmiddelen tegelijk aan te bieden als je model een groot contextvenster heeft. Standaard: {{limit}}.",
+      "on_device_label": "Modellen die op het apparaat draaien",
+      "on_device_hint": "Werkt met modellen die op dit apparaat draaien. Een hoger limiet gebruikt meer van de context van het model en vertraagt de antwoorden. Standaard: {{limit}}.",
+      "min_error": "Voer een geheel getal in, van 1 of meer."
     },
     "tool_auto_approvals": {
       "description": "Deze tools worden uitgevoerd zonder om je goedkeuring te vragen. Veeg er een weg of tik op de prullenbak om het de volgende keer weer gevraagd te krijgen.",
@@ -417,8 +417,8 @@
       "stop_recording": "Stop met opnemen",
       "voice_input": "Spraakinvoer",
       "send_prompt": "Prompt verzenden",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Een andere chat is nog bezig met het antwoorden. Tik om het te bekijken.",
+      "approval_elsewhere": "Een andere chat wacht op uw goedkeuring. Tik om deze te bekijken."
     },
     "files": {
       "title": "Bestanden",
@@ -451,7 +451,7 @@
     },
     "errors": {
       "processing": "Fout bij chatverwerking",
-      "model_busy": null,
+      "model_busy": "Het model is momenteel bezig met een andere chat. Probeer het opnieuw als het klaar is.",
       "timed_out": "Het verzoek is verlopen voordat een respons werd ontvangen. De verbinding kan verloren zijn.",
       "show_more": "Meer zien",
       "show_less": "Minder weergeven"
@@ -461,24 +461,24 @@
     },
     "app_action": {
       "kind": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Route",
+        "find_place": "Kaarten",
+        "play_music": "Muziek",
+        "call": "Telefoongesprek",
+        "watch_video": "Video zoeken",
+        "open_app": "App"
       },
       "cta": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Navigeren",
+        "find_place": "Bekijken",
+        "play_music": "Afspelen",
+        "call": "Bel",
+        "watch_video": "Bekijken",
+        "open_app": "Openen"
       },
-      "open_label": null,
-      "open_failed": null,
-      "unavailable": null
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Kon de app niet openen",
+      "unavailable": "Geen enkele app op dit toestel kan dit openen"
     }
   },
   "quick_context": {
@@ -802,15 +802,15 @@
       "auto_approved_status": "{{tool}} automatisch goedgekeurd"
     },
     "open_in_app": {
-      "name": null,
-      "description": null,
+      "name": "Open in apps",
+      "description": "Krijg een kaart om een route, muziek, een telefoonnummer, een YouTube-zoekopdracht of een andere app op je telefoon te openen.",
       "status": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Route naar {{query}} klaarzetten",
+        "find_place": "{{query}} klaarzetten in kaarten",
+        "play_music": "{{query}} klaarzetten om af te spelen",
+        "call": "Gesprek met {{query}} klaarzetten",
+        "watch_video": "Video-zoekopdracht voor {{query}} klaarzetten",
+        "open_app": "{{query}} zoeken op dit toestel"
       }
     }
   },
@@ -888,12 +888,12 @@
     "delete_workspace_message_remote": "Weet je zeker dat je deze werkruimte wilt verwijderen? Alle draadje gaat verloren.\n\nDit zal de werkruimte in je externe instantie niet verwijderen.",
     "rename_thread": "Draadje hernoemen",
     "rename_thread_placeholder": "Voer nieuwe draadjenaam in",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Werkruimten openen",
+    "open_unread": "Werkruimten openen, er wacht een antwoord",
+    "open_needs_approval": "Werkruimten openen, een chat wacht op je goedkeuring",
+    "thread_replying": "{{name}}, antwoordt",
+    "thread_unread": "{{name}}, nieuwe reactie",
+    "thread_needs_approval": "{{name}}, wacht op je goedkeuring"
   },
   "hf_import": {
     "title": "Voeg een model van Hugging Face toe",
@@ -944,8 +944,8 @@
       "permission_message": "AnythingLLM heeft microfontoegang nodig om je spraak in een prompt om te zetten.",
       "permission_required_title": "Microfontoegang vereist",
       "permission_required_message": "Schakel microfontoegang in je apparaatinstellingen in om spraak-naar-tekst te gebruiken.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "Spraakherkenning is op dit apparaat niet beschikbaar in {{language}}. Kies een andere taal in Instellingen > Taal voor spraakherkenning.",
+      "recognizer_failed": "Spraakherkenning werkt niet. Kies een andere spraakherkenningsengine in de instellingen."
     },
     "attachments": {
       "vectors_cleared": "Werkruimtevectoren gewist",
@@ -1283,7 +1283,7 @@
       "synced": "Gesynchroniseerd",
       "sync_failed": "Mislukt",
       "sync_workspace_failed": "Kon werkruimte {{name}} niet synchroniseren",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "De werkruimte {{name}} heeft te veel chats om naar dit apparaat te synchroniseren.",
       "workspaces": "Werkruimtes",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1500,8 +1500,8 @@
       "failed_title": "Antwoord mislukt",
       "ready_body": "Je antwoord is klaar.",
       "failed_body": "Je antwoord kon niet worden voltooid. Tik om te zien wat er gebeurde.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Goedkeuring vereist",
+      "approval_body": "Een gesprek wacht op uw goedkeuring om verder te gaan. Tik om het te bekijken."
     },
     "scheduled_job": {
       "finished_title": "{{name}} klaar",

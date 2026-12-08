@@ -68,18 +68,18 @@
     "changed": "Dil {{language}} olarak değiştirildi"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Sesli giriş dili",
+    "description": "Komutu sesle girerken kullandığınız dil. Bu, uygulamanın dilinden farklı olabilir.",
+    "device_default": "Cihaz dili",
+    "changed": "Sesli giriş {{language}} olarak ayarlandı"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Sesli giriş motoru",
+    "description": "Sesinizi metne dönüştüren konuşma tanıyıcı. Otomatik, yüklü olduğunda Google'ınkini kullanır.",
+    "automatic": "Otomatik",
+    "system_default": "Sistem varsayılanı",
+    "none_installed": "Bu cihazda herhangi bir ses tanıma özelliği bulunmamaktadır.",
+    "changed": "Sesli giriş motoru {{engine}} olarak ayarlandı"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Uygulama dili",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Sesli giriş dili",
+      "voice_input_engine": "Sesli giriş motoru"
     },
     "special_tools": {
       "title": "Özel Araçlar",
@@ -139,26 +139,26 @@
       "join_community": "Tartışmaya katıl"
     },
     "voice": {
-      "title": null
+      "title": "Ses Ayarları"
     },
     "tool_calling": {
-      "title": null
+      "title": "Araç çağırma"
     },
     "utility": {
       "title": "Yardımcı Program",
       "anonymous_telemetry": "Anonim Telemetri",
-      "tool_limits": null,
+      "tool_limits": "Araç sınırları",
       "tool_auto_approvals": "Araç otomatik onayları",
       "clear_temp_files": "Geçici dosyaları temizle",
       "temp_files_cleared": "Geçici dosyalar temizlendi"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "Modele tek bir yanıtta sunulan en fazla araç sayısı. Sınırdan daha fazla aracı açtıysanız yalnızca mesajınızla en ilgili olanlar sunulur. Tüm çalışma alanları için geçerlidir.",
+      "cloud_label": "Bulut hizmet sağlayıcıları",
+      "cloud_hint": "Harici ve bulut sağlayıcılarla kullanılır. Modelinizin bağlam penceresi büyükse daha fazla aracı aynı anda sunmak için artırın. Varsayılan: {{limit}}.",
+      "on_device_label": "Cihaz üzerinde çalışan modeller",
+      "on_device_hint": "Bu cihazda çalışan modellerle kullanılır. Daha yüksek bir limit, modelin bağlamını daha fazla kullanır ve yanıtları yavaşlatır. Varsayılan değer: {{limit}}.",
+      "min_error": "1 veya daha fazla tam sayı girin."
     },
     "tool_auto_approvals": {
       "description": "Bu araçlar onayınızı istemeden çalışır. Bir dahaki sefere yeniden sorulması için birini kaydırarak kaldırın veya çöp kutusu düğmesine dokunun.",
@@ -417,8 +417,8 @@
       "stop_recording": "Kaydı durdur",
       "voice_input": "Ses Girişi",
       "send_prompt": "İstemi gönder",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Başka bir sohbet hâlâ yanıt veriyor. Görüntülemek için dokunun.",
+      "approval_elsewhere": "Başka bir sohbet onayınızı bekliyor. Görüntülemek için dokunun."
     },
     "files": {
       "title": "Dosyalar",
@@ -451,7 +451,7 @@
     },
     "errors": {
       "processing": "Sohbet işlemede hata",
-      "model_busy": null,
+      "model_busy": "Model şu anda başka bir sohbetle ilgileniyor. Bittiğinde tekrar deneyin.",
       "timed_out": "Bir yanıt alınmadan istek zaman aşımına uğradı. Bağlantı kaybolmuş olabilir.",
       "show_more": "Daha fazla",
       "show_less": "Daha az göster"
@@ -461,24 +461,24 @@
     },
     "app_action": {
       "kind": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Yol tarifi",
+        "find_place": "Haritalar",
+        "play_music": "Müzik",
+        "call": "Telefon araması",
+        "watch_video": "Video arama",
+        "open_app": "Uygulama"
       },
       "cta": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Yol tarifi",
+        "find_place": "Görüntüle",
+        "play_music": "Çal",
+        "call": "Ara",
+        "watch_video": "İzle",
+        "open_app": "Aç"
       },
-      "open_label": null,
-      "open_failed": null,
-      "unavailable": null
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Uygulama açılamadı",
+      "unavailable": "Bu telefondaki hiçbir uygulama bunu açamıyor"
     }
   },
   "quick_context": {
@@ -802,15 +802,15 @@
       "auto_approved_status": "{{tool}} otomatik olarak onaylandı"
     },
     "open_in_app": {
-      "name": null,
-      "description": null,
+      "name": "Uygulamalarda aç",
+      "description": "Yol tarifi, müzik, telefon numarası, YouTube araması veya telefonunuzdaki herhangi bir uygulamayı açmak için bir kart alın.",
       "status": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "{{query}} için yol tarifi hazırlanıyor",
+        "find_place": "{{query}} haritada hazırlanıyor",
+        "play_music": "{{query}} çalmaya hazırlanıyor",
+        "call": "{{query}} aranmaya hazırlanıyor",
+        "watch_video": "{{query}} için video araması hazırlanıyor",
+        "open_app": "{{query}} bu telefonda aranıyor"
       }
     }
   },
@@ -888,12 +888,12 @@
     "delete_workspace_message_remote": "Bu çalışma alanını silmek istediğinizden emin misiniz? Tüm iş parçacıkları kaybedilecektir.\n\nBu, uzak örneğinizde çalışma alanını silmeyecektir.",
     "rename_thread": "İş Parçacığını Yeniden Adlandır",
     "rename_thread_placeholder": "Yeni iş parçacığı adını girin",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Çalışma alanlarını aç",
+    "open_unread": "Çalışma alanlarını aç, bir yanıt bekliyor",
+    "open_needs_approval": "Çalışma alanlarını aç, bir sohbet onayınızı bekliyor",
+    "thread_replying": "{{name}}, yanıtlanıyor",
+    "thread_unread": "{{name}}, Yeni yanıt",
+    "thread_needs_approval": "{{name}}, onayınızı bekliyor"
   },
   "hf_import": {
     "title": "Hugging Face'den bir model ekleyin",
@@ -944,8 +944,8 @@
       "permission_message": "AnythingLLM'ın, konuşmanızı metne dönüştürebilmesi için mikrofon erişimine ihtiyacı vardır.",
       "permission_required_title": "Mikrofon erişimi gereklidir",
       "permission_required_message": "Sesli metne dönüştürme özelliğini kullanmak için cihazınızın ayarlarında mikrofon erişimini etkinleştirin.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "Sesli giriş bu cihazda {{language}} dilinde kullanılamıyor. Ayarlar > Sesli giriş dili bölümünden başka bir dil seçin.",
+      "recognizer_failed": "Sesli giriş çalışmıyor. Ayarlar'dan farklı bir sesli giriş motoru seçin."
     },
     "attachments": {
       "vectors_cleared": "Çalışma alanı verileri temizlendi",
@@ -1283,7 +1283,7 @@
       "synced": "Senkronize",
       "sync_failed": "Başarısız",
       "sync_workspace_failed": "Çalışma alanı senkronizasyonu başarısız {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "{{name}} çalışma alanı, bu cihaza senkronize edilebilecek çok fazla sohbet içeriyor.",
       "workspaces": "Çalışma Alanları",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Sunucu",
@@ -1500,8 +1500,8 @@
       "failed_title": "Yanıtlanamadı",
       "ready_body": "Yanıtınız hazır.",
       "failed_body": "Yanıtınız tamamlanamadı. Detayları görmek için tıklayın.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Onay gereklidir",
+      "approval_body": "Sohbet, devam etmeden önce onayınızı bekliyor. İncelemek için dokunun."
     },
     "scheduled_job": {
       "finished_title": "{{name}} tamamlandi",

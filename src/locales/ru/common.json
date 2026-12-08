@@ -68,18 +68,18 @@
     "changed": "Язык изменён на {{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Язык для голосового ввода",
+    "description": "Язык, который вы используете при озвучивании запроса. Он может отличаться от языка приложения.",
+    "device_default": "Язык устройства",
+    "changed": "Голосовой ввод: {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Движок распознавания речи",
+    "description": "Распознаватель речи, который превращает ваш голос в текст. В автоматическом режиме используется распознаватель Google, если он установлен.",
+    "automatic": "Автоматически",
+    "system_default": "По умолчанию в системе",
+    "none_installed": "На этом устройстве отсутствует функция распознавания речи.",
+    "changed": "Движок распознавания речи настроен на {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Язык приложения",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Язык для голосового ввода",
+      "voice_input_engine": "Движок распознавания речи"
     },
     "special_tools": {
       "title": "Специальные инструменты",
@@ -139,26 +139,26 @@
       "join_community": "Присоединиться к обсуждению"
     },
     "voice": {
-      "title": null
+      "title": "Настройки голоса"
     },
     "tool_calling": {
-      "title": null
+      "title": "Вызов инструментов"
     },
     "utility": {
       "title": "Утилиты",
       "anonymous_telemetry": "Анонимная телеметрия",
-      "tool_limits": null,
+      "tool_limits": "Лимиты инструментов",
       "tool_auto_approvals": "Автоодобрение инструментов",
       "clear_temp_files": "Очистить временные файлы",
       "temp_files_cleared": "Временные файлы очищены"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "Максимальное число инструментов, которые предлагаются модели в одном ответе. Если у вас включено больше инструментов, чем позволяет лимит, предлагаются только самые подходящие для вашего сообщения. Действует во всех рабочих пространствах.",
+      "cloud_label": "Провайдеры облачных сервисов",
+      "cloud_hint": "Используется с внешними и облачными провайдерами. Увеличьте значение, чтобы предлагать больше инструментов сразу, если у вашей модели большое контекстное окно. По умолчанию: {{limit}}.",
+      "on_device_label": "Модели, работающие на устройстве",
+      "on_device_hint": "Используется с моделями, работающими на этом устройстве. Более высокий лимит использует больше контекста модели и замедляет ответы. Значение по умолчанию: {{limit}}.",
+      "min_error": "Введите целое число, не менее 1."
     },
     "tool_auto_approvals": {
       "description": "Эти инструменты запускаются без запроса вашего одобрения. Смахните один из них или нажмите кнопку корзины, чтобы в следующий раз снова получить запрос.",
@@ -441,8 +441,8 @@
       "stop_recording": "Остановить запись",
       "voice_input": "Голосовой ввод",
       "send_prompt": "Отправить подсказку",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Еще один чат отвечает. Нажмите, чтобы просмотреть.",
+      "approval_elsewhere": "Еще один чат ждет вашего одобрения. Нажмите, чтобы открыть его."
     },
     "files": {
       "title": "Файлы",
@@ -477,7 +477,7 @@
     },
     "errors": {
       "processing": "Ошибка обработки чата",
-      "model_busy": null,
+      "model_busy": "Модель занята ответами в другом чате. Попробуйте позже, когда она освободится.",
       "timed_out": "Истекло время ожидания ответа. Соединение может быть потеряно.",
       "show_more": "Показать больше",
       "show_less": "Показать меньше"
@@ -487,24 +487,24 @@
     },
     "app_action": {
       "kind": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Маршрут",
+        "find_place": "Карты",
+        "play_music": "Музыка",
+        "call": "Звонок",
+        "watch_video": "Поиск видео",
+        "open_app": "Приложение"
       },
       "cta": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Навигация",
+        "find_place": "Просмотр",
+        "play_music": "Слушать",
+        "call": "Позвонить",
+        "watch_video": "Смотреть",
+        "open_app": "Открыть"
       },
-      "open_label": null,
-      "open_failed": null,
-      "unavailable": null
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Не удалось открыть приложение",
+      "unavailable": "Ни одно приложение на этом телефоне не может это открыть"
     }
   },
   "quick_context": {
@@ -864,15 +864,15 @@
       "auto_approved_status": "Автоматически одобрен {{tool}}"
     },
     "open_in_app": {
-      "name": null,
-      "description": null,
+      "name": "Открыть в приложениях",
+      "description": "Получайте карточку, чтобы открыть маршрут, музыку, номер телефона, поиск на YouTube или любое приложение на телефоне.",
       "status": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Подготовка маршрута до {{query}}",
+        "find_place": "Подготовка {{query}} на карте",
+        "play_music": "Подготовка к воспроизведению {{query}}",
+        "call": "Подготовка звонка на {{query}}",
+        "watch_video": "Подготовка к поиску видео по запросу {{query}}",
+        "open_app": "Поиск {{query}} на этом телефоне"
       }
     }
   },
@@ -954,12 +954,12 @@
     "delete_workspace_message_remote": "Вы уверены, что хотите удалить это рабочее пространство? Все потоки будут потеряны.\n\nЭто не удалит рабочее пространство в вашем удалённом экземпляре.",
     "rename_thread": "Переименовать поток",
     "rename_thread_placeholder": "Введите новое имя потока",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Открыть рабочие пространства",
+    "open_unread": "Открыть рабочие пространства, есть новый ответ",
+    "open_needs_approval": "Открыть рабочие пространства, чат ждёт вашего одобрения",
+    "thread_replying": "{{name}}, идёт ответ",
+    "thread_unread": "{{name}}, новый ответ",
+    "thread_needs_approval": "{{name}}, ждёт вашего одобрения"
   },
   "hf_import": {
     "title": "Добавить модель с Hugging Face",
@@ -1012,8 +1012,8 @@
       "permission_message": "AnythingLLM требуется доступ к микрофону для транскрибирования вашей речи в подсказку.",
       "permission_required_title": "Требуется доступ к микрофону",
       "permission_required_message": "Включите доступ к микрофону в параметрах вашего устройства, чтобы использовать преобразование речи в текст.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "Голосовой ввод на языке «{{language}}» недоступен на этом устройстве. Выберите другой язык в разделе «Настройки > Язык для голосового ввода».",
+      "recognizer_failed": "Голосовой ввод не работает. Выберите другой движок голосового ввода в настройках."
     },
     "attachments": {
       "vectors_cleared": "Векторы рабочего пространства очищены",
@@ -1369,7 +1369,7 @@
       "synced": "Синхронизировано",
       "sync_failed": "Ошибка",
       "sync_workspace_failed": "Не удалось синхронизировать рабочее пространство {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "В рабочем пространстве {{name}} слишком много чатов для синхронизации с этим устройством",
       "workspaces": "Рабочие пространства",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1592,8 +1592,8 @@
       "failed_title": "Ответ не удался",
       "ready_body": "Ваш ответ готов.",
       "failed_body": "Ваш ответ не может быть завершён. Нажмите, чтобы увидеть, что произошло.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Требуется одобрение",
+      "approval_body": "Чат ожидает вашего подтверждения, прежде чем продолжить работу. Нажмите, чтобы проверить его."
     },
     "scheduled_job": {
       "finished_title": "{{name}} завершена",

@@ -68,18 +68,18 @@
     "changed": "Lingua cambiata in {{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Lingua per l'input vocale",
+    "description": "La lingua in cui pronunci il comando. Può essere diversa dalla lingua dell'app.",
+    "device_default": "Lingua del dispositivo",
+    "changed": "Input vocale impostato su {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Motore di riconoscimento vocale",
+    "description": "Il riconoscimento vocale che trasforma la tua voce in testo. Automatico usa quello di Google quando è installato.",
+    "automatic": "Automatico",
+    "system_default": "Predefinito di sistema",
+    "none_installed": "Questo dispositivo non dispone di un sistema di riconoscimento vocale.",
+    "changed": "Motore di riconoscimento vocale impostato su {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Lingua dell'app",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Lingua per l'input vocale",
+      "voice_input_engine": "Motore di riconoscimento vocale"
     },
     "special_tools": {
       "title": "Strumenti speciali",
@@ -139,26 +139,26 @@
       "join_community": "Partecipa alla discussione"
     },
     "voice": {
-      "title": null
+      "title": "Impostazioni voce"
     },
     "tool_calling": {
-      "title": null
+      "title": "Chiamata degli strumenti"
     },
     "utility": {
       "title": "Utilità",
       "anonymous_telemetry": "Telemetria anonima",
-      "tool_limits": null,
+      "tool_limits": "Limiti degli strumenti",
       "tool_auto_approvals": "Approvazioni automatiche degli strumenti",
       "clear_temp_files": "Cancella file temporanei",
       "temp_files_cleared": "File temporanei cancellati"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "Il numero massimo di strumenti offerti al modello in una singola risposta. Se hai attivato più strumenti del limite, vengono offerti solo quelli più pertinenti al tuo messaggio. Si applica a tutti i workspace.",
+      "cloud_label": "Fornitori di servizi cloud",
+      "cloud_hint": "Utilizzabile con fornitori esterni e servizi cloud. Aumenta il valore per offrire più strumenti contemporaneamente, se il tuo modello ha una finestra di contesto ampia. Valore predefinito: {{limit}}.",
+      "on_device_label": "Modelli integrati nel dispositivo",
+      "on_device_hint": "Utilizza modelli in esecuzione su questo dispositivo. Un limite più elevato utilizza più del contesto del modello e rallenta le risposte. Valore predefinito: {{limit}}.",
+      "min_error": "Inserisci un numero intero di 1 o più."
     },
     "tool_auto_approvals": {
       "description": "Questi strumenti vengono eseguiti senza chiedere la tua approvazione. Scorri per rimuoverne uno o tocca il cestino per ricevere di nuovo la richiesta la prossima volta.",
@@ -429,8 +429,8 @@
       "stop_recording": "Interrompi la registrazione",
       "voice_input": "Input vocale",
       "send_prompt": "Invia prompt",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Un'altra conversazione è in corso. Tocca per visualizzarla.",
+      "approval_elsewhere": "Un'altra conversazione è in attesa della tua approvazione. Tocca per visualizzarla."
     },
     "files": {
       "title": "File",
@@ -464,7 +464,7 @@
     },
     "errors": {
       "processing": "Errore nell'elaborazione della chat",
-      "model_busy": null,
+      "model_busy": "Il modello è occupato a rispondere in un'altra chat. Riprova quando avrà terminato.",
       "timed_out": "La richiesta è scaduta prima di ricevere una risposta. La connessione potrebbe essere persa.",
       "show_more": "Mostra altro",
       "show_less": "Mostra meno"
@@ -474,24 +474,24 @@
     },
     "app_action": {
       "kind": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Indicazioni stradali",
+        "find_place": "Mappe",
+        "play_music": "Musica",
+        "call": "Chiamata telefonica",
+        "watch_video": "Ricerca video",
+        "open_app": "App"
       },
       "cta": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Naviga",
+        "find_place": "Visualizza",
+        "play_music": "Riproduci",
+        "call": "Chiama",
+        "watch_video": "Guarda",
+        "open_app": "Apri"
       },
-      "open_label": null,
-      "open_failed": null,
-      "unavailable": null
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Impossibile aprire l'app",
+      "unavailable": "Nessuna app su questo telefono può aprirlo"
     }
   },
   "quick_context": {
@@ -833,15 +833,15 @@
       "auto_approved_status": "Ho approvato {{tool}} automaticamente"
     },
     "open_in_app": {
-      "name": null,
-      "description": null,
+      "name": "Apri nelle app",
+      "description": "Ottieni una scheda per aprire indicazioni, musica, un numero di telefono, una ricerca su YouTube o qualsiasi app sul tuo telefono.",
       "status": {
-        "navigate": null,
-        "find_place": null,
-        "play_music": null,
-        "call": null,
-        "watch_video": null,
-        "open_app": null
+        "navigate": "Preparazione delle indicazioni per {{query}}",
+        "find_place": "Preparazione di {{query}} nelle mappe",
+        "play_music": "Preparazione della riproduzione di {{query}}",
+        "call": "Preparazione della chiamata a {{query}}",
+        "watch_video": "Preparazione della ricerca video per {{query}}",
+        "open_app": "Ricerca di {{query}} su questo telefono"
       }
     }
   },
@@ -921,12 +921,12 @@
     "delete_workspace_message_remote": "Sei sicuro di voler eliminare questo workspace? Tutti i thread saranno persi.\n\nQuesto non eliminerà il workspace nella tua istanza remota.",
     "rename_thread": "Rinomina thread",
     "rename_thread_placeholder": "Inserisci il nuovo nome del thread",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Apri i workspace",
+    "open_unread": "Apri i workspace, c'è una risposta in attesa",
+    "open_needs_approval": "Apri i workspace, una chat è in attesa della tua approvazione",
+    "thread_replying": "{{name}}, sta rispondendo",
+    "thread_unread": "Nuova risposta, {{name}}",
+    "thread_needs_approval": "{{name}}, in attesa della tua approvazione"
   },
   "hf_import": {
     "title": "Aggiungi un modello da Hugging Face",
@@ -978,8 +978,8 @@
       "permission_message": "AnythingLLM ha bisogno dell'accesso al microfono per trascrivere il tuo discorso in un prompt.",
       "permission_required_title": "Accesso al microfono richiesto",
       "permission_required_message": "Abilita l'accesso al microfono nelle impostazioni del dispositivo per utilizzare la sintesi vocale.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "L'input vocale non è disponibile in {{language}} su questo dispositivo. Seleziona un'altra lingua nelle impostazioni > Lingua per l'input vocale.",
+      "recognizer_failed": "L'input vocale non funziona. Seleziona un altro motore di riconoscimento vocale nelle impostazioni."
     },
     "attachments": {
       "vectors_cleared": "Vettori del workspace cancellati",
@@ -1326,7 +1326,7 @@
       "synced": "Sincronizzato",
       "sync_failed": "Non riuscito",
       "sync_workspace_failed": "Impossibile sincronizzare il workspace {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "Lo spazio di lavoro {{name}} ha troppe conversazioni da sincronizzare con questo dispositivo.",
       "workspaces": "Spazi di lavoro",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1546,8 +1546,8 @@
       "failed_title": "Risposta non riuscita",
       "ready_body": "La tua risposta è pronta.",
       "failed_body": "La tua risposta non poteva essere completata. Tocca per vedere cosa è successo.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Necessaria approvazione",
+      "approval_body": "Una conversazione è in attesa della tua approvazione per continuare. Tocca per visualizzarla."
     },
     "scheduled_job": {
       "finished_title": "{{name}} finito",

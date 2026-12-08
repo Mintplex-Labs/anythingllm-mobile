@@ -51,6 +51,24 @@
         <intent>
             <action android:name="android.intent.action.SHOW_TIMERS" />
         </intent>
+        <!-- Apps a chat card can open for the user (AppActionsModule): maps, music players, the dialer -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo"/>
+        </intent>
+        <intent>
+            <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel"/>
+        </intent>
+        <!-- ...and any app with a launcher icon, so "open <app>" can find it by name. Also what makes
+             Google Maps, Waze and YouTube visible for their own links. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <!-- Speech recognizers the assistant's recognition service forwards to (AssistantRecognitionService) -->
         <intent>
             <action android:name="android.speech.RecognitionService" />

@@ -68,18 +68,18 @@
     "changed": "Język zmieniony na {{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Język rozpoznawania mowy",
+    "description": "Język, którego używasz podczas dyktowania zapytania. Może różnić się od języka aplikacji.",
+    "device_default": "Język urządzenia",
+    "changed": "Rozpoznawanie mowy ustawione na: {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Silnik rozpoznawania mowy",
+    "description": "Mechanizm rozpoznawania mowy, który zamienia Twój głos na tekst. Tryb automatyczny używa mechanizmu Google, gdy jest zainstalowany.",
+    "automatic": "Automatyczne",
+    "system_default": "Domyślny systemowy",
+    "none_installed": "Na tym urządzeniu nie jest zainstalowany żaden system rozpoznawania mowy.",
+    "changed": "Rozpoznawanie mowy ustawione na: {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Język aplikacji",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Język rozpoznawania mowy",
+      "voice_input_engine": "Silnik rozpoznawania mowy"
     },
     "special_tools": {
       "title": "Narzędzia specjalne",
@@ -139,26 +139,26 @@
       "join_community": "Dołącz do dyskusji"
     },
     "voice": {
-      "title": null
+      "title": "Ustawienia głosu"
     },
     "tool_calling": {
-      "title": null
+      "title": "Wywoływanie narzędzi"
     },
     "utility": {
       "title": "Narzędzia",
       "anonymous_telemetry": "Anonimowa telemetria",
-      "tool_limits": null,
+      "tool_limits": "Limity narzędzi",
       "tool_auto_approvals": "Automatyczne zatwierdzanie narzędzi",
       "clear_temp_files": "Wyczyść pliki tymczasowe",
       "temp_files_cleared": "Pliki tymczasowe wyczyszczone"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "Maksymalna liczba narzędzi oferowanych modelowi w jednej odpowiedzi. Jeśli masz włączonych więcej narzędzi niż limit, oferowane są tylko te najbardziej pasujące do Twojej wiadomości. Dotyczy wszystkich obszarów roboczych.",
+      "cloud_label": "Dostawcy chmury",
+      "cloud_hint": "Używane z dostawcami zewnętrznymi i chmurowymi. Zwiększ, aby oferować więcej narzędzi naraz, jeśli Twój model ma duże okno kontekstu. Domyślnie: {{limit}}.",
+      "on_device_label": "Modele działające lokalnie",
+      "on_device_hint": "Używane z modelami działającymi na tym urządzeniu. Wyższy limit wykorzystuje więcej kontekstu modelu, co wydłuża czas odpowiedzi. Domyślna wartość: {{limit}}.",
+      "min_error": "Wpisz liczbę całkowitą równą 1 lub większą."
     },
     "tool_auto_approvals": {
       "description": "Te narzędzia działają bez pytania o Twoją zgodę. Przesuń jedno lub dotknij przycisku kosza, aby następnym razem znów pojawiło się pytanie.",
@@ -441,8 +441,8 @@
       "stop_recording": "Zatrzymaj nagrywanie",
       "voice_input": "Wejście głosowe",
       "send_prompt": "Wyślij podpowiedź",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Inna rozmowa nadal odpowiada. Kliknij, aby ją zobaczyć.",
+      "approval_elsewhere": "Inna rozmowa czeka na Twoją akceptację. Dotknij, aby ją zobaczyć."
     },
     "files": {
       "title": "Pliki",
@@ -477,13 +477,34 @@
     },
     "errors": {
       "processing": "Błąd podczas przetwarzania czatu",
-      "model_busy": null,
+      "model_busy": "Model odpowiada w innym czacie. Spróbuj ponownie, gdy skończy.",
       "timed_out": "Żądanie upłynęło przed otrzymaniem odpowiedzi. Połączenie mogło zostać utracone.",
       "show_more": "Pokaż więcej",
       "show_less": "Pokaż mniej"
     },
     "status": {
       "recalling_notes": "Przywołanie notatek obszaru roboczego"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Trasa",
+        "find_place": "Mapy",
+        "play_music": "Muzyka",
+        "call": "Rozmowa telefoniczna",
+        "watch_video": "Wyszukiwanie wideo",
+        "open_app": "Aplikacja"
+      },
+      "cta": {
+        "navigate": "Nawiguj",
+        "find_place": "Wyświetl",
+        "play_music": "Odtwórz",
+        "call": "Zadzwoń",
+        "watch_video": "Oglądaj",
+        "open_app": "Otwórz"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Nie udało się uruchomić aplikacji",
+      "unavailable": "Żadna aplikacja na tym telefonie nie może tego otworzyć"
     }
   },
   "quick_context": {
@@ -841,6 +862,18 @@
     },
     "approval": {
       "auto_approved_status": "Zatwierdzone {{tool}} automatycznie"
+    },
+    "open_in_app": {
+      "name": "Otwórz w aplikacjach",
+      "description": "Otrzymaj kartę, która otworzy trasę, muzykę, numer telefonu, wyszukiwanie w YouTube lub dowolną aplikację na telefonie.",
+      "status": {
+        "navigate": "Przygotowywanie trasy do {{query}}",
+        "find_place": "Przygotowywanie {{query}} w mapach",
+        "play_music": "Przygotowywanie {{query}} do odtworzenia",
+        "call": "Przygotowywanie połączenia z {{query}}",
+        "watch_video": "Przygotowywanie wyszukiwania wideo dla {{query}}",
+        "open_app": "Szukanie {{query}} na tym telefonie"
+      }
     }
   },
   "top_bar": {
@@ -921,12 +954,12 @@
     "delete_workspace_message_remote": "Czy na pewno chcesz usunąć ten obszar roboczy? Wszystkie wątki zostaną utracone.\n\nTo nie usunie obszaru roboczego w Twojej instancji zdalnej.",
     "rename_thread": "Zmień nazwę wątku",
     "rename_thread_placeholder": "Wprowadź nową nazwę wątku",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Otwórz obszary robocze",
+    "open_unread": "Otwórz obszary robocze, czeka odpowiedź",
+    "open_needs_approval": "Otwórz obszary robocze, czat czeka na Twoją akceptację",
+    "thread_replying": "{{name}}, trwa odpowiadanie",
+    "thread_unread": "{{name}}, Nowa odpowiedź",
+    "thread_needs_approval": "{{name}}, czeka na Twoją akceptację"
   },
   "hf_import": {
     "title": "Dodaj model z Hugging Face",
@@ -979,8 +1012,8 @@
       "permission_message": "AnythingLLM potrzebuje dostępu do mikrofonu, aby transkrybować Twoją mowę w podpowiedź.",
       "permission_required_title": "Wymagany dostęp do mikrofonu",
       "permission_required_message": "Włącz dostęp do mikrofonu w ustawieniach urządzenia, aby użyć mowy na tekst.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "Rozpoznawanie mowy nie jest dostępne na tym urządzeniu w języku {{language}}. Wybierz inny język w Ustawienia > Język rozpoznawania mowy.",
+      "recognizer_failed": "Rozpoznawanie głosu nie działa. Wybierz inną aplikację rozpoznawania głosu w ustawieniach."
     },
     "attachments": {
       "vectors_cleared": "Wektory obszaru roboczego wyczyszczone",
@@ -1336,7 +1369,7 @@
       "synced": "Zsynchronizowano",
       "sync_failed": "Niepowodzenie",
       "sync_workspace_failed": "Nie powiodła się synchronizacja obszaru roboczego {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "Obszar roboczy {{name}} ma zbyt wiele czatów, aby zsynchronizować go z tym urządzeniem",
       "workspaces": "Przestrzenie robocze",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1559,8 +1592,8 @@
       "failed_title": "Odpowiedź nie powiodła się",
       "ready_body": "Twoja odpowiedź jest gotowa.",
       "failed_body": "Twoja odpowiedź nie mogła być ukończona. Dotknij, aby zobaczyć, co się stało.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Wymagana akceptacja",
+      "approval_body": "Rozmowa czeka na Twoją akceptację, aby kontynuować. Kliknij, aby ją sprawdzić."
     },
     "scheduled_job": {
       "finished_title": "{{name}} gotowe",

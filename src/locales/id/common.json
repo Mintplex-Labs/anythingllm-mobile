@@ -68,18 +68,18 @@
     "changed": "Bahasa diubah ke {{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Bahasa input suara",
+    "description": "Bahasa yang Anda gunakan saat memberikan perintah. Bahasa ini bisa berbeda dari bahasa aplikasi.",
+    "device_default": "Bahasa perangkat",
+    "changed": "Input suara diatur ke {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Mesin pengenalan suara",
+    "description": "Pengenal suara yang mengubah suara Anda menjadi teks. Otomatis menggunakan milik Google jika terpasang.",
+    "automatic": "Otomatis",
+    "system_default": "Bawaan sistem",
+    "none_installed": "Tidak ada pengenal suara yang terpasang pada perangkat ini.",
+    "changed": "Mesin input suara diatur ke {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Bahasa aplikasi",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Bahasa input suara",
+      "voice_input_engine": "Mesin pengenalan suara"
     },
     "special_tools": {
       "title": "Alat Khusus",
@@ -139,26 +139,26 @@
       "join_community": "Ikuti diskusi"
     },
     "voice": {
-      "title": null
+      "title": "Pengaturan Suara"
     },
     "tool_calling": {
-      "title": null
+      "title": "Pemanggilan alat"
     },
     "utility": {
       "title": "Utilitas",
       "anonymous_telemetry": "Telemetri anonim",
-      "tool_limits": null,
+      "tool_limits": "Batas alat",
       "tool_auto_approvals": "Persetujuan otomatis alat",
       "clear_temp_files": "Bersihkan file sementara",
       "temp_files_cleared": "File sementara dihapus"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "Jumlah maksimum alat yang ditawarkan ke model dalam satu balasan. Jika alat yang Anda aktifkan melebihi batas, hanya alat yang paling relevan dengan pesan Anda yang ditawarkan. Berlaku untuk semua ruang kerja.",
+      "cloud_label": "Penyedia layanan cloud",
+      "cloud_hint": "Digunakan dengan penyedia eksternal dan cloud. Tingkatkan untuk menawarkan lebih banyak alat sekaligus jika model Anda memiliki jendela konteks yang besar. Default: {{limit}}.",
+      "on_device_label": "Model yang berjalan di perangkat",
+      "on_device_hint": "Digunakan bersama model yang berjalan di perangkat ini. Batasan yang lebih tinggi menggunakan lebih banyak konteks model dan memperlambat respons. Default: {{limit}}.",
+      "min_error": "Masukkan angka bulat, minimal 1."
     },
     "tool_auto_approvals": {
       "description": "Alat-alat ini berjalan tanpa meminta persetujuan Anda. Geser salah satunya atau ketuk tombol tempat sampah agar ditanya lagi lain kali.",
@@ -405,8 +405,8 @@
       "stop_recording": "Hentikan perekaman",
       "voice_input": "Input suara",
       "send_prompt": "Kirim prompt",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Obrolan lain sedang membalas. Ketuk untuk melihatnya.",
+      "approval_elsewhere": "Ada percakapan lain yang sedang menunggu persetujuan Anda. Ketuk untuk melihatnya."
     },
     "files": {
       "title": "File",
@@ -438,13 +438,34 @@
     },
     "errors": {
       "processing": "Error memproses obrolan",
-      "model_busy": null,
+      "model_busy": "Model sedang membalas pesan di obrolan lain. Coba lagi setelah selesai.",
       "timed_out": "Permintaan habis waktu sebelum respons diterima. Koneksi mungkin terputus.",
       "show_more": "Tampilkan lebih banyak",
       "show_less": "Tampilkan lebih sedikit"
     },
     "status": {
       "recalling_notes": "Mengingat catatan ruang kerja"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Rute",
+        "find_place": "Peta",
+        "play_music": "Musik",
+        "call": "Panggilan telepon",
+        "watch_video": "Pencarian video",
+        "open_app": "Aplikasi"
+      },
+      "cta": {
+        "navigate": "Navigasi",
+        "find_place": "Lihat",
+        "play_music": "Putar",
+        "call": "Hubungi",
+        "watch_video": "Tonton",
+        "open_app": "Buka"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Tidak dapat membuka aplikasi",
+      "unavailable": "Tidak ada aplikasi di ponsel ini yang dapat membuka ini"
     }
   },
   "quick_context": {
@@ -748,6 +769,18 @@
     },
     "approval": {
       "auto_approved_status": "Disetujui {{tool}} secara otomatis"
+    },
+    "open_in_app": {
+      "name": "Buka di Aplikasi",
+      "description": "Dapatkan kartu untuk membuka rute, musik, nomor telepon, pencarian YouTube, atau aplikasi apa pun di ponsel Anda.",
+      "status": {
+        "navigate": "Menyiapkan rute ke {{query}}",
+        "find_place": "Menyiapkan {{query}} di peta",
+        "play_music": "Menyiapkan {{query}} untuk diputar",
+        "call": "Menyiapkan panggilan ke {{query}}",
+        "watch_video": "Mempersiapkan pencarian video untuk {{query}}",
+        "open_app": "Mencari {{query}} di ponsel ini"
+      }
     }
   },
   "top_bar": {
@@ -822,12 +855,12 @@
     "delete_workspace_message_remote": "Apakah Anda yakin ingin menghapus ruang kerja ini? Semua thread akan hilang.\n\nIni tidak akan menghapus ruang kerja di instans jarak jauh Anda.",
     "rename_thread": "Ubah nama Thread",
     "rename_thread_placeholder": "Masukkan nama thread baru",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Buka ruang kerja",
+    "open_unread": "Buka ruang kerja, ada balasan yang menunggu",
+    "open_needs_approval": "Buka ruang kerja, ada obrolan yang menunggu persetujuan Anda",
+    "thread_replying": "{{name}}, sedang membalas",
+    "thread_unread": "{{name}}, balasan baru",
+    "thread_needs_approval": "{{name}}, menunggu persetujuan Anda"
   },
   "hf_import": {
     "title": "Tambahkan model dari Hugging Face",
@@ -877,8 +910,8 @@
       "permission_message": "AnythingLLM memerlukan akses mikrofon untuk mentranskripsikan ucapan Anda menjadi prompt.",
       "permission_required_title": "Akses mikrofon diperlukan",
       "permission_required_message": "Aktifkan akses mikrofon di pengaturan perangkat Anda untuk menggunakan speech-to-text.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "Input suara tidak tersedia di {{language}} pada perangkat ini. Pilih bahasa lain di Pengaturan > Bahasa input suara.",
+      "recognizer_failed": "Input suara tidak berfungsi. Pilih mesin input suara lain di Pengaturan."
     },
     "attachments": {
       "vectors_cleared": "Vektor ruang kerja dihapus",
@@ -1207,7 +1240,7 @@
       "synced": "Tersinkronkan",
       "sync_failed": "Gagal",
       "sync_workspace_failed": "Gagal menyinkronkan ruang kerja {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "Ruang kerja {{name}} memiliki terlalu banyak obrolan untuk disinkronkan ke perangkat ini.",
       "workspaces": "Ruang Kerja",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1421,8 +1454,8 @@
       "failed_title": "Balasan gagal",
       "ready_body": "Balasan Anda siap.",
       "failed_body": "Balasan Anda tidak dapat diselesaikan. Ketuk untuk melihat apa yang terjadi.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Perlu persetujuan",
+      "approval_body": "Percakapan sedang menunggu persetujuan Anda sebelum dilanjutkan. Ketuk untuk memeriksanya."
     },
     "scheduled_job": {
       "finished_title": "{{name}} selesai",

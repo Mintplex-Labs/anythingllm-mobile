@@ -68,18 +68,18 @@
     "changed": "语言已更改为{{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "语音输入语言",
+    "description": "您在语音输入提示词时使用的语言。这可能与应用程序的语言不同。",
+    "device_default": "设备语言",
+    "changed": "语音输入已设置为 {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "语音输入引擎",
+    "description": "将您的语音转换为文字的语音识别器。自动模式会在已安装时使用 Google 的识别器。",
+    "automatic": "自动",
+    "system_default": "系统默认",
+    "none_installed": "此设备未安装语音识别功能。",
+    "changed": "语音输入引擎已设置为 {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "应用语言",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "语音输入语言",
+      "voice_input_engine": "语音输入引擎"
     },
     "special_tools": {
       "title": "特殊工具",
@@ -139,26 +139,26 @@
       "join_community": "加入讨论"
     },
     "voice": {
-      "title": null
+      "title": "语音设置"
     },
     "tool_calling": {
-      "title": null
+      "title": "工具调用"
     },
     "utility": {
       "title": "实用工具",
       "anonymous_telemetry": "匿名遥测",
-      "tool_limits": null,
+      "tool_limits": "工具上限",
       "tool_auto_approvals": "工具自动批准",
       "clear_temp_files": "清除临时文件",
       "temp_files_cleared": "临时文件已清除"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "每次回复中向模型提供的工具数量上限。如果开启的工具多于上限，只会提供与您的消息最相关的工具。适用于所有工作区。",
+      "cloud_label": "云服务提供商",
+      "cloud_hint": "用于外部和云服务提供商。如果您的模型上下文窗口较大，可以调高此值，一次提供更多工具。默认：{{limit}}。",
+      "on_device_label": "设备端模型",
+      "on_device_hint": "与此设备上运行的模型一起使用。 较高的限制会使用更多的模型上下文，从而导致回复速度变慢。 默认值：{{limit}}。",
+      "min_error": "请输入大于或等于 1 的整数。"
     },
     "tool_auto_approvals": {
       "description": "这些工具运行时不会请求你的批准。滑动移除或点击垃圾桶按钮，下次将再次询问。",
@@ -405,8 +405,8 @@
       "stop_recording": "停止录制",
       "voice_input": "语音输入",
       "send_prompt": "发送提示",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "还有一条聊天正在回复。点击查看。",
+      "approval_elsewhere": "另一个聊天正在等待您的批准。点击查看。"
     },
     "files": {
       "title": "文件",
@@ -438,13 +438,34 @@
     },
     "errors": {
       "processing": "处理聊天时出错",
-      "model_busy": null,
+      "model_busy": "模型正在其他聊天中回复。请在完成后再试。",
       "timed_out": "在收到响应之前请求超时。连接可能丢失。",
       "show_more": "显示更多",
       "show_less": "显示更少"
     },
     "status": {
       "recalling_notes": "回忆工作区笔记"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "路线",
+        "find_place": "地图",
+        "play_music": "音乐",
+        "call": "电话",
+        "watch_video": "视频搜索",
+        "open_app": "应用"
+      },
+      "cta": {
+        "navigate": "导航",
+        "find_place": "查看",
+        "play_music": "播放",
+        "call": "拨打",
+        "watch_video": "观看",
+        "open_app": "打开"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "无法打开应用",
+      "unavailable": "此手机上没有可以打开它的应用"
     }
   },
   "quick_context": {
@@ -748,6 +769,18 @@
     },
     "approval": {
       "auto_approved_status": "自动批准了 {{tool}}"
+    },
+    "open_in_app": {
+      "name": "在应用中打开",
+      "description": "获取一张卡片，用来打开路线、音乐、电话号码、YouTube 搜索或手机上的任何应用。",
+      "status": {
+        "navigate": "正在准备前往 {{query}} 的路线",
+        "find_place": "正在地图中准备 {{query}}",
+        "play_music": "正在准备播放 {{query}}",
+        "call": "正在准备拨打 {{query}}",
+        "watch_video": "正在准备搜索 {{query}} 的视频",
+        "open_app": "正在手机上查找 {{query}}"
+      }
     }
   },
   "top_bar": {
@@ -822,12 +855,12 @@
     "delete_workspace_message_remote": "您确定要删除此工作区吗？所有线程将丢失。\n\n这不会删除您的远程实例中的工作区。",
     "rename_thread": "重命名线程",
     "rename_thread_placeholder": "输入新的线程名称",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "打开工作区",
+    "open_unread": "打开工作区，有一条回复在等待",
+    "open_needs_approval": "打开工作区，有聊天在等待您的批准",
+    "thread_replying": "{{name}}，正在回复",
+    "thread_unread": "{{name}}，新回复",
+    "thread_needs_approval": "{{name}}，等待您的批准"
   },
   "hf_import": {
     "title": "从 Hugging Face 添加模型",
@@ -877,8 +910,8 @@
       "permission_message": "AnythingLLM 需要麦克风访问权限才能将您的语音转录为提示。",
       "permission_required_title": "需要麦克风访问权限",
       "permission_required_message": "在您的设备设置中启用麦克风访问权限以使用语音转文字。",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "此设备不支持 {{language}} 语音输入。请在 设置 > 语音输入语言 中选择其他语言。",
+      "recognizer_failed": "语音输入功能失效。请在“设置”中选择其他语音输入引擎。"
     },
     "attachments": {
       "vectors_cleared": "工作区向量已清除",
@@ -1207,7 +1240,7 @@
       "synced": "已同步",
       "sync_failed": "失败",
       "sync_workspace_failed": "无法同步工作区 {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "当前工作区{{name}}的聊天记录过多，无法同步到此设备。",
       "workspaces": "工作空间",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1421,8 +1454,8 @@
       "failed_title": "回复失败",
       "ready_body": "您的回复已准备好。",
       "failed_body": "您的回复无法完成。点击查看发生了什么。",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "需要审批",
+      "approval_body": "有聊天在等待您的批准才能继续。点击查看。"
     },
     "scheduled_job": {
       "finished_title": "{{name}} 已完成",

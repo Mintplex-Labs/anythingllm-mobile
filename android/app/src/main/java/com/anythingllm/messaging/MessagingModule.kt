@@ -3,16 +3,12 @@ package com.anythingllm.messaging
 import android.content.ContentUris
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.provider.CalendarContract
 import android.provider.Telephony
 import android.telephony.TelephonyManager
-import android.util.Base64
+import com.anythingllm.appactions.InstalledApps
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -21,7 +17,6 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
-import java.io.ByteArrayOutputStream
 
 /**
  * Hands a drafted text message or email off to an app the user already has. We can never send
@@ -51,7 +46,6 @@ class MessagingModule(private val reactContext: ReactApplicationContext) : React
             "com.discord",
         )
         private val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
-        private const val ICON_SIZE_PX = 96
     }
 
     private val pm: PackageManager get() = reactContext.packageManager
@@ -80,42 +74,12 @@ class MessagingModule(private val reactContext: ReactApplicationContext) : React
         return pm.queryIntentActivities(intent, 0).isNotEmpty()
     }
 
-    private fun labelOf(packageName: String): String? = try {
-        pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
-    } catch (e: PackageManager.NameNotFoundException) {
-        null
-    }
-
-    private fun iconDataUri(packageName: String): String? = try {
-        val bitmap = drawableToBitmap(pm.getApplicationIcon(packageName))
-        val out = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-    } catch (e: Exception) {
-        null
-    }
-
-    private fun drawableToBitmap(drawable: Drawable): Bitmap {
-        if (drawable is BitmapDrawable && drawable.bitmap != null) {
-            return Bitmap.createScaledBitmap(drawable.bitmap, ICON_SIZE_PX, ICON_SIZE_PX, true)
-        }
-        // Adaptive icons have no intrinsic bitmap - draw them onto a canvas.
-        val bitmap = Bitmap.createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, canvas.width, canvas.height)
-        drawable.draw(canvas)
-        return bitmap
-    }
+    private fun labelOf(packageName: String): String? = InstalledApps.labelOf(pm, packageName)
 
     /** `{ packageName, label, icon }`, or null for ourselves and anything uninstalled mid-listing */
     private fun toAppMap(packageName: String): WritableMap? {
         if (packageName == reactContext.packageName) return null
-        val label = labelOf(packageName) ?: return null
-        return Arguments.createMap().apply {
-            putString("packageName", packageName)
-            putString("label", label)
-            putString("icon", iconDataUri(packageName))
-        }
+        return InstalledApps.toMap(pm, packageName)
     }
 
     /** `[{ packageName, label, icon }]` in the given order, skipping what [toAppMap] skips */

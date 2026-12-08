@@ -68,18 +68,18 @@
     "changed": "Ngôn ngữ đã thay đổi thành {{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Ngôn ngữ nhập bằng giọng nói",
+    "description": "Ngôn ngữ bạn sử dụng khi đọc lệnh. Có thể khác với ngôn ngữ của ứng dụng.",
+    "device_default": "Ngôn ngữ thiết bị",
+    "changed": "Nhập bằng giọng nói được đặt thành {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Chức năng nhận dạng giọng nói",
+    "description": "Trình nhận dạng giọng nói chuyển giọng nói của bạn thành văn bản. Tự động sẽ dùng trình của Google bất cứ khi nào được cài đặt.",
+    "automatic": "Tự động",
+    "system_default": "Mặc định hệ thống",
+    "none_installed": "Thiết bị này không có chức năng nhận dạng giọng nói.",
+    "changed": "Chế độ nhận dạng giọng nói được đặt thành {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Ngôn ngữ ứng dụng",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Ngôn ngữ nhập bằng giọng nói",
+      "voice_input_engine": "Chức năng nhận dạng giọng nói"
     },
     "special_tools": {
       "title": "Công cụ đặc biệt",
@@ -139,26 +139,26 @@
       "join_community": "Tham gia thảo luận"
     },
     "voice": {
-      "title": null
+      "title": "Cài đặt giọng nói"
     },
     "tool_calling": {
-      "title": null
+      "title": "Gọi công cụ"
     },
     "utility": {
       "title": "Tiện ích",
       "anonymous_telemetry": "Dữ liệu viễn cảm ẩn danh",
-      "tool_limits": null,
+      "tool_limits": "Giới hạn công cụ",
       "tool_auto_approvals": "Tự động phê duyệt công cụ",
       "clear_temp_files": "Xóa tệp tạm thời",
       "temp_files_cleared": "Đã xóa tệp tạm thời"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "Số công cụ tối đa được cung cấp cho mô hình trong một câu trả lời. Khi bạn bật nhiều công cụ hơn giới hạn, chỉ những công cụ liên quan nhất đến tin nhắn của bạn mới được cung cấp. Áp dụng cho mọi không gian làm việc.",
+      "cloud_label": "Nhà cung cấp dịch vụ đám mây",
+      "cloud_hint": "Sử dụng với các nhà cung cấp bên ngoài và đám mây. Tăng số lượng để cung cấp nhiều công cụ cùng lúc nếu mô hình của bạn có cửa sổ ngữ cảnh lớn. Mặc định: {{limit}}.",
+      "on_device_label": "Mô hình trên thiết bị",
+      "on_device_hint": "Sử dụng với các mô hình chạy trên thiết bị này. Giới hạn cao hơn sử dụng nhiều hơn ngữ cảnh của mô hình và làm chậm thời gian phản hồi. Mặc định: {{limit}}.",
+      "min_error": "Nhập một số nguyên lớn hơn hoặc bằng 1."
     },
     "tool_auto_approvals": {
       "description": "Các công cụ này chạy mà không cần hỏi bạn phê duyệt. Vuốt một công cụ đi hoặc nhấn nút thùng rác để được hỏi lại vào lần sau.",
@@ -405,8 +405,8 @@
       "stop_recording": "Dừng ghi",
       "voice_input": "Nhập giọng nói",
       "send_prompt": "Gửi lời nhắc",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Một cuộc trò chuyện khác vẫn đang trả lời. Nhấn để xem.",
+      "approval_elsewhere": "Một cuộc trò chuyện khác đang chờ bạn phê duyệt. Nhấn để xem."
     },
     "files": {
       "title": "Tệp",
@@ -438,13 +438,34 @@
     },
     "errors": {
       "processing": "Lỗi xử lý trò chuyện",
-      "model_busy": null,
+      "model_busy": "Mô hình đang bận trả lời trong một cuộc trò chuyện khác. Vui lòng thử lại khi nó hoàn thành.",
       "timed_out": "Yêu cầu hết thời gian chờ trước khi nhận được phản hồi. Kết nối có thể đã mất.",
       "show_more": "Xem thêm",
       "show_less": "Hiển thị ít hơn"
     },
     "status": {
       "recalling_notes": "Nhớ lại ghi chú không gian làm việc"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Chỉ đường",
+        "find_place": "Bản đồ",
+        "play_music": "Âm nhạc",
+        "call": "Gọi điện",
+        "watch_video": "Tìm kiếm video",
+        "open_app": "Ứng dụng"
+      },
+      "cta": {
+        "navigate": "Chỉ đường",
+        "find_place": "Xem",
+        "play_music": "Phát",
+        "call": "Gọi",
+        "watch_video": "Xem",
+        "open_app": "Mở"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Không thể mở ứng dụng",
+      "unavailable": "Không có ứng dụng nào trên điện thoại này mở được nội dung này"
     }
   },
   "quick_context": {
@@ -748,6 +769,18 @@
     },
     "approval": {
       "auto_approved_status": "Đã phê duyệt {{tool}} tự động"
+    },
+    "open_in_app": {
+      "name": "Mở trong ứng dụng",
+      "description": "Nhận một thẻ để mở chỉ đường, nhạc, số điện thoại, tìm kiếm YouTube hoặc bất kỳ ứng dụng nào trên điện thoại của bạn.",
+      "status": {
+        "navigate": "Đang chuẩn bị chỉ đường đến {{query}}",
+        "find_place": "Đang chuẩn bị {{query}} trên bản đồ",
+        "play_music": "Đang chuẩn bị phát {{query}}",
+        "call": "Đang chuẩn bị gọi {{query}}",
+        "watch_video": "Đang chuẩn bị tìm kiếm video cho {{query}}",
+        "open_app": "Đang tìm {{query}} trên điện thoại này"
+      }
     }
   },
   "top_bar": {
@@ -822,12 +855,12 @@
     "delete_workspace_message_remote": "Bạn có chắc chắn muốn xóa không gian làm việc này không? Tất cả các luồng sẽ bị mất.\n\nĐiều này sẽ không xóa không gian làm việc trong phiên bản từ xa của bạn.",
     "rename_thread": "Đổi tên luồng",
     "rename_thread_placeholder": "Nhập tên luồng mới",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Mở không gian làm việc",
+    "open_unread": "Mở không gian làm việc, có một câu trả lời đang chờ",
+    "open_needs_approval": "Mở không gian làm việc, một cuộc trò chuyện đang chờ bạn phê duyệt",
+    "thread_replying": "{{name}}, đang trả lời",
+    "thread_unread": "{{name}}, phản hồi mới",
+    "thread_needs_approval": "{{name}}, đang chờ bạn phê duyệt"
   },
   "hf_import": {
     "title": "Thêm mô hình từ Hugging Face",
@@ -877,8 +910,8 @@
       "permission_message": "AnythingLLM cần quyền truy cập micrô để chuyển đổi bài phát biểu của bạn thành lời nhắc.",
       "permission_required_title": "Cần quyền truy cập micrô",
       "permission_required_message": "Kích hoạt quyền truy cập micrô trong cài đặt thiết bị của bạn để sử dụng chuyển đổi giọng nói thành văn bản.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "Nhập bằng giọng nói không khả dụng cho {{language}} trên thiết bị này. Hãy chọn ngôn ngữ khác trong Cài đặt > Ngôn ngữ nhập bằng giọng nói.",
+      "recognizer_failed": "Nhập bằng giọng nói không hoạt động. Hãy chọn trình nhận dạng giọng nói khác trong Cài đặt."
     },
     "attachments": {
       "vectors_cleared": "Vectơ không gian làm việc đã được xóa",
@@ -1207,7 +1240,7 @@
       "synced": "Đã đồng bộ",
       "sync_failed": "Thất bại",
       "sync_workspace_failed": "Không thể đồng bộ không gian làm việc {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "Không gian làm việc {{name}} có quá nhiều cuộc trò chuyện cần đồng bộ hóa cho thiết bị này.",
       "workspaces": "Không gian làm việc",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1421,8 +1454,8 @@
       "failed_title": "Câu trả lời thất bại",
       "ready_body": "Câu trả lời của bạn sẵn sàng.",
       "failed_body": "Câu trả lời của bạn không thể hoàn thành. Nhấn để xem chuyện gì đã xảy ra.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Cần phê duyệt",
+      "approval_body": "Cuộc trò chuyện đang chờ bạn phê duyệt để tiếp tục. Nhấn để xem xét."
     },
     "scheduled_job": {
       "finished_title": "{{name}} đã hoàn thành",

@@ -163,6 +163,8 @@ class ToolsManager {
         Tools.appConnections.calendarEventReading,
         // Hands off to the clock app, which only Android has
         ...(Platform.OS === 'android' ? [Tools.appConnections.setReminder] : []),
+        // Opens other apps through Android intents
+        ...(Platform.OS === 'android' ? [Tools.appConnections.openInApp] : []),
     ]
 
     log = (text: string, ...args: any[]) => {

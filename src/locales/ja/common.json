@@ -68,18 +68,18 @@
     "changed": "言語が{{language}}に変更されました"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "音声入力の言語",
+    "description": "プロンプトを音声で入力する際に使用する言語。アプリの言語とは異なる場合があります。",
+    "device_default": "デバイスの言語",
+    "changed": "音声入力を {{language}} に設定しました"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "音声入力エンジン",
+    "description": "音声をテキストに変換する音声認識エンジンです。「自動」では、Google の音声認識がインストールされていればそれを使用します。",
+    "automatic": "自動",
+    "system_default": "システムのデフォルト",
+    "none_installed": "このデバイスには、音声認識機能は搭載されていません。",
+    "changed": "音声入力エンジンを {{engine}} に設定しました"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "アプリの言語",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "音声入力の言語",
+      "voice_input_engine": "音声入力エンジン"
     },
     "special_tools": {
       "title": "特別なツール",
@@ -139,26 +139,26 @@
       "join_community": "ディスカッションに参加"
     },
     "voice": {
-      "title": null
+      "title": "音声設定"
     },
     "tool_calling": {
-      "title": null
+      "title": "ツール呼び出し"
     },
     "utility": {
       "title": "ユーティリティ",
       "anonymous_telemetry": "匿名テレメトリ",
-      "tool_limits": null,
+      "tool_limits": "ツールの上限",
       "tool_auto_approvals": "ツールの自動承認",
       "clear_temp_files": "一時ファイルをクリア",
       "temp_files_cleared": "一時ファイルがクリアされました"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "1回の応答でモデルに提供するツールの最大数です。上限より多くのツールをオンにしている場合は、メッセージに最も関連するツールだけが提供されます。すべてのワークスペースに適用されます。",
+      "cloud_label": "クラウドプロバイダー",
+      "cloud_hint": "外部プロバイダーとクラウドプロバイダーで使用します。モデルのコンテキストウィンドウが大きい場合は、値を上げると一度に多くのツールを提供できます。デフォルト: {{limit}}",
+      "on_device_label": "デバイス上で動作するモデル",
+      "on_device_hint": "このデバイスで動作するモデルで使用。制限値を高くすると、モデルのコンテキストをより多く使用し、応答が遅くなる可能性があります。 デフォルト：{{limit}}。",
+      "min_error": "1以上の整数を入力してください。"
     },
     "tool_auto_approvals": {
       "description": "これらのツールは承認を求めずに実行されます。スワイプするかゴミ箱ボタンをタップすると、次回から再び確認されます。",
@@ -405,8 +405,8 @@
       "stop_recording": "録音を停止",
       "voice_input": "音声入力",
       "send_prompt": "プロンプトを送信",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "別のチャットがまだ応答中です。タップして表示します。",
+      "approval_elsewhere": "別のチャットが承認を待っています。タップして表示します。"
     },
     "files": {
       "title": "ファイル",
@@ -438,13 +438,34 @@
     },
     "errors": {
       "processing": "チャット処理エラー",
-      "model_busy": null,
+      "model_busy": "モデルは別のチャットで応答中です。完了してからもう一度お試しください。",
       "timed_out": "応答が受信される前にリクエストがタイムアウトしました。接続が失われている可能性があります。",
       "show_more": "詳細を見る",
       "show_less": "詳細を表示しない"
     },
     "status": {
       "recalling_notes": "ワークスペースノートを回想"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "経路案内",
+        "find_place": "地図",
+        "play_music": "音楽",
+        "call": "電話",
+        "watch_video": "動画検索",
+        "open_app": "アプリ"
+      },
+      "cta": {
+        "navigate": "ナビ開始",
+        "find_place": "表示",
+        "play_music": "再生",
+        "call": "発信",
+        "watch_video": "再生",
+        "open_app": "開く"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "アプリを開けられません",
+      "unavailable": "この端末には、これを開けるアプリがありません"
     }
   },
   "quick_context": {
@@ -748,6 +769,18 @@
     },
     "approval": {
       "auto_approved_status": "{{tool}}を自動承認"
+    },
+    "open_in_app": {
+      "name": "アプリで開く",
+      "description": "経路案内、音楽、電話番号、YouTube 検索、またはスマートフォンのアプリを開くカードを表示します。",
+      "status": {
+        "navigate": "{{query}} への経路を準備しています",
+        "find_place": "地図で {{query}} を準備しています",
+        "play_music": "{{query}} を再生する準備をしています",
+        "call": "{{query}} に発信する準備をしています",
+        "watch_video": "「{{query}}」の動画検索を準備しています",
+        "open_app": "この端末で {{query}} を探しています"
+      }
     }
   },
   "top_bar": {
@@ -822,12 +855,12 @@
     "delete_workspace_message_remote": "このワークスペースを削除してもよろしいですか？すべてのスレッドが失われます。\n\nこれはリモートインスタンスのワークスペースを削除しません。",
     "rename_thread": "スレッドの名前を変更",
     "rename_thread_placeholder": "新しいスレッド名を入力",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "ワークスペースを開く",
+    "open_unread": "ワークスペースを開く、返信があります",
+    "open_needs_approval": "ワークスペースを開く、承認待ちのチャットがあります",
+    "thread_replying": "{{name}}、返信中",
+    "thread_unread": "{{name}}、新しい返信",
+    "thread_needs_approval": "{{name}}、承認待ち"
   },
   "hf_import": {
     "title": "Hugging Faceからモデルを追加",
@@ -877,8 +910,8 @@
       "permission_message": "AnythingLLMはマイクにアクセスしてスピーチをプロンプトに変換する必要があります。",
       "permission_required_title": "マイクアクセスが必要",
       "permission_required_message": "音声テキスト変換を使用するには、デバイス設定でマイクアクセスを有効にしてください。",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "このデバイスでは、{{language}}での音声入力は利用できません。「設定 > 音声入力言語」で別の言語を選択してください。",
+      "recognizer_failed": "音声入力が機能しません。「設定」から別の音声入力エンジンを選択してください。"
     },
     "attachments": {
       "vectors_cleared": "ワークスペースベクトルがクリアされました",
@@ -1207,7 +1240,7 @@
       "synced": "同期されました",
       "sync_failed": "失敗",
       "sync_workspace_failed": "ワークスペース{{name}}の同期に失敗しました",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "ワークスペース {{name}} はチャットが多すぎるため、このデバイスに同期できません",
       "workspaces": "ワークスペース",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM サーバー",
@@ -1421,8 +1454,8 @@
       "failed_title": "返信に失敗しました",
       "ready_body": "あなたの返信は準備ができています。",
       "failed_body": "返信を完了できませんでした。タップして何が起きたかを確認します。",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "承認が必要です",
+      "approval_body": "チャットを続けるには承認が必要です。タップして確認してください。"
     },
     "scheduled_job": {
       "finished_title": "{{name}}が完了",

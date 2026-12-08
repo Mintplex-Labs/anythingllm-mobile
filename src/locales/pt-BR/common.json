@@ -68,18 +68,18 @@
     "changed": "Idioma alterado para {{language}}"
   },
   "voice_input_language": {
-    "title": null,
-    "description": null,
-    "device_default": null,
-    "changed": null
+    "title": "Idioma de entrada por voz",
+    "description": "O idioma que você usa ao ditar o comando. Pode ser diferente do idioma do aplicativo.",
+    "device_default": "Idioma do dispositivo",
+    "changed": "Entrada por voz definida para {{language}}"
   },
   "voice_input_engine": {
-    "title": null,
-    "description": null,
-    "automatic": null,
-    "system_default": null,
-    "none_installed": null,
-    "changed": null
+    "title": "Reconhecimento de voz",
+    "description": "O reconhecedor de voz que transforma sua voz em texto. Automático usa o do Google sempre que estiver instalado.",
+    "automatic": "Automático",
+    "system_default": "Padrão do sistema",
+    "none_installed": "Não há reconhecimento de voz instalado neste dispositivo.",
+    "changed": "Motor de entrada por voz configurado para {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -88,8 +88,8 @@
     },
     "language": {
       "app_language": "Idioma do aplicativo",
-      "voice_input_language": null,
-      "voice_input_engine": null
+      "voice_input_language": "Idioma de entrada por voz",
+      "voice_input_engine": "Reconhecimento de voz"
     },
     "special_tools": {
       "title": "Ferramentas Especiais",
@@ -139,26 +139,26 @@
       "join_community": "Participe da discussão"
     },
     "voice": {
-      "title": null
+      "title": "Configurações de voz"
     },
     "tool_calling": {
-      "title": null
+      "title": "Chamada de ferramentas"
     },
     "utility": {
       "title": "Utilidade",
       "anonymous_telemetry": "Telemetria anônima",
-      "tool_limits": null,
+      "tool_limits": "Limites de ferramentas",
       "tool_auto_approvals": "Aprovações automáticas de ferramentas",
       "clear_temp_files": "Limpar arquivos temporários",
       "temp_files_cleared": "Arquivos temporários limpos"
     },
     "tool_limits": {
-      "description": null,
-      "cloud_label": null,
-      "cloud_hint": null,
-      "on_device_label": null,
-      "on_device_hint": null,
-      "min_error": null
+      "description": "O número máximo de ferramentas oferecidas ao modelo em uma única resposta. Se você tiver mais ferramentas ativadas do que o limite, só as mais relevantes para a sua mensagem são oferecidas. Vale para todos os espaços de trabalho.",
+      "cloud_label": "Provedores de nuvem",
+      "cloud_hint": "Usado com provedores externos e na nuvem. Aumente para oferecer mais ferramentas de uma vez se o seu modelo tiver uma janela de contexto grande. Padrão: {{limit}}.",
+      "on_device_label": "Modelos no dispositivo",
+      "on_device_hint": "Utiliza-se com modelos executados neste dispositivo. Um limite maior utiliza mais do contexto do modelo e torna as respostas mais lentas. Padrão: {{limit}}.",
+      "min_error": "Insira um número inteiro de 1 ou mais."
     },
     "tool_auto_approvals": {
       "description": "Estas ferramentas são executadas sem pedir sua aprovação. Deslize uma para removê-la ou toque no botão da lixeira para ser perguntado novamente na próxima vez.",
@@ -429,8 +429,8 @@
       "stop_recording": "Parar de gravar",
       "voice_input": "Entrada de voz",
       "send_prompt": "Enviar prompt",
-      "replying_elsewhere": null,
-      "approval_elsewhere": null
+      "replying_elsewhere": "Outra conversa ainda está respondendo. Toque para ver.",
+      "approval_elsewhere": "Outra conversa está aguardando sua aprovação. Toque para ver."
     },
     "files": {
       "title": "Arquivos",
@@ -464,13 +464,34 @@
     },
     "errors": {
       "processing": "Erro ao processar chat",
-      "model_busy": null,
+      "model_busy": "O modelo está ocupado respondendo em outra conversa. Tente novamente quando terminar.",
       "timed_out": "A solicitação expirou antes que uma resposta fosse recebida. A conexão pode estar perdida.",
       "show_more": "Ver mais",
       "show_less": "Mostrar menos"
     },
     "status": {
       "recalling_notes": "Recuperando notas do espaço de trabalho"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Rotas",
+        "find_place": "Mapas",
+        "play_music": "Música",
+        "call": "Chamada telefônica",
+        "watch_video": "Pesquisar vídeos",
+        "open_app": "Aplicativo"
+      },
+      "cta": {
+        "navigate": "Navegar",
+        "find_place": "Ver",
+        "play_music": "Tocar",
+        "call": "Ligar",
+        "watch_video": "Assistir",
+        "open_app": "Abrir"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Não foi possível abrir o aplicativo",
+      "unavailable": "Nenhum aplicativo deste telefone consegue abrir isso"
     }
   },
   "quick_context": {
@@ -810,6 +831,18 @@
     },
     "approval": {
       "auto_approved_status": "Aprovado {{tool}} automaticamente"
+    },
+    "open_in_app": {
+      "name": "Abrir em aplicativos",
+      "description": "Receba um cartão para abrir rotas, músicas, um número de telefone, uma busca no YouTube ou qualquer aplicativo do seu celular.",
+      "status": {
+        "navigate": "Preparando a rota para {{query}}",
+        "find_place": "Preparando {{query}} no mapa",
+        "play_music": "Preparando {{query}} para tocar",
+        "call": "Preparando a ligação para {{query}}",
+        "watch_video": "Preparando a busca por vídeos para {{query}}",
+        "open_app": "Procurando {{query}} neste telefone"
+      }
     }
   },
   "top_bar": {
@@ -888,12 +921,12 @@
     "delete_workspace_message_remote": "Tem certeza de que deseja excluir este espaço de trabalho? Todas as threads serão perdidas.\n\nIsso não excluirá o espaço de trabalho em sua instância remota.",
     "rename_thread": "Renomear Thread",
     "rename_thread_placeholder": "Digite o novo nome da thread",
-    "open": null,
-    "open_unread": null,
-    "open_needs_approval": null,
-    "thread_replying": null,
-    "thread_unread": null,
-    "thread_needs_approval": null
+    "open": "Abrir espaços de trabalho",
+    "open_unread": "Abrir espaços de trabalho, há uma resposta esperando",
+    "open_needs_approval": "Abrir espaços de trabalho, uma conversa aguarda sua aprovação",
+    "thread_replying": "{{name}}, respondendo",
+    "thread_unread": "{{name}}, Nova resposta",
+    "thread_needs_approval": "{{name}}, aguardando sua aprovação"
   },
   "hf_import": {
     "title": "Adicionar um modelo de Hugging Face",
@@ -945,8 +978,8 @@
       "permission_message": "AnythingLLM precisa de acesso ao microfone para transcrever sua fala em um prompt.",
       "permission_required_title": "Acesso ao microfone necessário",
       "permission_required_message": "Ative o acesso ao microfone nas configurações do seu dispositivo para usar fala para texto.",
-      "language_unavailable": null,
-      "recognizer_failed": null
+      "language_unavailable": "A entrada por voz não está disponível em {{language}} neste dispositivo. Escolha outro idioma em Configurações > Idioma de entrada por voz.",
+      "recognizer_failed": "Entrada por voz não funcionou. Selecione outro motor de entrada por voz nas configurações."
     },
     "attachments": {
       "vectors_cleared": "Vetores do espaço de trabalho apagados",
@@ -1293,7 +1326,7 @@
       "synced": "Sincronizado",
       "sync_failed": "Falhou",
       "sync_workspace_failed": "Falha ao sincronizar espaço de trabalho {{name}}",
-      "sync_workspace_too_large": null,
+      "sync_workspace_too_large": "O espaço de trabalho {{name}} tem muitas conversas para sincronizar com este dispositivo.",
       "workspaces": "Espaços de trabalho",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1513,8 +1546,8 @@
       "failed_title": "Resposta falhou",
       "ready_body": "Sua resposta está pronta.",
       "failed_body": "Sua resposta não pôde ser concluída. Toque para ver o que aconteceu.",
-      "approval_title": null,
-      "approval_body": null
+      "approval_title": "Aprovação necessária",
+      "approval_body": "A conversa aguarda sua aprovação para continuar. Toque para revisar."
     },
     "scheduled_job": {
       "finished_title": "{{name}} concluído",

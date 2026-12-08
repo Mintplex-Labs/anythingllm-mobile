@@ -204,7 +204,7 @@ export default function DevToolsMenu() {
 
             <Section
               title="Demo threads"
-              description='Creates a "Light Mode QA" workspace whose threads hold every kind of chat object, for checking light and dark mode. Seeding again replaces it.'>
+              description='Creates a workspace named "Demo Workspace" whose threads hold every kind of chat object, for checking light and dark mode. Seeding again replaces it.'>
               <Card>
                 <Row
                   title="Seed demo threads"

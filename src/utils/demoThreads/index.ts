@@ -10,8 +10,8 @@ import type { ChatRouteParams } from '@/utils/defaultChatRoute';
 import { buildDemoThreads, DEMO_DOCUMENTS, DEMO_FILES, type DemoFileKey, type DemoSavedFile } from './data';
 
 /** Developer-only workspace whose threads hold every kind of object the chat history renders. */
-export const DEMO_WORKSPACE_NAME = 'Light Mode QA';
-export const DEMO_WORKSPACE_SLUG = 'light-mode-qa-demo-threads';
+export const DEMO_WORKSPACE_NAME = 'Demo Workspace';
+export const DEMO_WORKSPACE_SLUG = 'anythingllm-demo-threads';
 
 function log(message: string, ...args: any[]) {
   console.log(`\x1b[35m[DemoThreads]\x1b[0m ${message}`, ...args);

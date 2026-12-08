@@ -28,11 +28,11 @@ export const DEMO_FILES = {
   md: { title: 'release-notes.md', fileType: 'text', extension: 'md', content: '# Release notes\n\n- Light mode\n- Demo threads\n' },
   csv: { title: 'q3-sales.csv', fileType: 'csv', extension: 'csv', content: 'region,revenue\nNorth,120000\nSouth,98000\n' },
   json: { title: 'config-export.json', fileType: 'json', extension: 'json', content: '{\n  "theme": "system",\n  "demo": true\n}\n' },
-  pdf: { title: 'quarterly-report.pdf', fileType: 'pdf', extension: 'pdf', content: 'Placeholder written by the Light Mode QA demo seed - not a real PDF.\n' },
-  docx: { title: 'project-proposal.docx', fileType: 'docx', extension: 'docx', content: 'Placeholder written by the Light Mode QA demo seed - not a real Word file.\n' },
-  pptx: { title: 'team-offsite-deck.pptx', fileType: 'pptx', extension: 'pptx', content: 'Placeholder written by the Light Mode QA demo seed - not a real deck.\n' },
-  zip: { title: 'archive-backup.zip', fileType: 'file', extension: 'zip', content: 'Placeholder written by the Light Mode QA demo seed.\n' },
-  longName: { title: 'a-very-long-generated-filename-that-should-ellipsize-in-the-middle-of-the-card-final-v2.docx', fileType: 'docx', extension: 'docx', content: 'Placeholder written by the Light Mode QA demo seed.\n' },
+  pdf: { title: 'quarterly-report.pdf', fileType: 'pdf', extension: 'pdf', content: 'Placeholder written by the demo threads seed - not a real PDF.\n' },
+  docx: { title: 'project-proposal.docx', fileType: 'docx', extension: 'docx', content: 'Placeholder written by the demo threads seed - not a real Word file.\n' },
+  pptx: { title: 'team-offsite-deck.pptx', fileType: 'pptx', extension: 'pptx', content: 'Placeholder written by the demo threads seed - not a real deck.\n' },
+  zip: { title: 'archive-backup.zip', fileType: 'file', extension: 'zip', content: 'Placeholder written by the demo threads seed.\n' },
+  longName: { title: 'a-very-long-generated-filename-that-should-ellipsize-in-the-middle-of-the-card-final-v2.docx', fileType: 'docx', extension: 'docx', content: 'Placeholder written by the demo threads seed.\n' },
 } as const;
 export type DemoFileKey = keyof typeof DEMO_FILES;
 export type DemoSavedFile = { storageFilename: string; fileSize: number };
@@ -42,9 +42,9 @@ export const MISSING_FILE_STORAGE_NAME = 'pdf-00000000-0000-4000-8000-0000000000
 
 /** Full-context documents for the Files sheet: `thread` is a DemoThread key, null = every thread */
 export const DEMO_DOCUMENTS: { name: string; thread: string | null }[] = [
-  { name: 'light-mode-qa-handbook.pdf', thread: null },
-  { name: 'light-mode-qa-this-thread.txt', thread: 'attachments' },
-  { name: 'light-mode-qa-other-thread.csv', thread: 'markdown' },
+  { name: 'demo-handbook.pdf', thread: null },
+  { name: 'demo-this-thread.txt', thread: 'attachments' },
+  { name: 'demo-other-thread.csv', thread: 'markdown' },
 ];
 
 const MINUTE = 60_000;
@@ -500,7 +500,7 @@ function draftsThread(now: number): DemoThread {
         prompt: 'Draft emails: full, addresses only, and empty.',
         response: reply('Three email drafts:', {
           actions: [
-            { type: 'email_draft', action: { recipientName: 'Sarah', to: ['sarah@example.com'], cc: ['team@example.com'], subject: 'Light mode QA results', body: 'Hi Sarah, every chat object renders in both themes.' } },
+            { type: 'email_draft', action: { recipientName: 'Sarah', to: ['sarah@example.com'], cc: ['team@example.com'], subject: 'Demo results', body: 'Hi Sarah, every chat object renders in both themes.' } },
             { type: 'email_draft', action: { recipientName: null, to: ['a@example.com', 'b@example.com'], cc: [], subject: 'Two recipients, no name', body: '' } },
             { type: 'email_draft', action: { recipientName: null, to: [], cc: [], subject: '', body: 'No subject and no recipient.' } },
           ],

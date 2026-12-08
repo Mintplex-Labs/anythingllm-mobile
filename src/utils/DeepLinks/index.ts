@@ -22,7 +22,7 @@ import { parseHfRepoId } from '@/utils/api/hfGguf';
  *     Hugging Face local-apps deeplink hands us) and `file` is optional.
  *
  *   anythingllm://dev/seed-demo-threads | anythingllm://dev/remove-demo-threads
- *     Debug builds only (`__DEV__`): seed the "Light Mode QA" demo workspace and open it, or remove it.
+ *     Debug builds only (`__DEV__`): seed the "Demo Workspace" workspace and open it, or remove it.
  */
 
 export const DEEP_LINK_SCHEME = 'anythingllm';

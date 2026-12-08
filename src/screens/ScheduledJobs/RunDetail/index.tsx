@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Q } from '@nozbe/watermelondb';
 import { CaretDown, CaretRight, Stop, Trash, Warning } from 'phosphor-react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import AwaitableAlert from '@/components/AwaitableAlert';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import { database } from '@/database';
@@ -31,6 +31,7 @@ export default function RunDetail({ jobUuid, runUuid, onBack }: { jobUuid: strin
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     const [job, setJob] = useState<ScheduledJobType | null>(null);
     const [run, setRun] = useState<ScheduledJobRunType | null>(null);
     const [loading, setLoading] = useState(true);
@@ -133,7 +134,7 @@ export default function RunDetail({ jobUuid, runUuid, onBack }: { jobUuid: strin
             {loading || !run || !chat ? (
                 <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color={JOB_COLORS.text} /></View>
             ) : (
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 20 }}>
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 20 }, column]}>
                     {/* Status strip */}
                     <Card style={{ gap: 10 }}>
                         <View className="flex flex-row items-center justify-between">

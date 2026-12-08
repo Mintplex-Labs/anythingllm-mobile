@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BottomSheetBackdrop, BottomSheetBackdropProps, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useSheetFrame } from "@/hooks/useWideLayout";
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
 import { View, Text, TouchableOpacity, Linking, Image } from "react-native";
 import useCalendarApp from "@/hooks/useCalendarApp";
@@ -24,6 +25,7 @@ export default function CitationsActionSheet() {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const palette = usePalette();
+    const sheetFrame = useSheetFrame();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
     const [focusedCitations, setFocusedCitations] = useState<WorkspaceChatType['response']['citations']>([]);
@@ -55,6 +57,7 @@ export default function CitationsActionSheet() {
     return (
         <BottomSheetModal
             ref={bottomSheetRef}
+            style={sheetFrame}
             index={0}
             snapPoints={['50%', '95%']}
             enableDynamicSizing={false}

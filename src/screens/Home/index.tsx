@@ -1,5 +1,5 @@
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import SafeView from "@/components/SafeView";
+import SafeView, { usePageColumn } from "@/components/SafeView";
 import TopBar from "@/components/TopBar";
 import { NativeEventEmitter } from "react-native";
 import Workspace from "@/database/models/Workspace";
@@ -24,6 +24,7 @@ export default function Home() {
   const navigation = useNavigation();
   const palette = usePalette();
   const isLight = useIsLightMode();
+  const column = usePageColumn();
   const [checkingWorkspaces, setCheckingWorkspaces] = useState(true);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export default function Home() {
     <SafeView scrollable={false} safeAreaClassNames="pt-[21px]" containerClassNames="flex-1 flex flex-col" safeAreaStyle={{ backgroundColor: isLight ? '#FFFFFF' : '#000' }} applyGradient>
       <TopBar />
       {/* flex-1 centers within the space left under the top bar - a fixed 90vh box sat below true center */}
-      <View className="flex-1 flex flex-col justify-center items-center gap-y-4">
+      <View style={column} className="flex-1 flex flex-col justify-center items-center gap-y-4">
         {checkingWorkspaces ? (
           <ActivityIndicator size="large" color={palette.icon} />
         ) : (

@@ -14,6 +14,7 @@ import useModelFit from '@/hooks/useModelFit';
 import { consumePendingHfPull, PendingHfPull } from '@/utils/DeepLinks';
 import { useTranslation } from 'react-i18next';
 import usePalette from '@/hooks/usePalette';
+import { usePageColumn } from '@/components/SafeView';
 
 interface NativeOptionsProps {
   llmPreferences: any;
@@ -28,6 +29,7 @@ export default function NativeOptions({
 }: NativeOptionsProps) {
   const { t } = useTranslation();
   const palette = usePalette();
+  const importColumn = usePageColumn();
   const [availableModels, setAvailableModels] = useState<any[]>([]);
   const [showAllModels, setShowAllModels] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -160,7 +162,8 @@ export default function NativeOptions({
         presentationStyle="fullScreen"
         onRequestClose={closeImport}>
         <SafeAreaView style={{ flex: 1, backgroundColor: palette.surface }}>
-          <View className="flex-1 pt-3">
+          {/* The picker covers the whole window, sidebar included - keep its list a readable column on wide screens. */}
+          <View className="flex-1 pt-3" style={importColumn}>
             <HuggingFaceImport
               initialQuery={importPull?.repo ?? ''}
               highlightFilename={importPull?.file ?? undefined}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AppState, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, CaretDown, CaretRight, CheckCircle, FilmStrip, Microphone, Screencast, Sparkle } from 'phosphor-react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import usePalette from '@/hooks/usePalette';
@@ -15,6 +15,7 @@ import {
   getAssistantTheme,
   getAvailableAssistantThemes,
   isAssistantAvailable,
+  isAssistantRoleAvailable,
   isDefaultAssistant,
   openAssistantSettings,
   setAssistantAnimated,
@@ -48,7 +49,11 @@ export default function AssistantSettings({ goToPage }: AssistantSettingsProps) 
   const { t } = useTranslation();
   const palette = usePalette();
   const insets = useSafeAreaInsets();
-  const available = isAssistantAvailable();
+  const column = usePageColumn();
+  const onAndroid = isAssistantAvailable();
+  // Assumed offered until the device says otherwise, so the usual page does not flash the notice first.
+  const [roleOffered, setRoleOffered] = useState(true);
+  const available = onAndroid && roleOffered;
   const [isDefault, setIsDefault] = useState<boolean | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const goBack = () => {
@@ -61,6 +66,10 @@ export default function AssistantSettings({ goToPage }: AssistantSettingsProps) 
     if (!available) return;
     isDefaultAssistant().then(setIsDefault).catch(() => setIsDefault(false));
   }, [available]);
+
+  useEffect(() => {
+    if (onAndroid) isAssistantRoleAvailable().then(setRoleOffered);
+  }, [onAndroid]);
 
   // The choice is made in Android's settings - check again whenever the user comes back from there.
   useEffect(() => {
@@ -83,7 +92,7 @@ export default function AssistantSettings({ goToPage }: AssistantSettingsProps) 
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{ paddingTop: insets.top, paddingBottom: 20 }}
+        style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
@@ -93,7 +102,7 @@ export default function AssistantSettings({ goToPage }: AssistantSettingsProps) 
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24 }}>
+        contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24 }, column]}>
         <View className="w-full flex flex-col" style={{ gap: 12 }}>
           <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">{t('settings.assistant.status_title')}</Text>
           <View className="flex flex-col rounded-lg" style={{ backgroundColor: palette.surface, padding: 14, gap: 12 }}>
@@ -119,7 +128,7 @@ export default function AssistantSettings({ goToPage }: AssistantSettingsProps) 
                 </TouchableOpacity>
               )}
               {!available && (
-                <Text style={{ color: palette.textSecondary }} className="text-sm">{t('settings.special_tools.android_only')}</Text>
+                <Text style={{ color: palette.textSecondary }} className="text-sm">{t(onAndroid ? 'settings.assistant.not_supported' : 'settings.special_tools.android_only')}</Text>
               )}
             </View>
             {available && isDefault === false && (
@@ -156,7 +165,7 @@ export default function AssistantSettings({ goToPage }: AssistantSettingsProps) 
               )}
             </>
           ) : (
-            <Text style={{ color: palette.textSecondary }} className="text-sm">{t('settings.assistant.description_unavailable')}</Text>
+            <Text style={{ color: palette.textSecondary }} className="text-sm">{t(onAndroid ? 'settings.assistant.description_no_role' : 'settings.assistant.description_unavailable')}</Text>
           )}
         </View>
 

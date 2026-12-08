@@ -123,6 +123,8 @@
       "setup_steps": "Nas configurações Android que abrir, toque em \"Aplicativo de assistente digital padrão\" e selecione AnythingLLM. A página pode estar em \"Aplicativos > Aplicativos padrão\". Retorne aqui quando terminar.",
       "description": "Abra AnythingLLM em qualquer aplicativo usando o gesto do assistente do seu telefone (geralmente um toque longo no botão de início ou na barra de navegação) e faça a pergunta com o modelo selecionado, seja no dispositivo ou no seu próprio servidor. Substitui a função Gemini. Você pode reverter para a configuração Android a qualquer momento.",
       "description_unavailable": "Em Android, AnythingLLM pode ser o assistente do seu telefone, substituindo o Gemini, que é acessado através de qualquer aplicativo com o gesto do assistente. iOS impede que aplicativos substituam o Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Precisa de ajuda para configurar?",
       "circle_to_search_note": "Se tocar e manter pressionado o botão de início abrir o Circule para Pesquisar, desative-o em Configurações do Android > Tela > Barra de navegação. Enquanto estiver ativado, o Android sempre atribui esse gesto ao Google, independentemente do assistente escolhido.",
       "open_settings_failed": "Não foi possível abrir as configurações de Android",

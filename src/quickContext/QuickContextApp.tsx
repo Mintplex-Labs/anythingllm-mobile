@@ -23,6 +23,7 @@ import '../../global.css';
 import '@/utils/polyfills';
 import useTheme from '@/hooks/useTheme';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import { SHEET_MAX_WIDTH } from '@/hooks/useWideLayout';
 import { LLMPreferenceProvider } from '@/contexts/LLMPreferenceContext';
 import useLlmPreference from '@/hooks/useLLMPreference';
 import { BottomSheetProvider } from '@/contexts/BottomSheetContext';
@@ -113,7 +114,7 @@ export default QuickContextApp;
 function QuickContextCard({ selectedText }: Required<QuickContextProps>) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
-    const { height } = useWindowDimensions();
+    const { width, height } = useWindowDimensions();
     const isLight = useIsLightMode();
     // The window is translucent, which makes Android ignore adjustResize (the manifest asks for
     // adjustNothing), so the card lifts itself: its bottom padding grows to the keyboard's height.
@@ -191,6 +192,8 @@ function QuickContextCard({ selectedText }: Required<QuickContextProps>) {
                     backgroundColor: isLight ? '#FFFFFF' : CARD_BACKGROUND,
                     borderTopLeftRadius: 30,
                     borderTopRightRadius: 30,
+                    // A tablet or desktop window is wider than the card needs: there it is centered at a fixed width.
+                    ...(width > SHEET_MAX_WIDTH ? { width: SHEET_MAX_WIDTH, alignSelf: 'center' as const } : null),
                     maxHeight: (height - keyboardHeight) * CARD_MAX_HEIGHT_RATIO,
                     // The keyboard already clears the system bar, so the inset only applies while it is closed.
                     paddingBottom: (keyboardHeight > 0 ? keyboardHeight : insets.bottom) + CARD_BOTTOM_PADDING,

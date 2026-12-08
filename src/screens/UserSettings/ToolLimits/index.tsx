@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableO
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
@@ -23,6 +23,7 @@ export default function ToolLimits({ goToPage }: ToolLimitsProps) {
   const { t } = useTranslation();
   const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const [limits, setLimits] = useState<Record<ToolLimitProviderType, number> | null>(null);
   const goBack = () => {
     goToPage('main');
@@ -42,7 +43,7 @@ export default function ToolLimits({ goToPage }: ToolLimitsProps) {
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{ paddingTop: insets.top, paddingBottom: 20 }}
+        style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
@@ -54,7 +55,7 @@ export default function ToolLimits({ goToPage }: ToolLimitsProps) {
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24 }}>
+          contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24 }, column]}>
           <Text style={{ color: palette.textSecondary }} className="text-sm">
             {t('settings.tool_limits.description')}
           </Text>

@@ -21,6 +21,7 @@ import '../../global.css';
 import '@/utils/polyfills';
 import useTheme from '@/hooks/useTheme';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import { SHEET_MAX_WIDTH } from '@/hooks/useWideLayout';
 import { LLMPreferenceProvider } from '@/contexts/LLMPreferenceContext';
 import useLlmPreference from '@/hooks/useLLMPreference';
 import { BottomSheetProvider } from '@/contexts/BottomSheetContext';
@@ -110,7 +111,7 @@ export default AssistantApp;
 function AssistantOverlay() {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
-    const { height } = useWindowDimensions();
+    const { width, height } = useWindowDimensions();
     const isLight = useIsLightMode();
     // Translucent window: Android ignores adjustResize, so the card lifts itself above the keyboard.
     const { keyboardHeight } = useKeyboardDimensions(true);
@@ -193,8 +194,10 @@ function AssistantOverlay() {
                     backgroundColor: isLight ? '#FFFFFF' : CARD_BACKGROUND,
                     borderRadius: 28,
                     // Side insets too: in landscape the navigation bar (and camera cutout) sit on the sides.
-                    marginLeft: insets.left + CARD_MARGIN,
-                    marginRight: insets.right + CARD_MARGIN,
+                    // A tablet or desktop window is wider than the card needs: there it is centered at a fixed width.
+                    ...(width - insets.left - insets.right - CARD_MARGIN * 2 > SHEET_MAX_WIDTH
+                        ? { width: SHEET_MAX_WIDTH, alignSelf: 'center' as const }
+                        : { marginLeft: insets.left + CARD_MARGIN, marginRight: insets.right + CARD_MARGIN }),
                     marginBottom: bottom,
                     maxHeight: (height - bottom - insets.top) * CARD_MAX_HEIGHT_RATIO,
                     paddingBottom: 12,

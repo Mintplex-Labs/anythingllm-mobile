@@ -123,6 +123,8 @@
       "setup_steps": "開いた Android の設定で「デフォルトのデジタル アシスタント アプリ」をタップし、AnythingLLM を選択してください。このページは「アプリ」>「デフォルトのアプリ」にある場合もあります。完了したらここに戻ってください。",
       "description": "スマートフォンのアシスタント ジェスチャー（通常はホームボタンまたはナビゲーション バーの長押し）で、どのアプリの上からでも AnythingLLM を開き、選択中のモデル（デバイス上またはご自身のサーバー）に質問できます。Gemini の代わりになりますが、同じ Android の設定でいつでも元に戻せます。",
       "description_unavailable": "Android、AnythingLLMは、Geminiの代わりに、任意のアプリからジェスチャーで起動できる、スマートフォンのアシスタントとして機能します。ただし、iOSは、Siriを他のアプリで置き換えることはできません。",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "設定方法がわからない場合は",
       "circle_to_search_note": "ホームボタンを長押しすると「かこって検索」が開いてしまう場合は、Android の設定 >「ディスプレイ」>「ナビゲーション バー」で「かこって検索」をオフにしてください。オンの間は、どのアシスタントを選んでも、Android はこのジェスチャーを常に Google に割り当てます。",
       "open_settings_failed": "Androidの設定を開けませんでした",

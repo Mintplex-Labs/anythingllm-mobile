@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import uiStore from '@/store/UIStore';
+import { usePageColumn } from '@/components/SafeView';
 import { showToast } from '@/utils/Notification';
 import { Button, Card, DevHeader, Section, useDevColors } from '../../components';
 
@@ -18,6 +19,7 @@ const DEFAULT_PREFERENCE: StoredLLMPreference = {
 export default function LLMManagerView({ onExit }: { onExit: () => void }) {
   const insets = useSafeAreaInsets();
   const colors = useDevColors();
+  const column = usePageColumn();
   const inputStyle = {
     backgroundColor: colors.input,
     padding: 16,
@@ -61,12 +63,12 @@ export default function LLMManagerView({ onExit }: { onExit: () => void }) {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
-          contentContainerStyle={{
+          contentContainerStyle={[{
             paddingHorizontal: 8,
             paddingBottom: insets.bottom + 20,
             gap: 24,
             flexGrow: 1,
-          }}>
+          }, column]}>
           <Section
             title="Override"
             description="Writes directly to the stored preference. Other config keys (API key, base URL, etc.) are kept as-is. Use Settings for the normal flow.">

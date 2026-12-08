@@ -12,6 +12,7 @@ import Document from "@/database/models/Document";
 import { showToast } from "@/utils/Notification";
 import { useTranslation } from "react-i18next";
 import usePalette from "@/hooks/usePalette";
+import { useSheetFrame } from "@/hooks/useWideLayout";
 
 /**
  * Every document in the workspace: embedded ones (searched from any thread) and full-context ones
@@ -22,6 +23,7 @@ export default function WorkspaceFilesActionSheet({ workspace, thread }: { works
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const palette = usePalette();
+    const sheetFrame = useSheetFrame();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, activeSheet, isSheetActive } = useBottomSheet();
     const [optionsActive, setOptionsActive] = useState(false);
@@ -64,6 +66,7 @@ export default function WorkspaceFilesActionSheet({ workspace, thread }: { works
     return (
         <BottomSheetModal
             ref={bottomSheetRef}
+            style={sheetFrame}
             index={0}
             snapPoints={['100%']}
             enableDynamicSizing={false}

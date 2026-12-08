@@ -12,10 +12,12 @@ import { PATHS } from '@/utils/paths';
 import uiStore from '@/store/UIStore';
 import { useTranslation } from 'react-i18next';
 import usePalette from '@/hooks/usePalette';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 
 export default function SettingsActionSheet({ workspace, thread }: { workspace: WorkspaceType, thread: WorkspaceThreadType }) {
     const { t } = useTranslation();
     const palette = usePalette();
+    const sheetFrame = useSheetFrame();
     const settingsSheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, isSheetActive } = useBottomSheet();
     const isRemote = !!(workspace?.isRemote || thread?.isRemote);
@@ -35,6 +37,7 @@ export default function SettingsActionSheet({ workspace, thread }: { workspace: 
     return (
         <BottomSheetModal
             ref={settingsSheetRef}
+            style={sheetFrame}
             index={0}
             snapPoints={['25%']}
             enableDynamicSizing={false}

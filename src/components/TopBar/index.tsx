@@ -21,6 +21,7 @@ import useActiveChatTurns from '@/hooks/useActiveChatTurns';
 import { ATTENTION_YELLOW } from '@/utils/theme';
 import { useTranslation } from 'react-i18next';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import useWideLayout from '@/hooks/useWideLayout';
 
 /** Left and right clusters share a width so the logo stays centered regardless of how many actions are shown */
 const SIDE_WIDTH = 72;
@@ -38,6 +39,8 @@ export default function TopBar({
   const { t } = useTranslation();
   const palette = usePalette();
   const isLight = useIsLightMode();
+  // The wide layout keeps the workspace sidebar on screen, so there is no drawer to open.
+  const { isWide } = useWideLayout();
   const unreadThreads = useUnreadThreads();
   // The open thread is marked read as it mounts - don't flash the dot for it meanwhile.
   const hasUnreadElsewhere = Array.from(unreadThreads.threads).some((slug) => slug !== thread?.slug);
@@ -74,7 +77,7 @@ export default function TopBar({
   return (
     <View className="flex flex-row items-center justify-between h-fit min-h-[50px] pb-2">
       <View style={{ width: SIDE_WIDTH }} className="flex flex-row items-center justify-start">
-        <TouchableOpacity
+        {!isWide && <TouchableOpacity
           onPress={() => navigation.openDrawer()}
           accessibilityLabel={needsApprovalElsewhere ? t('drawer.open_needs_approval') : hasUnreadElsewhere ? t('drawer.open_unread') : t('drawer.open')}>
           <List size={34} color={palette.icon} />
@@ -84,7 +87,7 @@ export default function TopBar({
               <UnreadDot size={10} ringColor={isLight ? '#FFFFFF' : '#000'} color={needsApprovalElsewhere ? ATTENTION_YELLOW : undefined} />
             </View>
           )}
-        </TouchableOpacity>
+        </TouchableOpacity>}
       </View>
       <View className="flex flex-col items-center gap-y-0">
         <TouchableOpacity

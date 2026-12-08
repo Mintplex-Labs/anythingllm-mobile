@@ -17,6 +17,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import ExperimentalBadge from '@/components/LLMSelection/ExperimentalBadge';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 
 export default function ProviderSelection({
   selection,
@@ -34,6 +35,7 @@ export default function ProviderSelection({
   const { t } = useTranslation();
   const palette = usePalette();
   const isLight = useIsLightMode();
+  const sheetFrame = useSheetFrame();
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef(null);
   const bottomSheetRef = useRef<BottomSheetModal>(null);
@@ -102,6 +104,7 @@ export default function ProviderSelection({
           index={0}
           snapPoints={['60%', '95%']}
           enableDynamicSizing={false}
+          style={sheetFrame}
           backdropComponent={renderBackdrop}
           backgroundStyle={{ backgroundColor: palette.surface }}
           handleIndicatorStyle={{

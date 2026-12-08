@@ -6,6 +6,7 @@ import SafeView from "@/components/SafeView";
 import ProgressBars from "@/components/Onboarding/ProgressBars";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import usePalette from "@/hooks/usePalette";
+import useOnboardingColumn from "@/components/Onboarding/useOnboardingColumn";
 
 export type SelectionModeKey = 'simple' | 'external';
 
@@ -29,6 +30,7 @@ export default function OnboardingModelSelection() {
   const SelectionMode = SELECTION_MODES[mode];
   const insets = useSafeAreaInsets();
   const palette = usePalette();
+  const column = useOnboardingColumn();
 
   return (
     <React.Fragment>
@@ -41,7 +43,7 @@ export default function OnboardingModelSelection() {
         scrollable={mode === 'simple'}
         safeAreaClassNames="bg-transparent"
         containerClassNames={mode === 'simple' ? "grow" : "h-full"}
-        containerStyle={{ zIndex: 1, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}
+        containerStyle={{ zIndex: 1, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20, ...column }}
       >
         <View className="flex flex-col grow gap-y-[66px]">
           <ProgressBars numberOfBars={3} activeBar={1} />

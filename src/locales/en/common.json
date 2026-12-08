@@ -121,8 +121,10 @@
       "set_up": "Set up",
       "change": "Change",
       "setup_steps": "In the Android settings that open, tap \"Default digital assistant app\" and choose AnythingLLM. The page is sometimes under Apps > Default apps. Come back here when you are done.",
-      "description": "Open AnythingLLM over any app with your phone's assistant gesture - usually a long press on the home button or navigation bar - and ask with whichever model you have selected, on-device or on your own server. It takes the place of Gemini; you can switch back at any time in the same Android setting.",
-      "description_unavailable": "On Android, AnythingLLM can be your phone's assistant in place of Gemini, opened over any app with the assistant gesture. iOS does not let apps replace Siri.",
+      "description": "Open AnythingLLM over any app with your device's assistant gesture - usually a long press on the home button or navigation bar - and ask with whichever model you have selected, on-device or on your own server. It takes the place of Gemini; you can switch back at any time in the same Android setting.",
+      "description_unavailable": "On Android, AnythingLLM can be your device's assistant in place of Gemini, opened over any app with the assistant gesture. iOS does not let apps replace Siri.",
+      "description_no_role": "This device keeps its own built-in assistant and does not let other apps take its place, so AnythingLLM cannot be opened with the assistant gesture here.",
+      "not_supported": "Not supported on this device",
       "need_help": "Need help setting up?",
       "circle_to_search_note": "If a long press on the home button opens Circle to Search instead, turn off Circle to Search in Android Settings > Display > Navigation bar. While it is on, Android always gives that gesture to Google, whichever assistant you choose.",
       "open_settings_failed": "Could not open Android settings",
@@ -134,7 +136,7 @@
       "theme_title": "Theme",
       "theme_description": "The animated background behind the assistant while it is open.",
       "animated": "Animate background",
-      "animated_description": "Turn off to show the background as a still picture. This uses less battery and keeps your phone cooler.",
+      "animated_description": "Turn off to show the background as a still picture. This uses less battery and keeps your device cooler.",
       "themes": {
         "rainbow": "Rainbow",
         "halftone": "Halftone",
@@ -487,7 +489,7 @@
       },
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Could not open the app",
-      "unavailable": "No app on this phone can open this"
+      "unavailable": "No app on this device can open this"
     }
   },
   "quick_context": {
@@ -568,7 +570,7 @@
     "tour_title": "What AnythingLLM can do",
     "device_assistant": {
       "title": "Replace Gemini with your own AI",
-      "body": "Make AnythingLLM your phone's assistant and open it from any app with the same gesture you use for Gemini. Ask about what's on screen - answered by the model you picked.",
+      "body": "Make AnythingLLM your device's assistant and open it from any app with the same gesture you use for Gemini. Ask about what's on screen - answered by the model you picked.",
       "cta": "Set up Device Assistant"
     },
     "quick_actions": {
@@ -685,7 +687,7 @@
     "calendar_event_reading": {
       "name": "Read Calendar",
       "description": "Let the assistant look up the events on your calendar.",
-      "permission_denied": "Calendar access was not allowed. Turn it on for AnythingLLM in your phone settings to read your calendar.",
+      "permission_denied": "Calendar access was not allowed. Turn it on for AnythingLLM in your device settings to read your calendar.",
       "status_date": "Reading your calendar for {{date}}",
       "status_today": "Reading your calendar for today",
       "status_tomorrow": "Reading your calendar for tomorrow",
@@ -812,14 +814,14 @@
     },
     "open_in_app": {
       "name": "Open in Apps",
-      "description": "Get a card to open directions, music, a phone number, a YouTube search or any app on your phone.",
+      "description": "Get a card to open directions, music, a phone number, a YouTube search or any app on your device.",
       "status": {
         "navigate": "Getting directions to {{query}} ready",
         "find_place": "Getting {{query}} ready in maps",
         "play_music": "Getting {{query}} ready to play",
         "call": "Getting {{query}} ready to call",
         "watch_video": "Getting a video search for {{query}} ready",
-        "open_app": "Finding {{query}} on this phone"
+        "open_app": "Finding {{query}} on this device"
       }
     }
   },
@@ -993,7 +995,7 @@
     },
     "low_memory": {
       "title": "Low memory",
-      "advice": "When memory runs out your phone may close AnythingLLM mid-reply to reclaim it, which looks like a crash. Close other apps, or switch to a remote model connection for more reliable responses.",
+      "advice": "When memory runs out your device may close AnythingLLM mid-reply to reclaim it, which looks like a crash. Close other apps, or switch to a remote model connection for more reliable responses.",
       "free": "Free",
       "total": "Total",
       "model_loaded": "Model (loaded)",
@@ -1052,7 +1054,7 @@
   },
   "providers": {
     "descriptions": {
-      "native": "Install and run models on your phone.",
+      "native": "Install and run models on your device.",
       "ollama": "Run LLMs locally on your own machine with Ollama.",
       "lmstudio": "Discover, download, and run thousands of cutting edge LLMs in a few clicks.",
       "chatgpt": "Use your ChatGPT Plus or Pro plan",
@@ -1135,7 +1137,7 @@
     "download_model_message": "This will download the model to your device. It is {{size}} in size.",
     "notification_downloading_title": "Downloading model",
     "notification_downloading_body": "Downloading {{model}}",
-    "keep_app_open": "Stay on this screen and keep your phone unlocked until the download finishes.",
+    "keep_app_open": "Stay on this screen and keep your device unlocked until the download finishes.",
     "cancel_download_title": "Cancel download?",
     "cancel_download_message": "{{model}} will stop downloading and the partial download will be deleted.",
     "keep_downloading": "Keep downloading",
@@ -1154,7 +1156,7 @@
   "onboarding": {
     "welcome": {
       "title": "Welcome",
-      "description": "An AI agent that lives on your phone. Chat with documents, search the web, and integrate into your apps.",
+      "description": "An AI agent that lives on your device. Chat with documents, search the web, and integrate into your apps.",
       "get_started": "Get Started",
       "back_blocked": "Please proceed through the onboarding flow to continue."
     },
@@ -1165,7 +1167,7 @@
     },
     "external": {
       "title": "Connect an external provider",
-      "description": "Use a model hosted somewhere else instead of downloading one to your phone. You can change this later.",
+      "description": "Use a model hosted somewhere else instead of downloading one to your device. You can change this later.",
       "choose_provider": "Choose an LLM Provider",
       "provider_settings": "Provider Settings",
       "incomplete_setup": "Incomplete provider setup"
@@ -1331,7 +1333,7 @@
       "empty_title": "No scheduled jobs yet",
       "empty_body": "Have the assistant check a website every morning, draft a weekly summary, or build a report on the first of the month - all without opening a chat.",
       "create_first": "Create your first job",
-      "battery_optimized_title": "Jobs may fail while your phone is locked",
+      "battery_optimized_title": "Jobs may fail while your device is locked",
       "battery_optimized_body": "Battery optimization can cut off the network while a job is running in the background. For reliable runs, open App info, tap Battery and choose Unrestricted.",
       "open_battery_settings": "Open battery settings",
       "open_battery_settings_failed": "Could not open settings"
@@ -1403,7 +1405,7 @@
       "days_skipped": "Months without a day {{day}} are skipped.",
       "at_time": "At {{time}}",
       "custom_minute": "Minute :{{minute}} was set with a cron expression - pick a step above to change it.",
-      "cron_help": "Five fields: minute, hour, day of month, month, day of week (0 = Sunday). Times are in your phone's time zone.",
+      "cron_help": "Five fields: minute, hour, day of month, month, day of week (0 = Sunday). Times are in your device's time zone.",
       "invalid_cron": "This is not a valid cron expression"
     },
     "run_detail": {
@@ -1500,7 +1502,7 @@
     },
     "blocked_nudge": {
       "title": "Get notified when replies finish",
-      "message": "Notifications are turned off for AnythingLLM. Turn them on to get a buzz when a reply finishes while your phone is locked.",
+      "message": "Notifications are turned off for AnythingLLM. Turn them on to get a buzz when a reply finishes while your device is locked.",
       "not_now": "Not now",
       "open_settings": "Open settings"
     },

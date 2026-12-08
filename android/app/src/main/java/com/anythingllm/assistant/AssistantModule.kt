@@ -44,6 +44,24 @@ class AssistantModule(private val reactContext: ReactApplicationContext) : React
     }
 
     /**
+     * Whether this device lets an app be its digital assistant at all. ChromeOS runs Android apps in a
+     * container and keeps the assistant to itself, and a device build can leave the role out. Resolves true
+     * when that cannot be determined, so a working device never loses the setup steps.
+     */
+    @ReactMethod
+    fun isRoleAvailable(promise: Promise) {
+        try {
+            val packageManager = reactContext.packageManager
+            val isChromeOs = CHROME_OS_FEATURES.any { packageManager.hasSystemFeature(it) }
+            val offered = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+                reactContext.getSystemService(RoleManager::class.java)?.isRoleAvailable(RoleManager.ROLE_ASSISTANT) != false
+            promise.resolve(!isChromeOs && offered)
+        } catch (_: Exception) {
+            promise.resolve(true)
+        }
+    }
+
+    /**
      * Open the system page where the default assistant is picked. Apps cannot request the assistant
      * role with a dialog (unlike browser or SMS), so the user has to choose it there themselves. The
      * digital assistant page also holds the "Use screenshot" switch the screen attachment depends on.
@@ -154,5 +172,10 @@ class AssistantModule(private val reactContext: ReactApplicationContext) : React
         }
         reactContext.startActivity(intent)
         activity?.runOnUiThread { activity.finish() }
+    }
+
+    private companion object {
+        /** System features only the ChromeOS Android container declares. */
+        val CHROME_OS_FEATURES = listOf("org.chromium.arc", "org.chromium.arc.device_management")
     }
 }

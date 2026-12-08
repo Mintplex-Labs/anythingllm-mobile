@@ -123,6 +123,8 @@
       "setup_steps": "In de Android instellingen, tik op \"Standaard digitale assistent app\" en kies AnythingLLM. De pagina bevindt zich soms onder Apps > Standaard apps. Ga terug wanneer je klaar bent.",
       "description": "Open AnythingLLM met de assistentfunctie van je telefoon (meestal door lang op de startknop of de navigatiebalk te drukken) en vraag met het model dat je hebt geselecteerd, of het op je apparaat of op je eigen server draait. Dit vervangt Gemini. Je kunt op elk moment terugkeren naar dezelfde instelling in Android.",
       "description_unavailable": "Op Android kan AnythingLLM je telefoonassistent zijn, in plaats van Gemini, die via elke app geopend kan worden met een specifieke handeling. iOS zorgt ervoor dat apps Siri niet kunnen vervangen.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Heb je hulp nodig bij de installatie?",
       "circle_to_search_note": "Als lang drukken op de startknop in plaats daarvan Circle to Search opent, zet Circle to Search dan uit via Android-instellingen > Display > Navigatiebalk. Zolang het aan staat, geeft Android dat gebaar altijd aan Google, welke assistent je ook kiest.",
       "open_settings_failed": "Kon Android instellingen niet openen",

@@ -9,6 +9,7 @@ import { PATHS } from "@/utils/paths";
 import Register from "./Register";
 import { useTranslation } from "react-i18next";
 import usePalette, { useIsLightMode } from "@/hooks/usePalette";
+import { PAGE_MAX_WIDTH } from "@/hooks/useWideLayout";
 
 interface VerifyViewProps {
     params: { connectionUrl: string, registrationToken: string };
@@ -47,6 +48,7 @@ export function VerifyView({ params }: VerifyViewProps) {
             scrollable={false}
             safeAreaClassNames="pt-[21px]"
             containerClassNames="flex-1 flex flex-col"
+            maxContentWidth={PAGE_MAX_WIDTH}
             safeAreaStyle={{ backgroundColor: isLight ? '#FFFFFF' : '#1B1B1E' }}
         >
             {/* Header */}

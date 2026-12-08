@@ -1,5 +1,5 @@
 import { ActivityIndicator, ScrollView, Text, View, RefreshControl } from "react-native";
-import SafeView from "@/components/SafeView";
+import SafeView, { usePageColumn } from "@/components/SafeView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Cloud, Laptop, SquaresFour } from "phosphor-react-native";
 import useHighjackBackButtonPress from "@/hooks/useHighjackBackButtonPress";
@@ -31,6 +31,7 @@ export function ImportView({ params }: ImportViewProps) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     const navigation = useNavigation();
 
     const [module, setModule] = useState<AnythingLLMExternal | null>(null);
@@ -113,7 +114,7 @@ export function ImportView({ params }: ImportViewProps) {
             <ScrollView
                 style={{ flex: 1 }}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 20, gap: 24, flexGrow: 1 }}
+                contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: 20, gap: 24, flexGrow: 1 }, column]}
                 refreshControl={
                     <RefreshControl
                         refreshing={refreshing}
@@ -172,7 +173,7 @@ export function ImportView({ params }: ImportViewProps) {
                     <Text style={{ color: JOB_COLORS.muted }} className="text-sm">{t('connect.import.sync_explainer')}</Text>
                 </View>
             </ScrollView>
-            <View style={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }}>
+            <View style={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }, column]}>
                 <ActionButton title={t('connect.import.go_home')} tone="secondary" onPress={goHome} />
             </View>
         </SafeView>

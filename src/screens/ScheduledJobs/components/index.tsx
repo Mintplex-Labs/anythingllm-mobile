@@ -6,6 +6,7 @@ import { type ScheduledJobRunStatus } from '@/database/models/ScheduledJobRun';
 import { useTranslation } from 'react-i18next';
 import i18n, { tKey } from '@/i18n';
 import { useIsLightMode } from '@/hooks/usePalette';
+import { usePageColumn } from '@/components/SafeView';
 
 /** Palette shared by the scheduled jobs screens - matches the user settings screens */
 const DARK_JOB_COLORS = {
@@ -72,8 +73,9 @@ export function ScreenHeader({ title, subtitle, onBack, right }: { title: string
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     return (
-        <View style={{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 16 }} className="w-full flex flex-row items-center justify-center relative">
+        <View style={[{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 16 }, column]} className="w-full flex flex-row items-center justify-center relative">
             <TouchableOpacity onPress={onBack} className="absolute left-0 flex flex-row items-center gap-2" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel={t('common.back')}>
                 <ArrowLeft size={24} color={JOB_COLORS.text} weight="bold" />
             </TouchableOpacity>

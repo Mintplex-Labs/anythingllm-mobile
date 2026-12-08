@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import SafeView from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import { PAGE_MAX_WIDTH } from '@/hooks/useWideLayout';
 import { tKey } from '@/i18n';
 import {
   THEME_PREFERENCES,
@@ -53,6 +54,7 @@ export default function AppearanceSettings({ goToPage }: AppearanceSettingsProps
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
+      maxContentWidth={PAGE_MAX_WIDTH}
       safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       <View
         style={{ paddingTop: insets.top, paddingBottom: 20 }}

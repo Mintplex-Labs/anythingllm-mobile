@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import AwaitableAlert from '@/components/AwaitableAlert';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
@@ -30,6 +30,7 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     const editing = !!jobUuid;
     const [form, setForm] = useState<ScheduledJobWritable>(EMPTY_FORM);
     const [scheduleMode, setScheduleMode] = useState<ScheduleMode>('builder');
@@ -106,7 +107,7 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
                     <ScrollView
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 24 }}>
+                        contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 24 }, column]}>
                         {/* Name + prompt */}
                         <View className="flex flex-col" style={{ gap: 12 }}>
                             <SectionLabel>{t('scheduled_jobs.form.what_section')}</SectionLabel>

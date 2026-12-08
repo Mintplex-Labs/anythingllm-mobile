@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Markdown, { MarkdownIt } from 'react-native-markdown-display';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import type { Palette } from '@/utils/palette';
+import useWideLayout from '@/hooks/useWideLayout';
 
 const markdownIt = MarkdownIt({ typographer: true });
 
@@ -45,6 +46,7 @@ export default function ChangelogModal({
   const palette = usePalette();
   const isLight = useIsLightMode();
   const mdStyles = useMemo(() => createMdStyles(palette, isLight), [palette, isLight]);
+  const { isWide } = useWideLayout();
   return (
     <Modal
       visible={visible}
@@ -52,7 +54,7 @@ export default function ChangelogModal({
       animationType="fade"
       onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <View style={[styles.card, { backgroundColor: palette.surface }]}>
+        <View style={[styles.card, { backgroundColor: palette.surface }, isWide && styles.wideCard]}>
           <ScrollView
             showsVerticalScrollIndicator
             contentContainerStyle={{ paddingBottom: 8 }}>
@@ -82,4 +84,6 @@ const styles = StyleSheet.create({
     maxHeight: '70%',
     width: '100%',
   },
+  // Readable line length on a tablet or desktop window instead of spanning it
+  wideCard: { maxWidth: 560 },
 });

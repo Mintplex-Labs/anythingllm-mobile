@@ -1,8 +1,8 @@
-import { View, Text, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ScrollView, useWindowDimensions } from 'react-native';
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
-import { screenDimensions } from '@/utils/constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import useKeyboardHeight from '@/hooks/useKeyboardHeight';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
 import { X, MagnifyingGlass, CaretDown, Warning } from 'phosphor-react-native';
 import getLLM from '@/utils/AiProviders';
@@ -29,6 +29,8 @@ export default function OllamaOptions({
   const isLight = useIsLightMode();
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardHeight();
+  const { height: windowHeight } = useWindowDimensions();
+  const sheetFrame = useSheetFrame();
   const [currentBaseUrl, setCurrentBaseUrl] = useState(baseUrl || '');
   const [currentModelId, setCurrentModelId] = useState(model || '');
   const [searchQuery, setSearchQuery] = useState('');
@@ -125,7 +127,7 @@ export default function OllamaOptions({
             multiline={false}
             numberOfLines={1}
             style={{
-              maxHeight: screenDimensions.height - keyboardHeight - insets.top - insets.bottom - 200,
+              maxHeight: windowHeight - keyboardHeight - insets.top - insets.bottom - 200,
               backgroundColor: isLight ? '#E2E7EE' : '#000',
               textAlignVertical: 'center',
               padding: 16
@@ -192,6 +194,7 @@ export default function OllamaOptions({
         index={0}
         snapPoints={['60%', '95%']}
         enableDynamicSizing={false}
+        style={sheetFrame}
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: palette.surface }}
         handleIndicatorStyle={{

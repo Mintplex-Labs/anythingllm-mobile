@@ -1,12 +1,12 @@
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import SafeView from "@/components/SafeView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, CheckCircle } from "phosphor-react-native";
 import { WorkspaceType } from "@/database/models/Workspace";
 import { IWorkspacePageKey } from "../index";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { screenDimensions } from "@/utils/constants";
 import useKeyboardHeight from "@/hooks/useKeyboardHeight";
+import { PAGE_MAX_WIDTH } from "@/hooks/useWideLayout";
 import debounce from 'lodash/debounce';
 import Workspace from '@/database/models/Workspace';
 import { showToast } from "@/utils/Notification";
@@ -43,6 +43,7 @@ export function TextInputView({ workspace, goToPage, field, title, currentLabel,
     useHighjackBackButtonPress(() => { goToPage('main'); return true; });
     const insets = useSafeAreaInsets();
     const keyboardHeight = useKeyboardHeight();
+    const { height: windowHeight } = useWindowDimensions();
     const { LLMProvider } = useLLMProvider();
     // @ts-ignore
     const [value, setValue] = useState<string | number>(workspace[field] ?? resetValue);
@@ -94,7 +95,7 @@ export function TextInputView({ workspace, goToPage, field, title, currentLabel,
 
 
     return (
-        <SafeView scrollable={false} safeAreaClassNames="pt-[21px] bg-[#1B1B1E] light:bg-white" containerClassNames="flex-1 flex flex-col">
+        <SafeView scrollable={false} safeAreaClassNames="pt-[21px] bg-[#1B1B1E] light:bg-white" containerClassNames="flex-1 flex flex-col" maxContentWidth={PAGE_MAX_WIDTH}>
             {/* Header */}
             <View style={{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 20 }} className="w-full flex flex-row items-center justify-center relative">
                 <TouchableOpacity onPress={() => goToPage('main')} className="absolute left-0 flex flex-row items-center gap-2">
@@ -119,7 +120,7 @@ export function TextInputView({ workspace, goToPage, field, title, currentLabel,
                         numberOfLines={multiLine ? 10 : 1}
                         autoFocus={true}
                         style={{
-                            maxHeight: screenDimensions.height - keyboardHeight - insets.top - insets.bottom - 200,
+                            maxHeight: windowHeight - keyboardHeight - insets.top - insets.bottom - 200,
                             backgroundColor: palette.surfaceRaised,
                             textAlignVertical: multiLine ? 'top' : 'center',
                             padding: 16

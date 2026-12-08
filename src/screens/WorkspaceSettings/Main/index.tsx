@@ -1,5 +1,5 @@
 import { ActivityIndicator, Text, TouchableOpacity, View, ScrollView } from "react-native";
-import SafeView from "@/components/SafeView";
+import SafeView, { usePageColumn } from "@/components/SafeView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Binary, CaretRight, ChatCentered, Cube, Note, Thermometer, Wrench } from "phosphor-react-native";
 import Workspace, { WorkspaceType } from "@/database/models/Workspace";
@@ -28,6 +28,7 @@ export function MainView({ workspace, goToPage, initialThreadSlug }: MainViewPro
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
     const scrollViewRef = useRef<ScrollView>(null);
+    const column = usePageColumn();
     const { vectorCount, askToResetVectorsForWorkspace, getVectorCount } = useVectorCount(workspace.slug);
     // Only the on-device runtime sizes its window from this - external providers manage their own
     const { llmPreferences } = useLLMProvider();
@@ -89,14 +90,14 @@ export function MainView({ workspace, goToPage, initialThreadSlug }: MainViewPro
             containerClassNames="flex-1 flex flex-col"
         >
             {/* Header */}
-            <View style={{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 20 }} className="w-full flex flex-row items-center justify-center relative">
+            <View style={[{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 20 }, column]} className="w-full flex flex-row items-center justify-center relative">
                 <TouchableOpacity onPress={goBackToWorkspaceChat} className="absolute left-0 flex flex-row items-center gap-2">
                     <ArrowLeft size={24} color={palette.icon} weight="bold" />
                 </TouchableOpacity>
                 <Text style={{ maxWidth: '80%' }} numberOfLines={1} ellipsizeMode="middle" className="text-white light:text-[#0E0F0F] text-lg font-medium">{workspace.name}</Text>
             </View>
 
-            <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerClassName="flex flex-col bg-[#1B1B1E] light:bg-white" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 200, gap: 24 }}>
+            <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false} contentContainerClassName="flex flex-col bg-[#1B1B1E] light:bg-white" contentContainerStyle={[{ paddingHorizontal: 18, paddingBottom: 200, gap: 24 }, column]}>
                 {/* Name */}
                 <View className="w-full flex flex-col" style={{ gap: 12 }}>
                     <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">{t('workspace_settings.name.section')}</Text>

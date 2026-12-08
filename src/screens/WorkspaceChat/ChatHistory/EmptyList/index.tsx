@@ -1,4 +1,4 @@
-import { screenDimensions } from "@/utils/constants";
+import useWideLayout from "@/hooks/useWideLayout";
 import { View, Text, TouchableOpacity, ActivityIndicator, Animated, StyleSheet } from "react-native";
 import { useChatHandlerContext } from "@/hooks/useChatHandler";
 import { type IAttachment } from "@/utils/AiProviders/baseOpenAILikeProvider";
@@ -120,7 +120,7 @@ const GREETINGS = [
 
 const SUGGESTION_LIMIT = 3;
 const ROW_MIN_HEIGHT = 48;
-const CONTENT_WIDTH = Math.min(screenDimensions.width - 48, 420);
+const MAX_CONTENT_WIDTH = 420;
 const COLORS = {
     dark: {
         divider: 'rgba(255,255,255,0.1)',
@@ -160,10 +160,11 @@ export default function EmptyList({ height }: { height: number }) {
     const [greetingKey] = useState(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
     const hasAttachments = !!attachmentHandler && attachmentHandler.attachments.length > 0;
     const palette = usePalette();
+    const { contentWidth } = useWideLayout();
 
     return (
         <View style={{ height }} className='items-center justify-center'>
-            <View style={{ width: CONTENT_WIDTH }}>
+            <View style={{ width: Math.min(contentWidth - 48, MAX_CONTENT_WIDTH) }}>
                 <Text style={[fontStyles.display, styles.greeting, { color: palette.text }]}>{t(greetingKey)}</Text>
                 {/* Something was shared or attached before the first message: suggest what to do with it
                     instead of the generic starters. */}

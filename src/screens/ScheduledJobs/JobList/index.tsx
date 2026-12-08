@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { ClockCountdown, CaretRight, Plus } from 'phosphor-react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import useTableChanges from '@/hooks/useTableChanges';
@@ -25,6 +25,7 @@ export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () =>
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     const navigation = useNavigation();
     const { blocked } = useJobsBlockedReason();
     const batteryOptimized = useBatteryOptimized();
@@ -81,7 +82,7 @@ export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () =>
             <ScreenHeader title={t('scheduled_jobs.title')} onBack={onBack} />
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24, flexGrow: 1 }}>
+                contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24, flexGrow: 1 }, column]}>
                 {blocked && (
                     <NoticeBanner
                         title={t(BLOCKED_COPY[blocked].title)}
@@ -128,7 +129,7 @@ export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () =>
             </ScrollView>
 
             {(jobs.length > 0 || loading) && (
-                <View style={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }}>
+                <View style={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }, column]}>
                     <ActionButton title={t('scheduled_jobs.list.new_job')} icon={<Plus size={20} color={JOB_COLORS.onInverse} weight="bold" />} onPress={onCreate} disabled={!!blocked} />
                 </View>
             )}

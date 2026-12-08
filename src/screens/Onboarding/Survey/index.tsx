@@ -10,6 +10,7 @@ import Telemetry from "@/utils/Telemetry";
 import { useTranslation } from "react-i18next";
 import { tKey } from "@/i18n";
 import usePalette, { useIsLightMode } from "@/hooks/usePalette";
+import useOnboardingColumn from "@/components/Onboarding/useOnboardingColumn";
 
 // `id` is the value sent to telemetry - only `title` (a translation key) is shown to the user
 const options = [
@@ -42,6 +43,7 @@ export default function Survey() {
   const navigation = useNavigation<NavigationProp<any>>();
   const insets = useSafeAreaInsets();
   const palette = usePalette();
+  const column = useOnboardingColumn();
 
   const onContinue = async () => {
     console.log("Stubbed: Sending survey data to server");
@@ -61,7 +63,7 @@ export default function Survey() {
         style={{ backgroundColor: palette.bg, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
       />
 
-      <SafeView safeAreaClassNames="bg-transparent" containerClassNames="grow z-[1]" containerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
+      <SafeView safeAreaClassNames="bg-transparent" containerClassNames="grow z-[1]" containerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20, ...column }}>
         <View className="flex flex-col grow justify-between gap-y-8">
           <ProgressBars numberOfBars={3} activeBar={2} />
 

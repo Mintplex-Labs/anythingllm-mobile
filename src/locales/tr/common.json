@@ -123,6 +123,8 @@
       "setup_steps": "Açılan Android ayarlarında, \"Varsayılan dijital asistan uygulaması\" seçeneğine dokunun ve AnythingLLM'ı seçin. Bu sayfa bazen \"Uygulamalar > Varsayılan uygulamalar\" altında bulunabilir. Tamamladığınızda buraya geri dönün.",
       "description": "AnythingLLM'ı telefonunuzdaki asistan özelliğiyle (genellikle ana ekran düğmesine veya navigasyon çubuğuna uzun basma) herhangi bir uygulamada açın ve seçtiğiniz modelle (cihaz üzerinde veya kendi sunucunuzda) sorgulayın. Bu, Gemini'nin yerini alır; aynı Android' ayarında istediğiniz zaman geri dönebilirsiniz.",
       "description_unavailable": "Android, AnythingLLM, telefonunuzun Gemini'si yerine, herhangi bir uygulama üzerinden kolayca erişebileceğiniz bir asistan olarak kullanılabilir. iOS, uygulamaların Siri'yi değiştirmesine izin vermez.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Yardıma mı ihtiyacınız var?",
       "circle_to_search_note": "Ana ekran düğmesine uzun basmak bunun yerine Seçerek Ara'yı açıyorsa, Android Ayarları > Ekran > Gezinme çubuğu bölümünden Seçerek Ara'yı kapatın. Bu özellik açık olduğu sürece, hangi asistanı seçerseniz seçin Android bu hareketi her zaman Google'a verir.",
       "open_settings_failed": "Android ayarlarını açamadım",

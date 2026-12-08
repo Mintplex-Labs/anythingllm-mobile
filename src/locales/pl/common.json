@@ -123,6 +123,8 @@
       "setup_steps": "W otwartych ustawieniach Androida dotknij \"Domyślna aplikacja asystenta cyfrowego\" i wybierz AnythingLLM. Czasami ta strona znajduje się w sekcji Aplikacje > Aplikacje domyślne. Wróć tutaj, gdy skończysz.",
       "description": "Uruchom AnythingLLM z dowolnej aplikacji, używając gestu asystenta w telefonie – zazwyczaj długie naciśnięcie przycisku domowego lub paska nawigacji – i zadaj pytanie, korzystając z wybranego modelu, lokalnie lub na własnym serwerze. Zastępuje Gemini; możesz w dowolnym momencie wrócić do ustawień w tym samym Android.",
       "description_unavailable": "Na Android, AnythingLLM może być Twoim asystentem w telefonie, działającym zamiast Gemini, dostępnym w każdej aplikacji za pomocą gestu. iOS nie pozwala aplikacjom zastąpić Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Potrzebujesz pomocy w konfiguracji?",
       "circle_to_search_note": "Jeśli długie naciśnięcie przycisku ekranu głównego otwiera zamiast tego funkcję Zaznacz, aby wyszukać, wyłącz ją w Ustawieniach Androida > Wyświetlacz > Pasek nawigacyjny. Dopóki jest włączona, Android zawsze przypisuje ten gest do Google, niezależnie od wybranego asystenta.",
       "open_settings_failed": "Nie udało się otworzyć ustawień Android",

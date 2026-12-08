@@ -13,6 +13,8 @@ import Telemetry from "@/utils/Telemetry";
 import ToolReranker from "@/utils/ToolsManager/toolReranker";
 import { useTranslation } from "react-i18next";
 import usePalette, { useIsLightMode } from "@/hooks/usePalette";
+import useWideLayout from "@/hooks/useWideLayout";
+import useOnboardingColumn from "@/components/Onboarding/useOnboardingColumn";
 
 export default function DataHandling() {
   const { t } = useTranslation();
@@ -22,6 +24,8 @@ export default function DataHandling() {
   const insets = useSafeAreaInsets();
   const palette = usePalette();
   const isLight = useIsLightMode();
+  const { isWide } = useWideLayout();
+  const column = useOnboardingColumn();
 
   const onContinue = async () => {
     setIsOnboarding(true);
@@ -68,7 +72,8 @@ export default function DataHandling() {
 
         <SafeView scrollable={false} safeAreaClassNames="bg-transparent" containerClassNames="h-full z-[1]" containerStyle={{ paddingTop: insets.top + 20 }}>
           <View className="flex flex-col gap-y-1 items-center my-auto">
-            <Image source={require('@/assets/logo/anything-llm.png')} resizeMode="contain" className="w-[70vw]" style={{ tintColor: isLight ? palette.icon : undefined }} />
+            {/* A fixed width on wide windows, where 70vw would blow the logo up to several times its phone size */}
+            <Image source={require('@/assets/logo/anything-llm.png')} resizeMode="contain" className={isWide ? "w-[280px]" : "w-[70vw]"} style={{ tintColor: isLight ? palette.icon : undefined }} />
             <View className="flex flex-row gap-x-2 items-center -mt-8">
               <ActivityIndicator size="small" animating={true} color={palette.icon} />
               <Text className="text-white light:text-[#0E0F0F] text-xl text-center animate-pulse">{t('onboarding.data_handling.setting_up')}</Text>
@@ -86,7 +91,7 @@ export default function DataHandling() {
         style={{ backgroundColor: palette.bg, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
       />
 
-      <SafeView safeAreaClassNames="bg-transparent" containerClassNames="grow z-[1]" containerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
+      <SafeView safeAreaClassNames="bg-transparent" containerClassNames="grow z-[1]" containerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20, ...column }}>
         <View className="flex flex-col grow justify-between gap-y-8">
           <ProgressBars numberOfBars={3} activeBar={3} />
 

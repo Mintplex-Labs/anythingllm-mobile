@@ -19,11 +19,20 @@ import { PATHS } from '@/utils/paths';
 import uiStore from '@/store/UIStore';
 import { useTranslation } from 'react-i18next';
 import usePalette from '@/hooks/usePalette';
+import useWideLayout from '@/hooks/useWideLayout';
+import { Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function SidebarContent({ navigation }: { navigation: any }) {
   const { t } = useTranslation();
   const palette = usePalette();
-  const drawerStatus = useDrawerStatus();
+  const { isWide } = useWideLayout();
+  // The wide layout shows this as a permanent sidebar next to the screen, so it never covers the chat.
+  const insets = useSafeAreaInsets();
+  // As a sidebar the footer sits at the window's bottom edge: the gesture pill is centered in the window and
+  // never over the sidebar, so only a taller inset (a button navigation bar) is kept clear.
+  const edges: Edge[] = isWide && insets.bottom <= 32 ? ['top'] : ['top', 'bottom'];
+  const slideOverStatus = useDrawerStatus();
+  const drawerStatus = isWide ? 'closed' : slideOverStatus;
   const { presentSheet, dismissAllSheets } = useBottomSheet();
   const { loadingWorkspaces, workspaces, activeWorkspaceSlug, activeThreadSlug, fetchWorkspaces } = useWorkspaces(true);
   const { showNewWorkspaceModal, openNewWorkspaceModal, closeNewWorkspaceModal } = useNewWorkspaceModal();
@@ -83,13 +92,18 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
     if (drawerStatus === 'closed') return presentSheet(BOTTOM_SHEET_NAMES.PRIMARY_PROMPT_INPUT, true);
   }, [drawerStatus]);
 
+  // A drawer left open when the window turns wide (rotation, resize) would reopen over the screen on the way back.
+  useEffect(() => {
+    if (isWide) navigation.closeDrawer();
+  }, [isWide]);
+
   useEffect(() => {
     uiStore.emitter.addListener(uiStore.globalEvents.REFRESH_WORKSPACES, onRefresh);
     return () => { uiStore.emitter.removeAllListeners(uiStore.globalEvents.REFRESH_WORKSPACES) };
   }, []);
 
   return (
-    <SafeView applyInsets={false} safeAreaClassNames='bg-[--hex-gray-10]' containerClassNames='flex-1 flex-col flex px-2 pt-4' edges={['top', 'bottom']}>
+    <SafeView applyInsets={false} safeAreaClassNames='bg-[--hex-gray-10]' containerClassNames='flex-1 flex-col flex px-2 pt-4' edges={edges}>
       <GestureHandlerRootView>
         <View className='flex-1 justify-between'>
           {/* Topbar */}

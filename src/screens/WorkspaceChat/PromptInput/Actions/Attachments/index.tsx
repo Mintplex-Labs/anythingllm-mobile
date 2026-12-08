@@ -15,6 +15,7 @@ import { GenericSettingsItem } from '../Settings';
 import { useTranslation } from 'react-i18next';
 import { tKey } from '@/i18n';
 import usePalette from '@/hooks/usePalette';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 
 /**
  * Bottom sheet opened by the "+" in the prompt input. Mirrors the sliders (settings) sheet.
@@ -33,6 +34,7 @@ export default function AttachmentsActionSheet({ workspace, thread, attachmentHa
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const palette = usePalette();
+    const sheetFrame = useSheetFrame();
     const sheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, activeSheet, isSheetActive } = useBottomSheet();
     const { llmPreferences } = useLlmPreference();
@@ -68,6 +70,7 @@ export default function AttachmentsActionSheet({ workspace, thread, attachmentHa
     return (
         <BottomSheetModal
             ref={sheetRef}
+            style={sheetFrame}
             index={0}
             enableDynamicSizing
             enablePanDownToClose={true}

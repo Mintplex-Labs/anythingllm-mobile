@@ -1,10 +1,12 @@
 package com.anythingllm.quickcontext
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import com.anythingllm.R
 import com.anythingllm.SharedHostReactActivityDelegate
+import com.anythingllm.ignoreSystemBoldText
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import java.lang.ref.WeakReference
@@ -28,6 +30,11 @@ class QuickContextActivity : ReactActivity() {
     }
 
     override fun getMainComponentName(): String = COMPONENT_NAME
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        ignoreSystemBoldText()
+    }
 
     override fun createReactActivityDelegate(): ReactActivityDelegate =
         object : SharedHostReactActivityDelegate(this, mainComponentName) {

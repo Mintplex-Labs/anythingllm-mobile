@@ -2,6 +2,7 @@ package com.anythingllm
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
+import android.content.Context
 import android.os.Bundle  // Required for onCreate parameter
 
 
@@ -19,6 +20,11 @@ class MainActivity : ReactActivity() {
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       SharedHostReactActivityDelegate(this, mainComponentName)
+
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(newBase)
+    ignoreSystemBoldText()
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
       // Edge-to-edge is applied by ReactActivity via the edgeToEdgeEnabled gradle property.

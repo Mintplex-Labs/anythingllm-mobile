@@ -141,9 +141,18 @@
     "utility": {
       "title": "उपयोगिता",
       "anonymous_telemetry": "अनामित टेलीमेट्री",
+      "tool_limits": null,
       "tool_auto_approvals": "टूल ऑटो-अनुमोदन",
       "clear_temp_files": "अस्थायी फ़ाइलें साफ करें",
       "temp_files_cleared": "अस्थायी फ़ाइलें साफ कर दी गईं"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "ये टूल आपकी अनुमति माँगे बिना चलते हैं। अगली बार फिर से पूछे जाने के लिए किसी एक को स्वाइप करके हटाएँ या ट्रैश बटन पर टैप करें।",

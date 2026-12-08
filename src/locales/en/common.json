@@ -141,9 +141,18 @@
     "utility": {
       "title": "Utility",
       "anonymous_telemetry": "Anonymous telemetry",
+      "tool_limits": "Tool limits",
       "tool_auto_approvals": "Tool auto-approvals",
       "clear_temp_files": "Clear temporary files",
       "temp_files_cleared": "Temporary files cleared"
+    },
+    "tool_limits": {
+      "description": "The most tools the model is offered in a single reply. When you have more tools turned on than the limit, only the most relevant ones for your message are offered. Applies to every workspace.",
+      "cloud_label": "Cloud providers",
+      "cloud_hint": "Used with external and cloud providers. Raise it to offer more of your tools at once if your model has a large context window. Default: {{limit}}.",
+      "on_device_label": "On-device models",
+      "on_device_hint": "Used with models running on this device. A higher limit uses more of the model's context and slows replies. Default: {{limit}}.",
+      "min_error": "Enter a whole number of 1 or more."
     },
     "tool_auto_approvals": {
       "description": "These tools run without asking for your approval. Swipe one away or tap the trash button to be asked again next time.",

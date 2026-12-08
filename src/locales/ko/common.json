@@ -141,9 +141,18 @@
     "utility": {
       "title": "유틸리티",
       "anonymous_telemetry": "익명 원격 분석",
+      "tool_limits": null,
       "tool_auto_approvals": "도구 자동 승인",
       "clear_temp_files": "임시 파일 지우기",
       "temp_files_cleared": "임시 파일이 지워짐"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "이 도구들은 승인을 요청하지 않고 실행됩니다. 다음에 다시 확인받으려면 항목을 스와이프하거나 휴지통 버튼을 탭하세요.",

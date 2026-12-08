@@ -141,9 +141,18 @@
     "utility": {
       "title": "Utilitas",
       "anonymous_telemetry": "Telemetri anonim",
+      "tool_limits": null,
       "tool_auto_approvals": "Persetujuan otomatis alat",
       "clear_temp_files": "Bersihkan file sementara",
       "temp_files_cleared": "File sementara dihapus"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "Alat-alat ini berjalan tanpa meminta persetujuan Anda. Geser salah satunya atau ketuk tombol tempat sampah agar ditanya lagi lain kali.",

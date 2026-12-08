@@ -11,6 +11,7 @@ import LanguageSettings from './Language';
 import VoiceInputLanguage from './VoiceInputLanguage';
 import VoiceInputEngine from './VoiceInputEngine';
 import ToolAutoApprovals from './ToolAutoApprovals';
+import ToolLimits from './ToolLimits';
 
 const PAGES = {
   main: (props: any) => <MainView {...props} />,
@@ -23,6 +24,7 @@ const PAGES = {
   language: (props: any) => <LanguageSettings {...props} />,
   voice_input_language: (props: any) => <VoiceInputLanguage {...props} />,
   voice_input_engine: (props: any) => <VoiceInputEngine {...props} />,
+  tool_limits: (props: any) => <ToolLimits {...props} />,
   tool_auto_approvals: (props: any) => <ToolAutoApprovals {...props} />,
 };
 export type IWorkspacePageKey = keyof typeof PAGES;

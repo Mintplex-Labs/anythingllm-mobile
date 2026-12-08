@@ -22,6 +22,7 @@ export type StorageKeys =
   'assistant_auto_listen' |
   'assistant_auto_screenshot' |
   'tool_auto_approvals' |
+  'tool_limits' |
   'chatgpt_host_id' |
   'chatgpt_client_id' |
   'chatgpt_plan_notice_seen';
@@ -73,6 +74,7 @@ export class UIStore {
     'assistant_auto_listen',
     'assistant_auto_screenshot',
     'tool_auto_approvals',
+    'tool_limits',
     'chatgpt_host_id',
     'chatgpt_client_id',
     'chatgpt_plan_notice_seen',

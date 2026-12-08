@@ -141,9 +141,18 @@
     "utility": {
       "title": "Utilitaire",
       "anonymous_telemetry": "Télémétrie anonyme",
+      "tool_limits": null,
       "tool_auto_approvals": "Approbations automatiques des outils",
       "clear_temp_files": "Effacer les fichiers temporaires",
       "temp_files_cleared": "Fichiers temporaires effacés"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "Ces outils s’exécutent sans demander votre approbation. Balayez-en un ou appuyez sur la corbeille pour que la question vous soit de nouveau posée la prochaine fois.",

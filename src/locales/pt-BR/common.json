@@ -141,9 +141,18 @@
     "utility": {
       "title": "Utilidade",
       "anonymous_telemetry": "Telemetria anônima",
+      "tool_limits": null,
       "tool_auto_approvals": "Aprovações automáticas de ferramentas",
       "clear_temp_files": "Limpar arquivos temporários",
       "temp_files_cleared": "Arquivos temporários limpos"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "Estas ferramentas são executadas sem pedir sua aprovação. Deslize uma para removê-la ou toque no botão da lixeira para ser perguntado novamente na próxima vez.",

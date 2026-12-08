@@ -17,6 +17,7 @@ import {
   TextAa,
   Translate,
   Waveform,
+  Wrench,
 } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import i18n, { LANGUAGES, currentLanguage, tKey } from '@/i18n';
@@ -362,6 +363,11 @@ export function MainView({ goToPage }: MainViewProps) {
                   onPress={() => goToPage('voice_input_engine')}
                 />
               )}
+              <SupportItem
+                title={t('settings.utility.tool_limits')}
+                icon={<Wrench size={18} color="#FFF" />}
+                onPress={() => goToPage('tool_limits')}
+              />
               <SupportItem
                 title={t('settings.utility.tool_auto_approvals')}
                 icon={<ShieldCheck size={18} color="#FFF" />}

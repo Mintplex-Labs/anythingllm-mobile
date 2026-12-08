@@ -44,8 +44,8 @@ android {
         applicationId "com.anythingllm"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 93
-        versionName "1.3.2"
+        versionCode 94
+        versionName "1.4.0"
         ndk {
             // arm64 only unless asked otherwise, eg. -PreactNativeArchitectures=x86_64 to run natively on an emulator
             abiFilters(*(project.findProperty("reactNativeArchitectures") ?: "arm64-v8a").split(","))

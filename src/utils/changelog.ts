@@ -5,6 +5,20 @@ type ChangelogEntry = {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.0',
+    content: [
+      '- **Tablets, Chromebooks and desktop windows** — wide screens get a sidebar that stays open and a centered chat, and larger screens can rotate',
+      '- **Light theme** — the app follows your device\'s light or dark setting. Pick System, Light or Dark under Settings > Utility > Theme',
+      '- **Open in apps** — ask for directions, music, a call, a YouTube video or any installed app, then tap the card to open it (Android)',
+      '- **Replies keep going when you leave a thread** — a dot marks threads with a reply you haven\'t seen, and cloud chats in different threads can reply at the same time',
+      '- **Voice input in your language** — dictation follows your device language, or pick one under Settings > Voice Settings. Android uses Google\'s speech recognizer by default, and voice input now tells you when it fails',
+      '- **Tool limits** — choose how many tools the model is offered, for cloud and on-device separately, under Settings > Tool Calling > Tool limits',
+      '- **Calendar** — events read from your calendar now include their start and end times',
+      '- **Workspace sync** — synced chats keep their images, and large workspaces no longer crash the app',
+      '- **Fixed** text cut off with Android\'s Bold font setting, the cursor jumping while typing Korean, Stop being ignored when tapped early, and several crashes',
+    ].join('\n'),
+  },
+  {
     version: '1.3.2',
     content: [
       '- **Onboarding fix** — if setup was interrupted, the app now picks up where you left off instead of skipping the last step',

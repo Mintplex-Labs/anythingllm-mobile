@@ -138,6 +138,12 @@
       "star_github": "GitHub'da Yıldız Ver",
       "join_community": "Tartışmaya katıl"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "Yardımcı Program",
       "anonymous_telemetry": "Anonim Telemetri",

@@ -17,7 +17,7 @@ interface ToolAutoApprovalsProps {
 }
 
 /**
- * Settings > Utility > Tool auto-approvals: every tool the user ticked "always approve" for on the
+ * Settings > Tool calling > Tool auto-approvals: every tool the user ticked "always approve" for on the
  * chat approval card. Those tools run without asking; swiping a row away (or tapping its trash
  * button) removes it so the tool asks for approval again next time.
  */

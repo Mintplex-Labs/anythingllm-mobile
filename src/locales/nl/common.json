@@ -138,6 +138,12 @@
       "star_github": "Ster op GitHub",
       "join_community": "Doe mee aan de discussie"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "Hulpprogramma",
       "anonymous_telemetry": "Anonieme telemetrie",

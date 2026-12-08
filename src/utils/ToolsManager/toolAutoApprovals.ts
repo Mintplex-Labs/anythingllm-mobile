@@ -2,7 +2,7 @@ import uiStore from "@/store/UIStore";
 
 /**
  * Tools the user chose to "always approve" from the approval card. Keyed by the tool's function
- * name (the `skillName` the approval request carries). Stored on-device only - Settings > Utility >
+ * name (the `skillName` the approval request carries). Stored on-device only - Settings > Tool calling >
  * Tool auto-approvals lists them so they can be removed and asked about again.
  */
 export type ToolAutoApproval = {

@@ -138,6 +138,12 @@
       "star_github": "在 GitHub 上加星标",
       "join_community": "加入讨论"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "实用工具",
       "anonymous_telemetry": "匿名遥测",

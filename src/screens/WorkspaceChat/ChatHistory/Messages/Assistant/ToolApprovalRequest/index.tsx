@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
  * `ToolApprovalManager`, which settles the tool's promise and reports the result back into the
  * turn - at which point the node stops being pending and this card gives way to the step in the
  * activity chain. Ticking "always approve" makes later requests for the tool skip this card
- * (removable from Settings > Utility > Tool auto-approvals).
+ * (removable from Settings > Tool calling > Tool auto-approvals).
  *
  * Only pending requests on a live turn render. A node left pending on a reloaded chat
  * (the app was closed mid-request) has nobody waiting on it, so nothing is shown.

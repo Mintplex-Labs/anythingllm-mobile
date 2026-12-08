@@ -138,6 +138,12 @@
       "star_github": "GitHub पर स्टार दें",
       "join_community": "चर्चा में शामिल हों"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "उपयोगिता",
       "anonymous_telemetry": "अनामित टेलीमेट्री",

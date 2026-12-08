@@ -138,6 +138,12 @@
       "star_github": "Bintang di GitHub",
       "join_community": "Ikuti diskusi"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "Utilitas",
       "anonymous_telemetry": "Telemetri anonim",

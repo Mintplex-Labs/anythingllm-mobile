@@ -311,7 +311,7 @@ class ToolsManager {
     /**
      * Filters tools by relevance to the user prompt using a cross-encoder reranker.
      * Only runs when the tool count exceeds the tool limit for the given provider type - the
-     * user's own from Settings > Utility > Tool limits, or the default.
+     * user's own from Settings > Tool calling > Tool limits, or the default.
      * Falls back to the full tool set on any failure.
      */
     async rerankTools(

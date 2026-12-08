@@ -138,6 +138,12 @@
       "star_github": "GitHubでスター",
       "join_community": "ディスカッションに参加"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "ユーティリティ",
       "anonymous_telemetry": "匿名テレメトリ",

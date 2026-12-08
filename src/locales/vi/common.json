@@ -138,6 +138,12 @@
       "star_github": "Sao trên GitHub",
       "join_community": "Tham gia thảo luận"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "Tiện ích",
       "anonymous_telemetry": "Dữ liệu viễn cảm ẩn danh",

@@ -138,6 +138,12 @@
       "star_github": "Marquer avec une étoile sur GitHub",
       "join_community": "Rejoindre la discussion"
     },
+    "voice": {
+      "title": null
+    },
+    "tool_calling": {
+      "title": null
+    },
     "utility": {
       "title": "Utilitaire",
       "anonymous_telemetry": "Télémétrie anonyme",

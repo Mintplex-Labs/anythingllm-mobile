@@ -141,9 +141,18 @@
     "utility": {
       "title": "Dienstprogramm",
       "anonymous_telemetry": "Anonyme Telemetrie",
+      "tool_limits": null,
       "tool_auto_approvals": "Automatische Tool-Freigaben",
       "clear_temp_files": "Temporäre Dateien löschen",
       "temp_files_cleared": "Temporäre Dateien gelöscht"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "Diese Tools werden ausgeführt, ohne nach deiner Freigabe zu fragen. Wische eines weg oder tippe auf den Papierkorb, damit beim nächsten Mal wieder gefragt wird.",

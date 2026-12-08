@@ -141,9 +141,18 @@
     "utility": {
       "title": "實用程式",
       "anonymous_telemetry": "匿名遙測",
+      "tool_limits": null,
       "tool_auto_approvals": "工具自動核准",
       "clear_temp_files": "清除暫存檔案",
       "temp_files_cleared": "暫存檔案已清除"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "這些工具執行時不會請求你的核准。滑動移除或點選垃圾桶按鈕，下次將再次詢問。",

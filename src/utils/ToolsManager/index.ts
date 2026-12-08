@@ -4,6 +4,7 @@ import { generateUUID } from "../constants";
 import { ICompleteResponse, IStreamCallback, IStreamEvent } from "../AiProviders/baseOpenAILikeProvider";
 import Tools from './tools';
 import ToolReranker from './toolReranker';
+import { getToolLimits } from './toolLimits';
 import { safeJsonParse } from "../formatters";
 import Telemetry from "../Telemetry";
 import { throwIfAborted } from "../chat/abort";
@@ -309,7 +310,8 @@ class ToolsManager {
 
     /**
      * Filters tools by relevance to the user prompt using a cross-encoder reranker.
-     * Only runs when the tool count exceeds the threshold for the given provider type.
+     * Only runs when the tool count exceeds the tool limit for the given provider type - the
+     * user's own from Settings > Utility > Tool limits, or the default.
      * Falls back to the full tool set on any failure.
      */
     async rerankTools(
@@ -318,12 +320,10 @@ class ToolsManager {
         providerType: 'on-device' | 'cloud',
         onStatus?: (message: string) => void,
     ): Promise<ToolManagerTool['definition'][]> {
-        const threshold = providerType === 'on-device'
-            ? ToolReranker.ON_DEVICE_THRESHOLD
-            : ToolReranker.CLOUD_THRESHOLD;
+        const threshold = (await getToolLimits())[providerType];
 
         if (tools.length <= threshold) {
-            this.log(`Tool count (${tools.length}) below ${providerType} threshold (${threshold}), skipping reranking`);
+            this.log(`Tool count (${tools.length}) within the ${providerType} tool limit (${threshold}), skipping reranking`);
             return tools;
         }
 

@@ -141,9 +141,18 @@
     "utility": {
       "title": "Yardımcı Program",
       "anonymous_telemetry": "Anonim Telemetri",
+      "tool_limits": null,
       "tool_auto_approvals": "Araç otomatik onayları",
       "clear_temp_files": "Geçici dosyaları temizle",
       "temp_files_cleared": "Geçici dosyalar temizlendi"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "Bu araçlar onayınızı istemeden çalışır. Bir dahaki sefere yeniden sorulması için birini kaydırarak kaldırın veya çöp kutusu düğmesine dokunun.",

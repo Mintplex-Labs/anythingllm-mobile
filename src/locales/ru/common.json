@@ -141,9 +141,18 @@
     "utility": {
       "title": "Утилиты",
       "anonymous_telemetry": "Анонимная телеметрия",
+      "tool_limits": null,
       "tool_auto_approvals": "Автоодобрение инструментов",
       "clear_temp_files": "Очистить временные файлы",
       "temp_files_cleared": "Временные файлы очищены"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "Эти инструменты запускаются без запроса вашего одобрения. Смахните один из них или нажмите кнопку корзины, чтобы в следующий раз снова получить запрос.",

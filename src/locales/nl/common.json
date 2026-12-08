@@ -141,9 +141,18 @@
     "utility": {
       "title": "Hulpprogramma",
       "anonymous_telemetry": "Anonieme telemetrie",
+      "tool_limits": null,
       "tool_auto_approvals": "Automatische toolgoedkeuringen",
       "clear_temp_files": "Tijdelijke bestanden wissen",
       "temp_files_cleared": "Tijdelijke bestanden gewist"
+    },
+    "tool_limits": {
+      "description": null,
+      "cloud_label": null,
+      "cloud_hint": null,
+      "on_device_label": null,
+      "on_device_hint": null,
+      "min_error": null
     },
     "tool_auto_approvals": {
       "description": "Deze tools worden uitgevoerd zonder om je goedkeuring te vragen. Veeg er een weg of tik op de prullenbak om het de volgende keer weer gevraagd te krijgen.",

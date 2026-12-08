@@ -61,6 +61,15 @@
     "upload": "Tải lên",
     "yes": "Có"
   },
+  "appearance": {
+    "title": "Chủ đề",
+    "system": "Hệ thống",
+    "system_description": "Theo chủ đề của thiết bị",
+    "light": "Sáng",
+    "light_description": "Luôn dùng chủ đề sáng",
+    "dark": "Tối",
+    "dark_description": "Luôn dùng chủ đề tối"
+  },
   "language": {
     "title": "Ngôn ngữ",
     "search_placeholder": "Tìm kiếm ngôn ngữ",

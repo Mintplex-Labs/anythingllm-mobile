@@ -61,6 +61,15 @@
     "upload": "अपलोड करें",
     "yes": "हाँ"
   },
+  "appearance": {
+    "title": "थीम",
+    "system": "सिस्टम",
+    "system_description": "अपने डिवाइस की थीम इस्तेमाल करें",
+    "light": "लाइट",
+    "light_description": "हमेशा लाइट थीम इस्तेमाल करें",
+    "dark": "डार्क",
+    "dark_description": "हमेशा डार्क थीम इस्तेमाल करें"
+  },
   "language": {
     "title": "भाषा",
     "search_placeholder": "भाषा खोजें",

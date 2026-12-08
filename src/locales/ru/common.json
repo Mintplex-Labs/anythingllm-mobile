@@ -61,6 +61,15 @@
     "upload": "Загрузить",
     "yes": "Да"
   },
+  "appearance": {
+    "title": "Тема",
+    "system": "Системная",
+    "system_description": "Использовать тему устройства",
+    "light": "Светлая",
+    "light_description": "Всегда использовать светлую тему",
+    "dark": "Тёмная",
+    "dark_description": "Всегда использовать тёмную тему"
+  },
   "language": {
     "title": "Язык",
     "search_placeholder": "Поиск языков",

@@ -5,6 +5,7 @@ import Animated, {
     withTiming,
     type SharedValue,
 } from 'react-native-reanimated';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 
 const BAR_WIDTH = 3;
 const BAR_GAP = 3;
@@ -18,9 +19,10 @@ const SETTLE_MS = 90;
 interface WaveBarProps {
     volume: SharedValue<number>;
     gain: number;
+    color: string;
 }
 
-function WaveBar({ volume, gain }: WaveBarProps) {
+function WaveBar({ volume, gain, color }: WaveBarProps) {
     const animatedStyle = useAnimatedStyle(() => {
         const level = Math.min(1, volume.value * gain);
         const target = MIN_HEIGHT + (MAX_HEIGHT - MIN_HEIGHT) * level;
@@ -28,7 +30,7 @@ function WaveBar({ volume, gain }: WaveBarProps) {
             height: withTiming(target, { duration: SETTLE_MS }),
             width: BAR_WIDTH,
             borderRadius: BAR_WIDTH / 2,
-            backgroundColor: '#46C8FF',
+            backgroundColor: color,
         };
     });
 
@@ -46,10 +48,12 @@ interface VoiceRecordingIndicatorProps {
  * see the recognizer is actually hearing them.
  */
 export default function VoiceRecordingIndicator({ volume }: VoiceRecordingIndicatorProps) {
+    const palette = usePalette();
+    const color = useIsLightMode() ? palette.accent : '#46C8FF';
     return (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: BAR_GAP, height: 25 }}>
             {BAR_GAINS.map((gain, i) => (
-                <WaveBar key={i} volume={volume} gain={gain} />
+                <WaveBar key={i} volume={volume} gain={gain} color={color} />
             ))}
         </View>
     );

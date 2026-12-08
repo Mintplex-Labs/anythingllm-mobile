@@ -20,10 +20,15 @@ import { parseHfRepoId } from '@/utils/api/hfGguf';
  *     that repo and highlight the requested GGUF file. The user still confirms the download themselves.
  *     `repo` may also be a full huggingface.co url. `model` is accepted as an alias of `repo` (what the
  *     Hugging Face local-apps deeplink hands us) and `file` is optional.
+ *
+ *   anythingllm://dev/seed-demo-threads | anythingllm://dev/remove-demo-threads
+ *     Debug builds only (`__DEV__`): seed the "Demo Workspace" workspace and open it, or remove it.
  */
 
 export const DEEP_LINK_SCHEME = 'anythingllm';
 export const DEEP_LINK_ACTIONS = { PULL_HF: 'pull-hf' } as const;
+export const DEV_DEEP_LINK_COMMANDS = { SEED_DEMO_THREADS: 'seed-demo-threads', REMOVE_DEMO_THREADS: 'remove-demo-threads' } as const;
+export type DevDeepLinkCommand = (typeof DEV_DEEP_LINK_COMMANDS)[keyof typeof DEV_DEEP_LINK_COMMANDS];
 
 /** A `pull-hf` link waiting for the on-device model settings to open and consume it. */
 export type PendingHfPull = { repo: string; file: string | null };
@@ -83,6 +88,27 @@ export function parseDeepLink(url: string | null | undefined): ParsedDeepLink {
     return null;
 }
 
+/** The command of an `anythingllm://dev/<command>` link, or null when the url is not one. */
+export function parseDevDeepLink(url: string | null | undefined): DevDeepLinkCommand | null {
+    const match = url?.trim().match(/^anythingllm:\/\/\/?dev\/([^/?#]+)/i);
+    const command = match?.[1].toLowerCase() as DevDeepLinkCommand | undefined;
+    return command && Object.values(DEV_DEEP_LINK_COMMANDS).includes(command) ? command : null;
+}
+
+/** Seeds or removes the demo threads. Loaded on demand so the database models stay out of this module's imports. */
+async function handleDevDeepLink(command: DevDeepLinkCommand): Promise<void> {
+    const { seedDemoThreads, removeDemoThreads } = await import('@/utils/demoThreads');
+    if (command === DEV_DEEP_LINK_COMMANDS.SEED_DEMO_THREADS) {
+        const route = await seedDemoThreads();
+        log('Seeded demo threads from link', route);
+        resetToWhenReady(PATHS.workspace_chat, route);
+    } else if (command === DEV_DEEP_LINK_COMMANDS.REMOVE_DEMO_THREADS) {
+        await removeDemoThreads();
+        log('Removed demo threads from link');
+        resetToWhenReady(PATHS.home);
+    }
+}
+
 /** Hold a `pull-hf` request for the on-device model settings screen. */
 export function stashPendingHfPull(pull: PendingHfPull): void {
     uiStore.session.set(PENDING_HF_PULL_KEY, pull);
@@ -105,8 +131,9 @@ export function consumePendingHfPull(): PendingHfPull | null {
  * are not mounted yet and the onboarding flow already offers a model to download.
  */
 export async function handleDeepLink(url: string | null | undefined): Promise<void> {
+    const devCommand = __DEV__ ? parseDevDeepLink(url) : null;
     const link = parseDeepLink(url);
-    if (!link) {
+    if (!link && !devCommand) {
         if (url) log('Ignoring unknown link', url);
         return;
     }
@@ -117,7 +144,8 @@ export async function handleDeepLink(url: string | null | undefined): Promise<vo
         return;
     }
 
-    if (link.action === DEEP_LINK_ACTIONS.PULL_HF) {
+    if (devCommand) return handleDevDeepLink(devCommand);
+    if (link?.action === DEEP_LINK_ACTIONS.PULL_HF) {
         log('Opening Hugging Face model from link', link.repo, link.file ?? '(no file)');
         Telemetry.logEvent(Telemetry.CUSTOM_EVENTS.ACTIONS.HF_PULL_LINK_OPENED, { repo: link.repo, hasFile: !!link.file });
         stashPendingHfPull({ repo: link.repo, file: link.file });

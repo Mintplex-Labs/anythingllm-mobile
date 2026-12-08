@@ -61,6 +61,15 @@
     "upload": "Hochladen",
     "yes": "Ja"
   },
+  "appearance": {
+    "title": "Thema",
+    "system": "System",
+    "system_description": "Thema des Geräts übernehmen",
+    "light": "Hell",
+    "light_description": "Immer das helle Thema verwenden",
+    "dark": "Dunkel",
+    "dark_description": "Immer das dunkle Thema verwenden"
+  },
   "language": {
     "title": "Sprache",
     "search_placeholder": "Sprachen durchsuchen",

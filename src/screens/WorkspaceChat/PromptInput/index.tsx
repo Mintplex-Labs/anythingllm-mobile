@@ -36,6 +36,7 @@ import useSpeechToText from "@/hooks/useSpeechToText";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { ATTENTION_YELLOW, CTA_BLUE } from "@/utils/theme";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 /** Height of the "another chat is replying" notice between the input and the action menu */
 const REPLYING_ELSEWHERE_HEIGHT = 28;
@@ -62,6 +63,11 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   const navigation = useNavigation();
   const replyingElsewhere = chatHandler.replyingElsewhere;
   const isReplyingElsewhere = !!replyingElsewhere;
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const replyingElsewhereColor = replyingElsewhere?.awaitingApproval
+    ? (isLight ? palette.warning : ATTENTION_YELLOW)
+    : (isLight ? palette.accent : CTA_BLUE);
 
   /** Open the thread whose reply is holding the send button, the way the drawer switches threads */
   const goToReplyingThread = useCallback(() => {
@@ -126,9 +132,9 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
     }
 
     const icon = !isFullScreen ? (
-      <ArrowsOutSimple size={20} color="white" />
+      <ArrowsOutSimple size={20} color={palette.icon} />
     ) : (
-      <ArrowsInSimple size={20} color="white" />
+      <ArrowsInSimple size={20} color={palette.icon} />
     );
     return (
       <Animated.View
@@ -263,9 +269,12 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
         onChange={handleSheetChanges}
         handleComponent={HandleComponent}
         backgroundStyle={{
-          backgroundColor: "#1B1B1E",
+          backgroundColor: palette.surface,
           borderTopLeftRadius: 30,
           borderTopRightRadius: 30,
+          // The light surface is close to the white screen, so it needs an edge
+          borderWidth: isLight ? 1 : 0,
+          borderColor: palette.border,
         }}>
         <Animated.View
           key="primaryPromptInputContainer"
@@ -282,8 +291,8 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
                 ? t("chat.prompt_input.placeholder")
                 : t("chat.prompt_input.select_model_first")
             }
-            placeholderTextColor="#9F9FA0"
-            className="text-white text-lg"
+            placeholderTextColor={palette.placeholder}
+            className="text-white light:text-[#0E0F0F] text-lg"
             editable={hasModelSelected}
             onFocus={() => {
               if (!hasModelSelected) {
@@ -319,7 +328,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
               accessibilityRole="button"
               style={{ height: REPLYING_ELSEWHERE_HEIGHT, paddingHorizontal: 20 }}
               className="flex justify-center">
-              <Text numberOfLines={1} className="text-sm" style={{ color: replyingElsewhere.awaitingApproval ? ATTENTION_YELLOW : CTA_BLUE }}>
+              <Text numberOfLines={1} className="text-sm" style={{ color: replyingElsewhereColor }}>
                 {replyingElsewhere.awaitingApproval ? t("chat.prompt_input.approval_elsewhere") : t("chat.prompt_input.replying_elsewhere")}
               </Text>
             </TouchableOpacity>

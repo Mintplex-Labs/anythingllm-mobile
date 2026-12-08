@@ -61,6 +61,15 @@
     "upload": "업로드",
     "yes": "예"
   },
+  "appearance": {
+    "title": "테마",
+    "system": "시스템",
+    "system_description": "기기 테마에 맞춥니다",
+    "light": "라이트",
+    "light_description": "항상 라이트 테마를 사용합니다",
+    "dark": "다크",
+    "dark_description": "항상 다크 테마를 사용합니다"
+  },
   "language": {
     "title": "언어",
     "search_placeholder": "언어 검색",

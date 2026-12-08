@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle, MagnifyingGlass, X } from 'phosphor-react-nativ
 import { useTranslation } from 'react-i18next';
 import SafeView from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
 import {
   SPEECH_LANGUAGES,
@@ -42,6 +43,9 @@ function matchesQuery(lang: SpeechLanguage, query: string) {
  */
 export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const selectedAccent = isLight ? '#0284C7' : '#36bffa';
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   // undefined while loading, null when following the device
@@ -86,35 +90,35 @@ export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
         style={{ paddingTop: insets.top, paddingBottom: 20 }}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">{t('voice_input_language.title')}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('voice_input_language.title')}</Text>
       </View>
 
-      <Text className="text-sm mx-2 mb-4" style={{ color: '#9F9FA0' }}>
+      <Text className="text-sm mx-2 mb-4" style={{ color: palette.textSecondary }}>
         {t('voice_input_language.description')}
       </Text>
 
-      <View className="flex flex-row items-center mx-2 mb-4 bg-[#27282A] rounded-lg px-4">
-        <MagnifyingGlass size={20} weight="bold" color="white" />
+      <View className="flex flex-row items-center mx-2 mb-4 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
+        <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder={t('language.search_placeholder')}
-          placeholderTextColor="#9F9FA0"
-          className="flex-1 h-[44px] ml-2 text-white"
+          placeholderTextColor={palette.placeholder}
+          className="flex-1 h-[44px] ml-2 text-white light:text-[#0E0F0F]"
           autoCorrect={false}
           autoCapitalize="none"
         />
         {query.length > 0 && (
           <TouchableOpacity onPress={() => setQuery('')}>
-            <X size={20} color="white" />
+            <X size={20} color={palette.icon} />
           </TouchableOpacity>
         )}
       </View>
@@ -129,7 +133,7 @@ export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps
         // Only on mount - searching resets to the top of the filtered list.
         initialScrollIndex={!query && activeIndex > 2 ? activeIndex - 2 : undefined}
         ListEmptyComponent={
-          <Text className="text-center pt-4" style={{ color: '#9F9FA0' }}>
+          <Text className="text-center pt-4" style={{ color: palette.textSecondary }}>
             {t('language.no_results', { query })}
           </Text>
         }
@@ -144,21 +148,21 @@ export default function VoiceInputLanguage({ goToPage }: VoiceInputLanguageProps
                 onPress={() => choose(item)}
                 className="flex-1 flex flex-row items-center justify-between rounded-lg px-4"
                 style={{
-                  backgroundColor: selected ? '#27282A' : '#1B1B1E',
+                  backgroundColor: selected ? palette.surfaceRaised : palette.surface,
                   borderWidth: 1,
-                  borderColor: selected ? '#36bffa' : 'transparent',
+                  borderColor: selected ? selectedAccent : 'transparent',
                 }}>
                 <View className="flex-1">
-                  <Text className="text-white text-lg" numberOfLines={1}>
+                  <Text className="text-white light:text-[#0E0F0F] text-lg" numberOfLines={1}>
                     {title}
                   </Text>
                   {subtitle && (
-                    <Text className="text-sm" style={{ color: '#9F9FA0' }} numberOfLines={1}>
+                    <Text className="text-sm" style={{ color: palette.textSecondary }} numberOfLines={1}>
                       {subtitle}
                     </Text>
                   )}
                 </View>
-                {selected && <CheckCircle size={22} color="#36bffa" weight="fill" />}
+                {selected && <CheckCircle size={22} color={selectedAccent} weight="fill" />}
               </TouchableOpacity>
             </View>
           );

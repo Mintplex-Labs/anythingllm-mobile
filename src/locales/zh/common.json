@@ -61,6 +61,15 @@
     "upload": "上传",
     "yes": "是"
   },
+  "appearance": {
+    "title": "主题",
+    "system": "系统",
+    "system_description": "与设备的主题保持一致",
+    "light": "浅色",
+    "light_description": "始终使用浅色主题",
+    "dark": "深色",
+    "dark_description": "始终使用深色主题"
+  },
   "language": {
     "title": "语言",
     "search_placeholder": "搜索语言",

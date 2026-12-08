@@ -10,6 +10,8 @@ import './src/utils/Telemetry';
 // Web globals (URL, streams, TextEncoder, crypto, Buffer). Loaded here rather than only through App so the
 // headless scheduled-jobs task, which never loads App, gets them too.
 import './src/utils/polyfills';
+// Theme: the system's on import (dark when the device has none), then the one picked in Settings (if any).
+import {hydrateThemePreference} from './src/utils/themePreference';
 // UI language: detected from the device on import, then switched to the one picked in Settings (if any).
 import {hydrateLanguage} from './src/i18n';
 import notifee from '@notifee/react-native';
@@ -17,6 +19,7 @@ import {name as appName} from './app.json';
 import {SCHEDULED_JOBS_HEADLESS_TASK} from './src/utils/ScheduledJobs/headlessTask';
 
 hydrateLanguage();
+hydrateThemePreference();
 
 // Notifee requires a background handler to be registered at module scope. Taps on our
 // notifications are handled in-app (`useNotificationTapNavigation`): while the app is alive they

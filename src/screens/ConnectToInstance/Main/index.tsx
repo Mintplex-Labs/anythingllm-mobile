@@ -10,12 +10,15 @@ import { Camera, CameraDevice, useCameraPermission, getCameraDevice, useCodeScan
 import uiStore from "@/store/UIStore";
 import { IExternalConnection, unregisterConnection } from "../index";
 import { useTranslation } from "react-i18next";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 export function MainView() {
     const { t } = useTranslation();
     const [existingConnections, setExistingConnections] = useState<IExternalConnection[]>([]);
     const navigation = useNavigation();
     const insets = useSafeAreaInsets();
+    const palette = usePalette();
+    const isLight = useIsLightMode();
     function goHome() {
         navigation.reset({
             index: 0,
@@ -55,26 +58,26 @@ export function MainView() {
             scrollable={false}
             safeAreaClassNames="pt-[21px]"
             containerClassNames="flex-1 flex flex-col"
-            safeAreaStyle={{ backgroundColor: '#1B1B1E' }}
+            safeAreaStyle={{ backgroundColor: isLight ? '#FFFFFF' : '#1B1B1E' }}
         >
             {/* Header */}
             <View style={{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 76 }} className="w-full flex flex-row items-center justify-center relative">
                 <TouchableOpacity onPress={goHome} className="absolute top-8 left-0 flex flex-row items-center gap-2">
-                    <ArrowLeft size={24} color="#FFF" weight="bold" />
+                    <ArrowLeft size={24} color={palette.icon} weight="bold" />
                 </TouchableOpacity>
-                <Text style={{ maxWidth: '80%' }} numberOfLines={1} ellipsizeMode="middle" className="text-white text-lg font-medium">{t('connect.title')}</Text>
+                <Text style={{ maxWidth: '80%' }} numberOfLines={1} ellipsizeMode="middle" className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('connect.title')}</Text>
             </View>
 
             <View style={{ gap: 20 }} className="w-full flex flex-col items-center justify-center">
                 <CameraView onScanReceived={onQRCodeScanned} />
-                <Text style={{ textAlign: 'center', fontSize: 14, width: '80%' }} className="text-white/80">
+                <Text style={{ textAlign: 'center', fontSize: 14, width: '80%' }} className="text-white/80 light:text-[#6F6F71]">
                     {t('connect.scan_description')}
                 </Text>
             </View>
 
             {existingConnections.length > 0 && (
                 <View className="w-full flex flex-col items-center justify-center" style={{ paddingTop: 33 }}>
-                    <Text className="text-white text-lg font-medium">{t('connect.previous_connections')}</Text>
+                    <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('connect.previous_connections')}</Text>
                     <ScrollView
                         style={{ maxHeight: 150 }}
                         contentContainerStyle={{ gap: 8, paddingTop: 8 }}
@@ -83,7 +86,7 @@ export function MainView() {
                         {existingConnections.map((connection, index) => (
                             <TouchableOpacity
                                 key={index}
-                                style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+                                style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: palette.overlay }}
                                 className="flex flex-row items-center justify-center rounded-lg"
                                 onLongPress={() => unregisterConnection(connection)
                                     .then((newConnections) => setExistingConnections(newConnections))
@@ -98,9 +101,9 @@ export function MainView() {
                                     });
                                 }}
                             >
-                                {connection.platform === 'desktop' && <Laptop size={16} color="#7cd4fd" weight="bold" />}
-                                {connection.platform === 'server' && <Cloud size={16} color="#7cd4fd" weight="bold" />}
-                                <Text className="text-white text-lg">{new URL(connection.connectionUrl).hostname}</Text>
+                                {connection.platform === 'desktop' && <Laptop size={16} color={palette.accent} weight="bold" />}
+                                {connection.platform === 'server' && <Cloud size={16} color={palette.accent} weight="bold" />}
+                                <Text className="text-white light:text-[#0E0F0F] text-lg">{new URL(connection.connectionUrl).hostname}</Text>
                             </TouchableOpacity>
                         ))}
                     </ScrollView>
@@ -115,6 +118,7 @@ interface CameraViewProps {
 }
 
 function CameraView({ onScanReceived }: CameraViewProps) {
+    const palette = usePalette();
     const [loading, setLoading] = useState(true);
     const [device, setDevice] = useState<CameraDevice | null>(null);
     const { hasPermission, requestPermission } = useCameraPermission();
@@ -141,9 +145,9 @@ function CameraView({ onScanReceived }: CameraViewProps) {
         });
     }, []);
 
-    if (loading || !device) return <ActivityIndicator size="large" color="#fff" />;
+    if (loading || !device) return <ActivityIndicator size="large" color={palette.icon} />;
     return (
-        <View style={{ height: 320, width: 320, borderWidth: 1, overflow: 'hidden' }} className="w-full flex flex-col items-center justify-center mx-auto border-white/40 rounded-lg">
+        <View style={{ height: 320, width: 320, borderWidth: 1, overflow: 'hidden' }} className="w-full flex flex-col items-center justify-center mx-auto border-white/40 light:border-[#D3D4D4] rounded-lg">
             <Camera
                 style={{ flex: 1, width: '100%', height: '100%' }}
                 device={device}

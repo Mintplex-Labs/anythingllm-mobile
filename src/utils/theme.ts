@@ -20,8 +20,22 @@ export const CTA_BLUE = '#84CAFF';
 /** Accent for something stopped until the user steps in, like a reply waiting on a tool approval */
 export const ATTENTION_YELLOW = '#FACC15';
 
-const AnythingLLMColors = (_isDark: boolean = false) => {
-  // TODO: add light theme colors
+const AnythingLLMColors = (isDark: boolean = false) => {
+  if (!isDark)
+    return {
+      text: {
+        primary: '#0E0F0F',
+        secondary: '#6F6F71',
+      },
+      background: {
+        primary: '#FFFFFF',
+        secondary: '#EDF2FA',
+        ctaBlue: '#0284C7',
+        ctaBlueProgressBar: '#0BA5EC',
+        ctaLightBlue: '#36bffa',
+      },
+    };
+
   const darkThemeColors = {
     text: {
       primary: '#FFFFFF',

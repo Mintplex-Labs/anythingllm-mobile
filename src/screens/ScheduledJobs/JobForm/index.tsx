@@ -12,7 +12,7 @@ import { syncNativeSchedule } from '@/utils/ScheduledJobs/scheduler';
 import { showToast } from '@/utils/Notification';
 import PushNotifications from '@/utils/PushNotifications';
 import Telemetry from '@/utils/Telemetry';
-import { ActionButton, Card, JOB_COLORS, ScreenHeader, SectionLabel } from '../components';
+import { ActionButton, Card, ScreenHeader, SectionLabel, useJobColors } from '../components';
 import ScheduleBuilder, { type ScheduleMode } from './ScheduleBuilder';
 import ToolPicker from './ToolPicker';
 
@@ -29,6 +29,7 @@ const EMPTY_FORM: ScheduledJobWritable = {
 export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: string; onDone: (jobUuid?: string) => void; onCancel: () => void }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const JOB_COLORS = useJobColors();
     const editing = !!jobUuid;
     const [form, setForm] = useState<ScheduledJobWritable>(EMPTY_FORM);
     const [scheduleMode, setScheduleMode] = useState<ScheduleMode>('builder');
@@ -99,7 +100,7 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
         <SafeView scrollable={false} safeAreaClassNames="pt-[21px]" containerClassNames="flex-1 flex flex-col" safeAreaStyle={{ backgroundColor: JOB_COLORS.page }}>
             <ScreenHeader title={editing ? t('scheduled_jobs.form.edit_title') : t('scheduled_jobs.form.new_title')} onBack={onCancel} />
             {loading ? (
-                <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color="#FFF" /></View>
+                <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color={JOB_COLORS.text} /></View>
             ) : (
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
                     <ScrollView
@@ -115,10 +116,10 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
                                         value={form.name}
                                         onChangeText={(name) => patch({ name })}
                                         placeholder={t('scheduled_jobs.form.name_placeholder')}
-                                        placeholderTextColor="rgba(255,255,255,0.4)"
+                                        placeholderTextColor={JOB_COLORS.placeholder}
                                         maxLength={ScheduledJob.maxNameLength}
                                         style={{ backgroundColor: JOB_COLORS.row, padding: 14 }}
-                                        className="rounded-lg text-white text-base"
+                                        className="rounded-lg text-white light:text-[#0E0F0F] text-base"
                                     />
                                 </Field>
                                 <Field label={t('scheduled_jobs.prompt')} hint={t('scheduled_jobs.form.prompt_hint')}>
@@ -128,10 +129,10 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
                                         multiline
                                         numberOfLines={6}
                                         placeholder={t('scheduled_jobs.form.prompt_placeholder')}
-                                        placeholderTextColor="rgba(255,255,255,0.4)"
+                                        placeholderTextColor={JOB_COLORS.placeholder}
                                         maxLength={ScheduledJob.maxPromptLength}
                                         style={{ backgroundColor: JOB_COLORS.row, padding: 14, minHeight: 140, textAlignVertical: 'top' }}
-                                        className="rounded-lg text-white text-base"
+                                        className="rounded-lg text-white light:text-[#0E0F0F] text-base"
                                     />
                                 </Field>
                             </Card>
@@ -182,6 +183,7 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+    const JOB_COLORS = useJobColors();
     return (
         <View className="flex flex-col" style={{ gap: 8 }}>
             <Text style={{ color: JOB_COLORS.muted }} className="text-sm">{label}</Text>
@@ -192,10 +194,11 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 function OptionRow({ title, description, isOn, onToggle }: { title: string; description: string; isOn: boolean; onToggle: () => void }) {
+    const JOB_COLORS = useJobColors();
     return (
         <View className="flex w-full flex-row items-center justify-between">
             <View className="flex flex-col items-start" style={{ flex: 1, paddingRight: 12 }}>
-                <Text className="text-white text-[14px] font-semibold">{title}</Text>
+                <Text className="text-white light:text-[#0E0F0F] text-[14px] font-semibold">{title}</Text>
                 <Text style={{ color: JOB_COLORS.muted, maxWidth: '95%' }} className="text-sm">{description}</Text>
             </View>
             <ToggleSwitch isOn={isOn} onToggle={onToggle} />

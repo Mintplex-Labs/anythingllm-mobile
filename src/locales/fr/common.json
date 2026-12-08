@@ -61,6 +61,15 @@
     "upload": "Téléverser",
     "yes": "Oui"
   },
+  "appearance": {
+    "title": "Thème",
+    "system": "Système",
+    "system_description": "Utiliser le thème de votre appareil",
+    "light": "Clair",
+    "light_description": "Toujours utiliser le thème clair",
+    "dark": "Sombre",
+    "dark_description": "Toujours utiliser le thème sombre"
+  },
   "language": {
     "title": "Langue",
     "search_placeholder": "Rechercher des langues",

@@ -12,6 +12,7 @@ import { showToast } from "@/utils/Notification";
 import { ArrowSquareOut, CalendarBlank, FileText, MapPin } from "phosphor-react-native";
 import Favicon from "./Favicon";
 import { useTranslation } from "react-i18next";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 const CITATION_COMPONENT = {
     document: DocumentCitation,
@@ -22,6 +23,7 @@ const CITATION_COMPONENT = {
 export default function CitationsActionSheet() {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const palette = usePalette();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
     const [focusedCitations, setFocusedCitations] = useState<WorkspaceChatType['response']['citations']>([]);
@@ -57,13 +59,13 @@ export default function CitationsActionSheet() {
             snapPoints={['50%', '95%']}
             enableDynamicSizing={false}
             backdropComponent={renderBackdrop}
-            backgroundStyle={{ backgroundColor: '#1B1B1E' }}
-            handleIndicatorStyle={{ backgroundColor: '#9F9FA0', width: 45, margin: 10 }}
+            backgroundStyle={{ backgroundColor: palette.surface }}
+            handleIndicatorStyle={{ backgroundColor: palette.textSecondary, width: 45, margin: 10 }}
             onDismiss={() => dismissSheet(BOTTOM_SHEET_NAMES.CITATIONS)}
         >
             <BottomSheetScrollView style={{ paddingHorizontal: 30, paddingBottom: insets.bottom }}>
                 <View style={{ marginBottom: 24 }} className='flex w-full flex-row items-center justify-center'>
-                    <Text className='text-white text-lg font-medium'>{t('chat.citations.title')}</Text>
+                    <Text className='text-white light:text-[#0E0F0F] text-lg font-medium'>{t('chat.citations.title')}</Text>
                 </View>
                 <View style={{ gap: 24 }} className='flex flex-col items-start justify-between'>
                     {focusedCitations.map((citation, index) => {
@@ -80,16 +82,17 @@ export default function CitationsActionSheet() {
 
 function DocumentCitation({ citation }: { citation: IDocumentCitation }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     return (
         <View className='flex flex-col items-start justify-between w-full' style={{ gap: 12 }}>
             <View className='flex flex-row items-center justify-between w-full'>
                 <View className='flex flex-row items-center' style={{ gap: 4 }}>
-                    <FileText size={18} color="#FFF" />
-                    <Text className='text-white text-lg font-semibold'>{citation.document.name}</Text>
+                    <FileText size={18} color={palette.icon} />
+                    <Text className='text-white light:text-[#0E0F0F] text-lg font-semibold'>{citation.document.name}</Text>
                 </View>
-                {citation.document.score && <Text style={{ color: '#9F9FA0' }}>{t('chat.citations.score', { score: numberToPercentageString(citation.document.score) })}</Text>}
+                {citation.document.score && <Text style={{ color: palette.textSecondary }}>{t('chat.citations.score', { score: numberToPercentageString(citation.document.score) })}</Text>}
             </View>
-            <Text style={{ color: '#9F9FA0' }} className="">{citation.document.chunk}</Text>
+            <Text style={{ color: palette.textSecondary }} className="">{citation.document.chunk}</Text>
         </View>
     )
 }
@@ -99,6 +102,8 @@ function CalendarEventCitation({ citation }: { citation: IAgentCalendarEventCita
     const { t } = useTranslation();
     const { event } = citation;
     const calendarApp = useCalendarApp();
+    const palette = usePalette();
+    const isLight = useIsLightMode();
 
     function open() {
         viewCalendarEvent(event).catch((error: unknown) => {
@@ -118,47 +123,49 @@ function CalendarEventCitation({ citation }: { citation: IAgentCalendarEventCita
                 <View className='flex flex-row items-center' style={{ gap: 6, maxWidth: '95%' }}>
                     {calendarApp?.icon
                         ? <Image source={{ uri: calendarApp.icon }} accessibilityLabel={calendarApp.label} style={{ width: 18, height: 18, borderRadius: 9 }} />
-                        : <CalendarBlank size={18} color="#FFF" />}
-                    <Text className='text-white text-lg font-semibold' numberOfLines={1} ellipsizeMode="tail">{event.title || t('chat.citations.calendar_untitled')}</Text>
-                    <ArrowSquareOut size={18} color="#888" />
+                        : <CalendarBlank size={18} color={palette.icon} />}
+                    <Text className='text-white light:text-[#0E0F0F] text-lg font-semibold' numberOfLines={1} ellipsizeMode="tail">{event.title || t('chat.citations.calendar_untitled')}</Text>
+                    <ArrowSquareOut size={18} color={isLight ? palette.iconSecondary : '#888'} />
                 </View>
                 <View className='flex flex-row items-center' style={{ gap: 6, opacity: 0.7 }}>
-                    <Text style={{ color: '#9F9FA0' }} className="text-xs">{formatEventWhen(event, t('chat.calendar_event.all_day'))}</Text>
+                    <Text style={{ color: palette.textSecondary }} className="text-xs">{formatEventWhen(event, t('chat.calendar_event.all_day'))}</Text>
                     {!!event.calendarTitle && (
                         <>
-                            <Text style={{ color: '#9F9FA0' }} className="text-xs">·</Text>
+                            <Text style={{ color: palette.textSecondary }} className="text-xs">·</Text>
                             {/* Calendar color, so Work and Personal events tell apart at a glance */}
                             {!!event.calendarColor && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: event.calendarColor }} />}
-                            <Text style={{ color: '#9F9FA0', flexShrink: 1 }} numberOfLines={1} className="text-xs">{event.calendarTitle}</Text>
+                            <Text style={{ color: palette.textSecondary, flexShrink: 1 }} numberOfLines={1} className="text-xs">{event.calendarTitle}</Text>
                         </>
                     )}
                 </View>
             </View>
             {!!event.location && (
                 <View className='flex flex-row items-center' style={{ gap: 6 }}>
-                    <MapPin size={14} color="#9F9FA0" />
-                    <Text style={{ color: '#9F9FA0', flexShrink: 1 }} numberOfLines={2}>{event.location}</Text>
+                    <MapPin size={14} color={palette.iconSecondary} />
+                    <Text style={{ color: palette.textSecondary, flexShrink: 1 }} numberOfLines={2}>{event.location}</Text>
                 </View>
             )}
-            {!!event.description && <Text style={{ color: '#9F9FA0' }} numberOfLines={4}>{event.description}</Text>}
+            {!!event.description && <Text style={{ color: palette.textSecondary }} numberOfLines={4}>{event.description}</Text>}
         </TouchableOpacity>
     )
 }
 
 function WebSearchCitation({ citation }: { citation: IAgentWebSearchCitation }) {
+    const palette = usePalette();
+    const isLight = useIsLightMode();
     return (
         <TouchableOpacity onPress={() => Linking.openURL(citation.reference.url)} className='flex flex-col items-start justify-between w-full' style={{ gap: 12 }}>
             <View className='flex flex-col' style={{ gap: 2 }}>
                 <View className='flex flex-row items-center justify-between w-full'>
                     <View className='flex flex-row items-center' style={{ gap: 4, maxWidth: '95%' }}>
                         <Favicon url={citation.reference.url} size={18} />
-                        <Text className='text-white text-lg font-semibold' numberOfLines={1} ellipsizeMode="tail">{citation.reference.title || getOrigin(citation.reference.url)}</Text>
-                        <ArrowSquareOut size={18} color="#888" />
+                        <Text className='text-white light:text-[#0E0F0F] text-lg font-semibold' numberOfLines={1} ellipsizeMode="tail">{citation.reference.title || getOrigin(citation.reference.url)}</Text>
+                        <ArrowSquareOut size={18} color={isLight ? palette.iconSecondary : '#888'} />
                     </View>
                 </View>
-                <Text style={{ color: '#9F9FA0', opacity: 0.7 }} className="text-xs">{citation.reference.url}</Text>
+                <Text style={{ color: palette.textSecondary, opacity: 0.7 }} className="text-xs">{citation.reference.url}</Text>
             </View>
-            <Text style={{ color: '#9F9FA0' }} className="">{citation.reference.content}</Text>
+            <Text style={{ color: palette.textSecondary }} className="">{citation.reference.content}</Text>
         </TouchableOpacity>
     )
 }

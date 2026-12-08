@@ -10,6 +10,7 @@ import WorkspaceThread from "@/database/models/WorkspaceThread";
 import { PATHS } from "@/utils/paths";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 interface IWorkspaceItem {
   workspace: any;
@@ -31,6 +32,8 @@ const eventEmitter = new NativeEventEmitter();
 function WorkspaceItem({ workspace, isActive = false, currentThreadSlug, unreadThreads, hasUnread, replyingThreads, approvalThreads, needsApproval }: IWorkspaceItem) {
   const { t } = useTranslation();
   const navigation = useNavigation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   const _activeThreadIdx = workspace.threads?.findIndex((t: any) => t.slug === currentThreadSlug);
   const [isRenameModalVisible, setIsRenameModalVisible] = useState(false);
   const [threadSlug, setThreadSlug] = useState('');
@@ -181,23 +184,24 @@ function WorkspaceItem({ workspace, isActive = false, currentThreadSlug, unreadT
             <View className="bg-[--primary-bg] rounded-lg p-6 w-4/5 max-h-[80%]">
               <Text className="text-xl font-bold mb-4 text-[--primary-text]">{t('drawer.rename_thread')}</Text>
               <TextInput
-                className="border border-white/20 rounded-lg p-2 mb-4 text-[--secondary-bg] !text-white placeholder:text-white/50"
+                className="border border-white/20 light:border-black/10 rounded-lg p-2 mb-4 text-[--secondary-bg] !text-white light:!text-[#0E0F0F] placeholder:text-white/50 light:placeholder:text-[#9CA3AF]"
                 value={newThreadName}
                 onChangeText={setNewThreadName}
                 placeholder={t('drawer.rename_thread_placeholder')}
+                placeholderTextColor={isLight ? palette.placeholder : undefined}
               />
               <View className="flex-row justify-between gap-x-2">
                 <TouchableOpacity
                   className="px-4 py-2 rounded-lg bg-transparent"
                   onPress={() => setIsRenameModalVisible(false)}
                 >
-                  <Text className="text-white/50">{t('common.cancel')}</Text>
+                  <Text className="text-white/50 light:text-[#6F6F71]">{t('common.cancel')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  className="px-4 py-2 rounded-lg bg-transparent border border-white"
+                  className="px-4 py-2 rounded-lg bg-transparent border border-white light:border-[#0E0F0F]"
                   onPress={() => handleThreadRename(threadSlug, newThreadName)}
                 >
-                  <Text className="text-white">{t('common.rename')}</Text>
+                  <Text className="text-white light:text-[#0E0F0F]">{t('common.rename')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -220,27 +224,29 @@ interface IWorkspaceHeader {
 
 function WorkspaceHeader({ workspace, isActive, isExpanded, hasUnread, needsApproval, onClick, handleWorkspaceDelete }: IWorkspaceHeader) {
   const WorkspaceIcon = workspace.isRemote ? (workspace.remoteConfig.platform === 'desktop' ? Laptop : Cloud) : SquaresFour;
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   return (
     <TouchableOpacity
       key={workspace.slug}
       onLongPress={handleWorkspaceDelete}
       onPress={onClick}
       activeOpacity={0.8}
-      className={`flex flex-row items-center justify-between w-full pl-[16px] pr-2 rounded-lg py-[8px] ${isActive ? 'bg-white/5' : 'bg-transparent'}`}
+      className={`flex flex-row items-center justify-between w-full pl-[16px] pr-2 rounded-lg py-[8px] ${isActive ? 'bg-white/5 light:bg-black/5' : 'bg-transparent'}`}
     >
       <View className="flex flex-row items-center gap-x-[6px]">
         <View className='w-[24px] h-[24px] flex items-center justify-center'>
-          <WorkspaceIcon size={24} color='#FFF' />
+          <WorkspaceIcon size={24} color={palette.icon} />
         </View>
-        <Text className='text-lg text-white' numberOfLines={1} ellipsizeMode="tail" style={{ width: 200 }}>
+        <Text className='text-lg text-white light:text-[#0E0F0F]' numberOfLines={1} ellipsizeMode="tail" style={{ width: 200 }}>
           {workspace.name}
         </Text>
       </View>
       <View className='flex flex-row items-center' style={{ gap: 8 }}>
         {/* Collapsed workspaces still say one of their threads needs the user, or has a reply waiting */}
-        {!isExpanded && (needsApproval ? <HandPalm size={14} color={ATTENTION_YELLOW} weight="bold" /> : hasUnread ? <UnreadDot /> : null)}
+        {!isExpanded && (needsApproval ? <HandPalm size={14} color={isLight ? palette.warning : ATTENTION_YELLOW} weight="bold" /> : hasUnread ? <UnreadDot /> : null)}
         <View style={{ transform: [{ rotate: isExpanded ? '180deg' : '0deg' }] }} className={`flex items-center justify-center`}>
-          <CaretUp size={14} color='#FFF' weight="bold" />
+          <CaretUp size={14} color={palette.icon} weight="bold" />
         </View>
       </View>
     </TouchableOpacity >

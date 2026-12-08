@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 10+ follows the system: these are the light values, the dark ones are in values-night-v29. -->
+    <color name="splash_background">#FFFFFF</color>
+    <bool name="light_system_bars">true</bool>
+</resources>

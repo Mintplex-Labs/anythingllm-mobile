@@ -5,9 +5,10 @@ import MODEL_CARDS from '@/utils/models/defaults';
 import { findMonoProviderIcon } from '@/components/MonoProviderIcon';
 import truncate from 'truncate';
 import { DownloadRing } from '@/components/DownloadSurface';
-import { MemoryFitBadge, RecommendedBadge, RECOMMENDED_COLOR } from '@/components/ModelCard/FitBadges';
+import { MemoryFitBadge, RecommendedBadge, recommendedColors } from '@/components/ModelCard/FitBadges';
 import type { MemoryFit } from '@/utils/models/memoryFit';
 import { useTranslation } from 'react-i18next';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 
 interface ModelCardProps {
   model: any;
@@ -38,6 +39,8 @@ export default function ModelCard({
   isRecommended = false,
 }: ModelCardProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   const getModelIcon = () => {
     // Only the preset alias rows (Lightweight/Balanced/Powerful) use their phosphor icon.
     // The catalog entry for the same model keeps its provider mark, so match on the
@@ -97,8 +100,8 @@ export default function ModelCard({
         // Selection wins; otherwise the recommended row gets a thin accent border so it
         // stands out in the list even before the user reads the badge.
         borderWidth: isSelected ? 2 : isRecommended ? 1 : 0,
-        borderColor: isSelected ? '#7cd4fd' : isRecommended ? RECOMMENDED_COLOR : 'transparent',
-        backgroundColor: isSelected ? '#2e404b' : '#2A2A2E',
+        borderColor: isSelected ? palette.accent : isRecommended ? recommendedColors(isLight).color : 'transparent',
+        backgroundColor: isSelected ? palette.accentSurface : isLight ? '#E2E7EE' : '#2A2A2E',
       }}
       className="w-full p-4 rounded-xl flex-row items-center justify-between">
       <View className="flex-1">
@@ -108,19 +111,19 @@ export default function ModelCard({
           </View>
           <View className="flex-1">
             <View className="flex-row items-center gap-2" style={{ flexWrap: 'wrap', rowGap: 4 }}>
-              <Text className="text-white text-base font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+              <Text className="text-white light:text-[#0E0F0F] text-base font-medium" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {model.name}
               </Text>
               {model.isUnknown && (
                 <View className="rounded-full px-2 py-0.5 bg-yellow-500/30">
-                  <Text className="text-yellow-200 text-[10px] font-medium">{t('common.unknown')}</Text>
+                  <Text className="text-yellow-200 light:text-[#B54708] text-[10px] font-medium">{t('common.unknown')}</Text>
                 </View>
               )}
               {/* Recommended already implies a good fit, so only one of the two pills shows. */}
               {isRecommended ? <RecommendedBadge /> : <MemoryFitBadge fit={memoryFit} />}
             </View>
             {model.description && (
-              <Text className="text-sm text-[#9F9FA0]">
+              <Text className="text-sm text-[#9F9FA0] light:text-[#6F6F71]">
                 {truncate(model.description, 100)}
               </Text>
             )}
@@ -131,13 +134,13 @@ export default function ModelCard({
             </View>
           ) : isDownloaded ? (
             <TouchableOpacity onPress={onUninstall} className="px-3 py-1 ml-4">
-              <Text className="text-white font-medium text-sm py-2 px-4 bg-white/10 rounded-lg">
+              <Text className="text-white light:text-[#0E0F0F] font-medium text-sm py-2 px-4 bg-white/10 light:bg-black/10 rounded-lg">
                 {t('common.uninstall')}
               </Text>
             </TouchableOpacity>
           ) : (
             <View className="w-[24px] h-[24px] justify-center items-center ml-4">
-              <DownloadSimple size={24} color="#ffffff" weight="bold" />
+              <DownloadSimple size={24} color={palette.icon} weight="bold" />
             </View>
           )}
         </View>

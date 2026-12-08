@@ -13,6 +13,7 @@ import Telemetry from '@/utils/Telemetry';
 import { findProviderDefinition, type ProviderConfig } from '@/utils/llmproviders';
 import useProviderConfigCache from '@/hooks/useProviderConfigCache';
 import useProviderSwitcher from '@/hooks/useProviderSwitcher';
+import usePalette from '@/hooks/usePalette';
 import { peekPendingHfPull } from '@/utils/DeepLinks';
 
 import NativeOptions from './providers/nativeOptions';
@@ -28,6 +29,7 @@ export default function AdvancedModelPreferences({
   goToPage,
 }: AdvancedModelPreferencesProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const {
     llmPreferences,
@@ -122,7 +124,7 @@ export default function AdvancedModelPreferences({
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
         style={{
@@ -133,16 +135,16 @@ export default function AdvancedModelPreferences({
         <TouchableOpacity
           onPress={() => goToPage('main')}
           className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">
           {t('settings.advanced_model_preferences.title')}
         </Text>
       </View>
 
       {/* Provider Selection */}
       <View style={{ gap: 16, marginBottom: 31 }} className="flex flex-col">
-        <Text className="text-white font-semibold text-lg">
+        <Text className="text-white light:text-[#0E0F0F] font-semibold text-lg">
           {t('settings.advanced_model_preferences.choose_provider')}
         </Text>
         <ProviderSelection
@@ -156,7 +158,7 @@ export default function AdvancedModelPreferences({
       </View>
 
       <View style={{ gap: 16 }} className="flex flex-col flex-1">
-        <Text className="text-white font-semibold text-lg">
+        <Text className="text-white light:text-[#0E0F0F] font-semibold text-lg">
           {llmPreferences.provider === 'native' ? t('settings.advanced_model_preferences.llm_model') : t('settings.advanced_model_preferences.provider_settings')}
         </Text>
         <ScrollView

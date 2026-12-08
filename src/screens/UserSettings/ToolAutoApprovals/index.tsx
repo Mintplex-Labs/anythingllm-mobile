@@ -7,6 +7,7 @@ import moment from 'moment';
 import { useTranslation } from 'react-i18next';
 import SafeView from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
 import ToolsManager from '@/utils/ToolsManager';
 import { listAutoApprovals, removeAutoApproval, type ToolAutoApproval } from '@/utils/ToolsManager/toolAutoApprovals';
@@ -23,6 +24,7 @@ interface ToolAutoApprovalsProps {
  */
 export default function ToolAutoApprovals({ goToPage }: ToolAutoApprovalsProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [approvals, setApprovals] = useState<ToolAutoApproval[] | null>(null);
   const goBack = () => {
@@ -55,15 +57,15 @@ export default function ToolAutoApprovals({ goToPage }: ToolAutoApprovalsProps) 
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
         style={{ paddingTop: insets.top, paddingBottom: 20 }}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">{t('settings.utility.tool_auto_approvals')}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('settings.utility.tool_auto_approvals')}</Text>
       </View>
 
       <FlatList
@@ -72,16 +74,16 @@ export default function ToolAutoApprovals({ goToPage }: ToolAutoApprovalsProps) 
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 8 }}
         ListHeaderComponent={
-          <Text style={{ color: '#9F9FA0' }} className="text-sm mb-2">
+          <Text style={{ color: palette.textSecondary }} className="text-sm mb-2">
             {t('settings.tool_auto_approvals.description')}
           </Text>
         }
         ListEmptyComponent={
           approvals === null ? null : (
-            <View className="flex flex-col items-center rounded-lg" style={{ backgroundColor: '#1B1B1E', padding: 24, gap: 8 }}>
-              <ShieldCheck size={28} color="#9F9FA0" />
-              <Text className="text-white text-base font-medium text-center">{t('settings.tool_auto_approvals.empty_title')}</Text>
-              <Text style={{ color: '#9F9FA0' }} className="text-sm text-center">{t('settings.tool_auto_approvals.empty_description')}</Text>
+            <View className="flex flex-col items-center rounded-lg" style={{ backgroundColor: palette.surface, padding: 24, gap: 8 }}>
+              <ShieldCheck size={28} color={palette.iconSecondary} />
+              <Text className="text-white light:text-[#0E0F0F] text-base font-medium text-center">{t('settings.tool_auto_approvals.empty_title')}</Text>
+              <Text style={{ color: palette.textSecondary }} className="text-sm text-center">{t('settings.tool_auto_approvals.empty_description')}</Text>
             </View>
           )
         }
@@ -93,6 +95,8 @@ export default function ToolAutoApprovals({ goToPage }: ToolAutoApprovalsProps) 
 
 function AutoApprovalRow({ item, onRemove }: { item: ToolAutoApproval; onRemove: (item: ToolAutoApproval) => void }) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   const name = ToolsManager.displayNameFor(item.skillName);
 
   return (
@@ -103,18 +107,18 @@ function AutoApprovalRow({ item, onRemove }: { item: ToolAutoApproval; onRemove:
       // Swiping all the way open removes it - the revealed red area is just the affordance
       onSwipeableOpen={() => onRemove(item)}
       renderRightActions={() => (
-        <View className="flex flex-row items-center justify-end rounded-lg" style={{ backgroundColor: '#7A271A', width: 96, marginLeft: 8 }}>
+        <View className="flex flex-row items-center justify-end rounded-lg" style={{ backgroundColor: isLight ? '#FEE4E2' : '#7A271A', width: 96, marginLeft: 8 }}>
           <View className="flex flex-col items-center" style={{ width: 96, gap: 2 }}>
-            <Trash size={20} color="#F97066" />
-            <Text style={{ color: '#F97066' }} className="text-xs font-medium">{t('settings.tool_auto_approvals.remove')}</Text>
+            <Trash size={20} color={palette.danger} />
+            <Text style={{ color: palette.danger }} className="text-xs font-medium">{t('settings.tool_auto_approvals.remove')}</Text>
           </View>
         </View>
       )}>
-      <View className="flex flex-row items-center rounded-lg" style={{ backgroundColor: '#1B1B1E', padding: 14, gap: 12 }}>
-        <ShieldCheck size={20} color="#FFF" />
+      <View className="flex flex-row items-center rounded-lg" style={{ backgroundColor: palette.surface, padding: 14, gap: 12 }}>
+        <ShieldCheck size={20} color={palette.icon} />
         <View className="flex-1 flex flex-col" style={{ gap: 2 }}>
-          <Text numberOfLines={1} className="text-white text-lg">{name}</Text>
-          <Text numberOfLines={1} style={{ color: '#9F9FA0' }} className="text-sm">
+          <Text numberOfLines={1} className="text-white light:text-[#0E0F0F] text-lg">{name}</Text>
+          <Text numberOfLines={1} style={{ color: palette.textSecondary }} className="text-sm">
             {t('settings.tool_auto_approvals.approved_since', { when: moment(item.approvedAt).fromNow() })}
           </Text>
         </View>
@@ -124,8 +128,8 @@ function AutoApprovalRow({ item, onRemove }: { item: ToolAutoApproval; onRemove:
           accessibilityRole="button"
           accessibilityLabel={t('settings.tool_auto_approvals.remove_label', { tool: name })}
           className="flex items-center justify-center rounded-lg"
-          style={{ width: 36, height: 36, backgroundColor: 'rgba(122,39,26,0.2)' }}>
-          <Trash size={18} color="#F97066" />
+          style={{ width: 36, height: 36, backgroundColor: palette.dangerSurface }}>
+          <Trash size={18} color={palette.danger} />
         </TouchableOpacity>
       </View>
     </ReanimatedSwipeable>

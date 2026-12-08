@@ -29,10 +29,10 @@ export default memo(function ActionsContainer({ actions: allActions = [] }: { ac
                         key={`${action.type}-${index}`}
                         activeOpacity={0.8}
                         onPress={() => onPress(action)}
-                        className="flex flex-row items-start justify-start rounded-full"
-                        style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 14, paddingVertical: 6 }}
+                        className="flex flex-row items-start justify-start rounded-full border-white/20 light:border-black/10"
+                        style={{ borderWidth: 1, paddingHorizontal: 14, paddingVertical: 6 }}
                     >
-                        <Text style={{ color: '#7CD4FD' }} className="text-sm">{'title' in action.action ? action.action.title : ''}</Text>
+                        <Text className="text-sm text-[#7CD4FD] light:text-[#0284C7]">{'title' in action.action ? action.action.title : ''}</Text>
                     </TouchableOpacity >
                 )
             })}

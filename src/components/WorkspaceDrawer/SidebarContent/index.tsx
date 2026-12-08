@@ -18,9 +18,11 @@ import { BOTTOM_SHEET_NAMES, useBottomSheet } from '@/contexts/BottomSheetContex
 import { PATHS } from '@/utils/paths';
 import uiStore from '@/store/UIStore';
 import { useTranslation } from 'react-i18next';
+import usePalette from '@/hooks/usePalette';
 
 export default function SidebarContent({ navigation }: { navigation: any }) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const drawerStatus = useDrawerStatus();
   const { presentSheet, dismissAllSheets } = useBottomSheet();
   const { loadingWorkspaces, workspaces, activeWorkspaceSlug, activeThreadSlug, fetchWorkspaces } = useWorkspaces(true);
@@ -92,19 +94,19 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
         <View className='flex-1 justify-between'>
           {/* Topbar */}
           <View className='flex flex-row items-center justify-between pt-[20px] w-full p-[16px] border-b border-[--hex-gray-8] shrink-0'>
-            <Text className='text-2xl font-semibold text-white'>{t('drawer.workspaces')}</Text>
+            <Text className='text-2xl font-semibold text-white light:text-[#0E0F0F]'>{t('drawer.workspaces')}</Text>
             <View className='flex flex-row items-center' style={{ gap: 18 }}>
               <TouchableOpacity activeOpacity={0.6} onPress={goToScheduledJobs} accessibilityLabel={unseenJobRuns > 0 ? t('drawer.scheduled_jobs_unseen', { count: unseenJobRuns }) : t('drawer.scheduled_jobs')}>
-                <ClockCountdown size={30} color='#FFF' />
+                <ClockCountdown size={30} color={palette.icon} />
                 {unseenJobRuns > 0 && (
                   // Unseen job results - same accent as the dots on the job and run rows
                   <View style={{ position: 'absolute', top: -2, right: -2 }}>
-                    <UnreadDot size={10} ringColor="#1B1B1E" />
+                    <UnreadDot size={10} ringColor={palette.surface} />
                   </View>
                 )}
               </TouchableOpacity>
               <TouchableOpacity activeOpacity={0.6} onPress={goToUserSettings}>
-                <Gear size={30} color='#FFF' />
+                <Gear size={30} color={palette.icon} />
               </TouchableOpacity>
             </View>
           </View>
@@ -112,7 +114,7 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
           {/* Workspaces List */}
           {loadingWorkspaces ? (
             <View className='flex-1 justify-center items-center'>
-              <ActivityIndicator size='large' color='#FFF' />
+              <ActivityIndicator size='large' color={palette.icon} />
             </View>
           ) : (
             <DrawerContentScrollView
@@ -128,7 +130,7 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
                   refreshing={refreshing}
                   onRefresh={onRefresh}
                   colors={['#000']}
-                  tintColor='#FFF'
+                  tintColor={palette.icon}
                 />
               }>
               {workspaces.map((ws) => (
@@ -149,11 +151,11 @@ export default function SidebarContent({ navigation }: { navigation: any }) {
 
           {/* Sticky Bottom Icons */}
           <View style={{ paddingVertical: 16, height: 80, paddingHorizontal: 8, gap: 16 }} className='flex flex-row justify-between items-center border-t border-[--hex-gray-8]'>
-            <TouchableOpacity activeOpacity={0.8} onPress={openNewWorkspaceModal} className='flex flex-1 flex-row items-center justify-center bg-white/10 rounded-lg py-[11px]'>
-              <Text className='text-lg text-white'>{t('drawer.new_workspace')}</Text>
+            <TouchableOpacity activeOpacity={0.8} onPress={openNewWorkspaceModal} className='flex flex-1 flex-row items-center justify-center bg-white/10 light:bg-black/10 rounded-lg py-[11px]'>
+              <Text className='text-lg text-white light:text-[#0E0F0F]'>{t('drawer.new_workspace')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={goToWorkspaceImportStart} activeOpacity={0.8} style={{ height: '100%', width: 42 }} className='flex items-center justify-center bg-white/10 rounded-lg p-[11px]'>
-              <QrCode size={30} color='#FFF' />
+            <TouchableOpacity onPress={goToWorkspaceImportStart} activeOpacity={0.8} style={{ height: '100%', width: 42 }} className='flex items-center justify-center bg-white/10 light:bg-black/10 rounded-lg p-[11px]'>
+              <QrCode size={30} color={palette.icon} />
             </TouchableOpacity>
           </View>
         </View>

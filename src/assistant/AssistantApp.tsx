@@ -20,6 +20,7 @@ import { ArrowSquareOut, Microphone, PaperPlaneRight, Screencast, Stop } from 'p
 import '../../global.css';
 import '@/utils/polyfills';
 import useTheme from '@/hooks/useTheme';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { LLMPreferenceProvider } from '@/contexts/LLMPreferenceContext';
 import useLlmPreference from '@/hooks/useLLMPreference';
 import { BottomSheetProvider } from '@/contexts/BottomSheetContext';
@@ -68,8 +69,8 @@ import {
  * renderer, model chip, citations sheet) like the Quick Actions card. Dismissing mid-reply aborts the model.
  */
 
+/** White in light mode so message bubbles stand out on the card */
 const CARD_BACKGROUND = '#1B1B1E';
-const MUTED_TEXT = '#9F9FA0';
 /** Fraction of the space above the keyboard the card may grow to before its history scrolls */
 const CARD_MAX_HEIGHT_RATIO = 0.75;
 /** Gap between the floating card and the screen edges / keyboard */
@@ -110,6 +111,7 @@ function AssistantOverlay() {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const { height } = useWindowDimensions();
+    const isLight = useIsLightMode();
     // Translucent window: Android ignores adjustResize, so the card lifts itself above the keyboard.
     const { keyboardHeight } = useKeyboardDimensions(true);
     const { LLMProvider, llmPreferences, isLoading: isLoadingProvider } = useLlmPreference();
@@ -188,7 +190,7 @@ function AssistantOverlay() {
             <Pressable style={{ flex: 1 }} accessibilityLabel={t('assistant.dismiss')} onPress={() => dismissRef.current()} />
             <Animated.View
                 style={[{
-                    backgroundColor: CARD_BACKGROUND,
+                    backgroundColor: isLight ? '#FFFFFF' : CARD_BACKGROUND,
                     borderRadius: 28,
                     // Side insets too: in landscape the navigation bar (and camera cutout) sit on the sides.
                     marginLeft: insets.left + CARD_MARGIN,
@@ -206,7 +208,7 @@ function AssistantOverlay() {
                         accessibilityRole="adjustable"
                         accessibilityLabel={t('assistant.dismiss')}
                         style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 6, opacity: started ? 1 : 0 }}>
-                        <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: '#5A5A5E' }} />
+                        <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: isLight ? '#D3D4D4' : '#5A5A5E' }} />
                     </View>
                 </GestureDetector>
                 {ready && hasModel && session ? (
@@ -251,23 +253,24 @@ function OverlayPlaceholder({ session, error, setupNeeded, needsModel }: {
     needsModel: boolean;
 }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     let content: React.ReactNode;
     if (setupNeeded) {
         content = (
             <>
-                <Text className="text-white text-base text-center">{t('assistant.setup_needed')}</Text>
-                <TouchableOpacity onPress={openMainAppFromAssistant} activeOpacity={0.7} className="flex flex-row items-center rounded-full bg-white" style={{ gap: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
-                    <ArrowSquareOut size={16} color="#000" />
-                    <Text className="text-sm font-medium text-black">{t('assistant.open_anythingllm')}</Text>
+                <Text className="text-white light:text-[#0E0F0F] text-base text-center">{t('assistant.setup_needed')}</Text>
+                <TouchableOpacity onPress={openMainAppFromAssistant} activeOpacity={0.7} className="flex flex-row items-center rounded-full bg-white light:bg-[#0E0F0F]" style={{ gap: 6, paddingHorizontal: 14, paddingVertical: 8 }}>
+                    <ArrowSquareOut size={16} color={palette.onInverse} />
+                    <Text className="text-sm font-medium text-black light:text-white">{t('assistant.open_anythingllm')}</Text>
                 </TouchableOpacity>
             </>
         );
     } else if (error) {
-        content = <Text className="text-red-500 text-base text-center">{error}</Text>;
+        content = <Text className="text-red-500 light:text-[#D92D20] text-base text-center">{error}</Text>;
     } else if (needsModel) {
-        content = <Text className="text-base text-center" style={{ color: MUTED_TEXT }}>{t('assistant.select_model')}</Text>;
+        content = <Text className="text-base text-center" style={{ color: palette.textSecondary }}>{t('assistant.select_model')}</Text>;
     } else {
-        content = <ActivityIndicator size="large" color="#FFF" />;
+        content = <ActivityIndicator size="large" color={palette.icon} />;
     }
 
     return (
@@ -454,8 +457,9 @@ function ScreenChip({ screen, attached, available, disabled, onPress }: {
     onPress: () => void;
 }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     const loading = screen === null;
-    const color = attached ? '#000' : '#FFF';
+    const color = attached ? palette.onInverse : palette.icon;
     return (
         <TouchableOpacity
             onPress={onPress}
@@ -464,12 +468,12 @@ function ScreenChip({ screen, attached, available, disabled, onPress }: {
             accessibilityRole="togglebutton"
             accessibilityState={{ checked: attached, disabled: !available }}
             accessibilityLabel={t('assistant.share_screen')}
-            className={`flex flex-row items-center rounded-full ${attached ? 'bg-white' : 'bg-white/10'}`}
+            className={`flex flex-row items-center rounded-full ${attached ? 'bg-white light:bg-[#0E0F0F]' : 'bg-white/10 light:bg-black/10'}`}
             // Same padding as the model chip next to it; the same box in both states so toggling never shifts the row
             style={{ paddingHorizontal: 10, paddingVertical: 4, flexShrink: 0, opacity: available || loading ? 1 : 0.5 }}>
             <View style={{ width: CHIP_ICON_SIZE, height: CHIP_ICON_SIZE, alignItems: 'center', justifyContent: 'center' }}>
                 {loading
-                    ? <ActivityIndicator size={CHIP_ICON_SIZE} color="#FFF" />
+                    ? <ActivityIndicator size={CHIP_ICON_SIZE} color={palette.icon} />
                     : <Screencast size={CHIP_ICON_SIZE} color={color} weight={attached ? 'fill' : 'regular'} />}
             </View>
             {/* Zero-width 14px line so the chip is exactly as tall as the model chip's text line */}
@@ -491,6 +495,7 @@ function PromptPill({ value, onChange, disabled, working, onSend, onStop, onList
     placeholder: string;
 }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     const hasDraft = !!value.trim();
     const canSend = !disabled && !working && hasDraft;
 
@@ -498,7 +503,7 @@ function PromptPill({ value, onChange, disabled, working, onSend, onStop, onList
     if (working) {
         control = (
             <TouchableOpacity onPress={onStop} accessibilityLabel={t('chat.prompt_input.stop_generating')}>
-                <Stop size={24} color="#FFF" weight="fill" />
+                <Stop size={24} color={palette.icon} weight="fill" />
             </TouchableOpacity>
         );
     } else if (speechToText.isListening) {
@@ -511,27 +516,27 @@ function PromptPill({ value, onChange, disabled, working, onSend, onStop, onList
     } else if (!hasDraft) {
         control = (
             <TouchableOpacity onPress={onListen} disabled={disabled} accessibilityLabel={t('chat.prompt_input.voice_input')} style={{ opacity: disabled ? 0.4 : 1 }}>
-                <Microphone size={24} color="#FFF" weight="fill" />
+                <Microphone size={24} color={palette.icon} weight="fill" />
             </TouchableOpacity>
         );
     } else {
         control = (
             <TouchableOpacity onPress={onSend} disabled={!canSend} accessibilityLabel={t('chat.prompt_input.send_prompt')} style={{ opacity: canSend ? 1 : 0.4 }}>
-                <PaperPlaneRight size={24} color="#FFF" weight="fill" />
+                <PaperPlaneRight size={24} color={palette.icon} weight="fill" />
             </TouchableOpacity>
         );
     }
 
     return (
-        <View className="flex flex-row items-end bg-white/10" style={{ marginHorizontal: 12, marginTop: 10, borderRadius: 24, paddingLeft: 16, paddingRight: 12, gap: 10 }}>
+        <View className="flex flex-row items-end bg-white/10 light:bg-black/10" style={{ marginHorizontal: 12, marginTop: 10, borderRadius: 24, paddingLeft: 16, paddingRight: 12, gap: 10 }}>
             <TextInput
                 value={value}
                 onChangeText={onChange}
                 editable={!disabled}
                 multiline
                 placeholder={speechToText.isListening ? t('assistant.listening') : placeholder}
-                placeholderTextColor={MUTED_TEXT}
-                className="flex-1 text-white text-base"
+                placeholderTextColor={palette.placeholder}
+                className="flex-1 text-white light:text-[#0E0F0F] text-base"
                 // Italic while dictating so the user can tell the text is still being transcribed, like the main input.
                 style={{ paddingVertical: 12, minHeight: 48, maxHeight: 120, opacity: disabled ? 0.5 : 1, fontStyle: speechToText.isListening ? 'italic' : 'normal' }}
             />

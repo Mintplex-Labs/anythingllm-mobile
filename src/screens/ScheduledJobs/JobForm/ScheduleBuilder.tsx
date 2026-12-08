@@ -14,7 +14,7 @@ import {
 } from '@/utils/ScheduledJobs/cron';
 import { useTranslation } from 'react-i18next';
 import { tKey } from '@/i18n';
-import { Chip, JOB_COLORS } from '../components';
+import { Chip, useJobColors } from '../components';
 
 export type ScheduleMode = 'builder' | 'cron';
 
@@ -43,6 +43,7 @@ export default function ScheduleBuilder({ value, mode, onChange, onModeChange }:
     onModeChange: (mode: ScheduleMode) => void;
 }) {
     const { t } = useTranslation();
+    const JOB_COLORS = useJobColors();
     const [state, setState] = useState<BuilderState>(() => cronToBuilderState(value).state);
 
     // Switching to the builder from a cron the builder can show keeps its settings; otherwise start from the defaults.
@@ -165,9 +166,9 @@ export default function ScheduleBuilder({ value, mode, onChange, onModeChange }:
                         autoCapitalize="none"
                         autoCorrect={false}
                         placeholder="0 9 * * 1-5"
-                        placeholderTextColor="rgba(255,255,255,0.4)"
+                        placeholderTextColor={JOB_COLORS.placeholder}
                         style={{ backgroundColor: JOB_COLORS.row, padding: 14, fontFamily: 'monospace', borderWidth: 1, borderColor: valid ? 'transparent' : JOB_COLORS.danger }}
-                        className="rounded-lg text-white text-base"
+                        className="rounded-lg text-white light:text-[#0E0F0F] text-base"
                     />
                     <Text style={{ color: JOB_COLORS.muted }} className="text-xs">
                         {t('scheduled_jobs.builder.cron_help')}
@@ -175,7 +176,7 @@ export default function ScheduleBuilder({ value, mode, onChange, onModeChange }:
                 </View>
             )}
 
-            <View style={{ backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 8, padding: 12, gap: 2 }}>
+            <View style={{ backgroundColor: JOB_COLORS.subtle, borderRadius: 8, padding: 12, gap: 2 }}>
                 <Text style={{ color: valid ? JOB_COLORS.text : JOB_COLORS.danger }} className="text-sm font-medium">
                     {valid ? describeCron(value) : t('scheduled_jobs.builder.invalid_cron')}
                 </Text>
@@ -186,6 +187,7 @@ export default function ScheduleBuilder({ value, mode, onChange, onModeChange }:
 }
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
+    const JOB_COLORS = useJobColors();
     return <Text style={{ color: JOB_COLORS.muted, marginBottom: -8 }} className="text-sm">{children}</Text>;
 }
 

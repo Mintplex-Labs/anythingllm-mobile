@@ -15,6 +15,7 @@ import TextResponseContainer from "./TextResponse";
 import ToolApprovalRequest from "./ToolApprovalRequest";
 import { focusMessageActions } from "../focusMessageActions";
 import { CARD_ACTION_TYPES } from "./Actions";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * The assistant half of a chat row. Receives the latest snapshot of the chat
@@ -60,7 +61,7 @@ export default memo(function AssistantMessage({ chat }: { chat: DynamicChatMessa
     );
 });
 
-const ERROR_COLORS = {
+const DARK_ERROR_COLORS = {
     /** zinc-800 - same surface as the tool approval and file download cards */
     card: '#27272A',
     /** red-400 */
@@ -72,11 +73,20 @@ const ERROR_COLORS = {
     muted: '#A1A1AA',
 } as const;
 
+const LIGHT_ERROR_COLORS: Record<keyof typeof DARK_ERROR_COLORS, string> = {
+    card: '#EDF2FA',
+    accent: '#D92D20',
+    badge: '#FEE4E2',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+};
+
 /** Provider errors can be whole JSON dumps - clamp them and let the user expand */
 const ERROR_COLLAPSED_LINES = 4;
 
 function ErrorContainer({ message, onLongPress }: { message?: string; onLongPress?: () => void }) {
     const { t } = useTranslation();
+    const ERROR_COLORS = useIsLightMode() ? LIGHT_ERROR_COLORS : DARK_ERROR_COLORS;
     const [expanded, setExpanded] = useState(false);
     const [truncatable, setTruncatable] = useState(false);
     if (!message) return null;

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import type { IOnDeviceAvailableModel } from '@/utils/AiProviders/onDevice';
 import i18n, { tKey } from '@/i18n';
+import usePalette from '@/hooks/usePalette';
 
 // Translation keys - resolved with i18n.t() when the sections are built.
 export const UNKNOWN_PROVIDER_LABEL = tKey('models.sections.found_on_device');
@@ -85,15 +86,16 @@ export function flattenModelSections<T extends IOnDeviceAvailableModel>(sections
  * A labelled divider used to separate provider groups in model lists.
  */
 export function ProviderSectionHeader({ title }: { title: string }) {
+  const palette = usePalette();
   return (
     <View
       style={{ paddingVertical: 10, opacity: 0.75 }}
       className="w-full flex flex-row items-center justify-center">
-      <View style={{ height: 1, backgroundColor: '#9F9FA0', borderRadius: 100 }} className="flex flex-1 w-full" />
-      <Text style={{ fontSize: 12, color: '#9F9FA0', paddingHorizontal: 10 }} className="text-sm">
+      <View style={{ height: 1, backgroundColor: palette.textSecondary, borderRadius: 100 }} className="flex flex-1 w-full" />
+      <Text style={{ fontSize: 12, color: palette.textSecondary, paddingHorizontal: 10 }} className="text-sm">
         {title}
       </Text>
-      <View style={{ height: 1, backgroundColor: '#9F9FA0', borderRadius: 100 }} className="flex flex-1 w-full" />
+      <View style={{ height: 1, backgroundColor: palette.textSecondary, borderRadius: 100 }} className="flex flex-1 w-full" />
     </View>
   );
 }

@@ -803,7 +803,7 @@
     },
     "open_in_app": {
       "name": "Open in Apps",
-      "description": "Get a card to open directions, music, a phone number, a YouTube search or any app on your phone. Nothing opens until you tap it.",
+      "description": "Get a card to open directions, music, a phone number, a YouTube search or any app on your phone.",
       "status": {
         "navigate": "Getting directions to {{query}} ready",
         "find_place": "Getting {{query}} ready in maps",

@@ -61,6 +61,15 @@
     "upload": "Enviar",
     "yes": "Sim"
   },
+  "appearance": {
+    "title": "Tema",
+    "system": "Sistema",
+    "system_description": "Usar o tema do seu dispositivo",
+    "light": "Claro",
+    "light_description": "Sempre usar o tema claro",
+    "dark": "Escuro",
+    "dark_description": "Sempre usar o tema escuro"
+  },
   "language": {
     "title": "Idioma",
     "search_placeholder": "Pesquisar idiomas",

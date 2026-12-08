@@ -20,7 +20,7 @@ import ActionsContainer from '@/screens/WorkspaceChat/ChatHistory/Messages/Assis
 import { formatDuration } from '@/screens/WorkspaceChat/ChatHistory/Messages/Assistant/ActivityChain/utils';
 import ScheduledJobRunner from '@/utils/ScheduledJobs/runner';
 import { showToast } from '@/utils/Notification';
-import { Card, JOB_COLORS, RunStatusLabel, ScreenHeader, SectionLabel, formatDateTime } from '../components';
+import { Card, RunStatusLabel, ScreenHeader, SectionLabel, formatDateTime, useJobColors } from '../components';
 
 /**
  * Everything one run produced. The stored result has the same shape as a chat reply, so the
@@ -30,6 +30,7 @@ import { Card, JOB_COLORS, RunStatusLabel, ScreenHeader, SectionLabel, formatDat
 export default function RunDetail({ jobUuid, runUuid, onBack }: { jobUuid: string; runUuid: string; onBack: () => void }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const JOB_COLORS = useJobColors();
     const [job, setJob] = useState<ScheduledJobType | null>(null);
     const [run, setRun] = useState<ScheduledJobRunType | null>(null);
     const [loading, setLoading] = useState(true);
@@ -130,7 +131,7 @@ export default function RunDetail({ jobUuid, runUuid, onBack }: { jobUuid: strin
                 )}
             />
             {loading || !run || !chat ? (
-                <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color="#FFF" /></View>
+                <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color={JOB_COLORS.text} /></View>
             ) : (
                 <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 20 }}>
                     {/* Status strip */}
@@ -162,7 +163,7 @@ export default function RunDetail({ jobUuid, runUuid, onBack }: { jobUuid: strin
                                     <Text style={{ color: JOB_COLORS.muted }} className="text-sm uppercase">{t('scheduled_jobs.prompt')}</Text>
                                     {promptOpen ? <CaretDown size={16} color={JOB_COLORS.muted} /> : <CaretRight size={16} color={JOB_COLORS.muted} />}
                                 </View>
-                                <Text className="text-white text-base" numberOfLines={promptOpen ? undefined : 2}>{job.prompt}</Text>
+                                <Text className="text-white light:text-[#0E0F0F] text-base" numberOfLines={promptOpen ? undefined : 2}>{job.prompt}</Text>
                             </Card>
                         </TouchableOpacity>
                     )}

@@ -7,6 +7,7 @@ import ToolApproval from "@/utils/ToolsManager/toolApproval";
 import ToolsManager from "@/utils/ToolsManager";
 import { activateKeepAwake, deactivateKeepAwake } from "@/utils/keepAwake";
 import { useTranslation } from "react-i18next";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * Native port of the desktop `ToolApprovalRequest` card
@@ -36,7 +37,7 @@ export default memo(function ToolApprovalRequest({ chat }: { chat: DynamicChatMe
     );
 });
 
-const COLORS = {
+const DARK_COLORS = {
     /** zinc-800 - same surface as the other chat cards */
     card: '#27272A',
     iconChip: '#3F3F46',
@@ -50,12 +51,37 @@ const COLORS = {
     muted: '#A1A1AA',
     /** Same blue as the other chat cards */
     accent: '#84CAFF',
+    /** Same blue as a fill: the ticked checkbox and the countdown bar */
+    accentFill: '#84CAFF',
     /** zinc-500 */
     checkboxBorder: '#71717A',
+    /** High-contrast approve button */
+    approve: '#FFFFFF',
+    onApprove: '#000000',
 } as const;
+
+const LIGHT_COLORS: Record<keyof typeof DARK_COLORS, string> = {
+    card: '#EDF2FA',
+    iconChip: '#E2E7EE',
+    track: '#D3D9E2',
+    payload: '#E2E7EE',
+    payloadText: '#27272A',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    accent: '#0284C7',
+    accentFill: '#84CAFF',
+    checkboxBorder: '#9CA3AF',
+    approve: '#0E0F0F',
+    onApprove: '#FFFFFF',
+};
+
+function useCardColors() {
+    return useIsLightMode() ? LIGHT_COLORS : DARK_COLORS;
+}
 
 function ToolApprovalCard({ node }: { node: IToolApprovalActivity }) {
     const { t } = useTranslation();
+    const COLORS = useCardColors();
     const [isExpanded, setIsExpanded] = useState(false);
     const [alwaysApprove, setAlwaysApprove] = useState(false);
     // Guard against a double tap landing before the settled snapshot arrives.
@@ -149,7 +175,7 @@ function ToolApprovalCard({ node }: { node: IToolApprovalActivity }) {
                         borderRadius: 5,
                         borderWidth: alwaysApprove ? 0 : 1.5,
                         borderColor: COLORS.checkboxBorder,
-                        backgroundColor: alwaysApprove ? COLORS.accent : 'transparent',
+                        backgroundColor: alwaysApprove ? COLORS.accentFill : 'transparent',
                     }}
                     className="flex items-center justify-center"
                 >
@@ -172,10 +198,10 @@ function ToolApprovalCard({ node }: { node: IToolApprovalActivity }) {
                     activeOpacity={0.7}
                     disabled={responded}
                     onPress={() => respond(true)}
-                    style={{ flex: 1, height: 40, borderRadius: 8, backgroundColor: '#FFFFFF', opacity: responded ? 0.5 : 1 }}
+                    style={{ flex: 1, height: 40, borderRadius: 8, backgroundColor: COLORS.approve, opacity: responded ? 0.5 : 1 }}
                     className="flex items-center justify-center"
                 >
-                    <Text style={{ color: '#000000' }} className="text-sm font-medium">{t('chat.tool_approval.approve')}</Text>
+                    <Text style={{ color: COLORS.onApprove }} className="text-sm font-medium">{t('chat.tool_approval.approve')}</Text>
                 </TouchableOpacity>
             </View>
 
@@ -200,6 +226,7 @@ function useAppActive(): boolean {
  * which the manager owns; this is display only.
  */
 function TimeoutBar({ timeoutMs, startedAt }: { timeoutMs: number; startedAt?: number }) {
+    const COLORS = useCardColors();
     const [trackWidth, setTrackWidth] = useState(0);
     const progress = useRef(new Animated.Value(1)).current;
 
@@ -224,7 +251,7 @@ function TimeoutBar({ timeoutMs, startedAt }: { timeoutMs: number; startedAt?: n
                 style={{
                     height: '100%',
                     width: '100%',
-                    backgroundColor: COLORS.accent,
+                    backgroundColor: COLORS.accentFill,
                     transform: [
                         { translateX: Animated.multiply(Animated.subtract(progress, 1), trackWidth / 2) },
                         { scaleX: progress },

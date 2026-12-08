@@ -29,13 +29,13 @@ export default function OnDeviceLLMOptions({ selection, onChange }: { selection:
 
   return (
     <View className="flex-1 px-4 mt-6 h-full justify-start">
-      <Text className="text-lg font-bold text-white mb-4">{t('llm_selection.preferred_model')}</Text>
+      <Text className="text-lg font-bold text-white light:text-[#0E0F0F] mb-4">{t('llm_selection.preferred_model')}</Text>
       <ScrollView className="h-[80vh]">
         <View className="flex-col gap-y-4">
           {defaultModels?.map((model) => {
             const isSelected = model.id === selectedModel?.id;
             const bgColor = isSelected ? 'bg-blue-100' : ' bg-[--secondary-bg] ';
-            const textColor = isSelected ? 'text-black' : 'text-white'
+            const textColor = isSelected ? 'text-black' : 'text-white light:text-[#0E0F0F]'
             return (
               <TouchableOpacity
                 key={model.id}
@@ -46,7 +46,7 @@ export default function OnDeviceLLMOptions({ selection, onChange }: { selection:
                 <View className="flex-row items-center gap-x-2 justify-between w-full">
                   <Text className={`${textColor} text-sm font-bold`}>{model.name}</Text>
                   <View className="rounded-full px-2 py-1 bg-green-300/50">
-                    <Text className="text-white text-xs">{model.runtime}</Text>
+                    <Text className="text-white light:text-[#0E0F0F] text-xs">{model.runtime}</Text>
                   </View>
                 </View>
                 <Text className={`${textColor} text-xs italic`}>{model.capabilities?.join(', ')} | {formatBytes(model.size)}</Text>

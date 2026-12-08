@@ -14,6 +14,7 @@ import useHighjackBackButtonPress from "@/hooks/useHighjackBackButtonPress";
 import useLLMProvider from "@/hooks/useLLMPreference";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 interface NumericInputViewProps {
     workspace: WorkspaceType;
@@ -54,6 +55,8 @@ const toText = (value: number | null | undefined) => (typeof value === 'number' 
 
 export function NumericInputView({ workspace, goToPage, field, title, currentLabel, suggestionsLabel, saveErrorMessage, placeholder, resetValue, hint, hintParams, reattachProviderOnSave = false, suggestions = [], emptyValue, nullDisplayValue }: NumericInputViewProps) {
     const { t } = useTranslation();
+    const palette = usePalette();
+    const isLight = useIsLightMode();
     useHighjackBackButtonPress(() => { goToPage('main'); return true; });
     const insets = useSafeAreaInsets();
     const keyboardHeight = useKeyboardHeight();
@@ -134,23 +137,23 @@ export function NumericInputView({ workspace, goToPage, field, title, currentLab
     const resetText = valueToText(resetValue);
 
     return (
-        <SafeView scrollable={false} safeAreaClassNames="pt-[21px]" containerClassNames="flex-1 flex flex-col" safeAreaStyle={{ backgroundColor: '#1B1B1E' }}>
+        <SafeView scrollable={false} safeAreaClassNames="pt-[21px] bg-[#1B1B1E] light:bg-white" containerClassNames="flex-1 flex flex-col">
             {/* Header */}
             <View style={{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 20 }} className="w-full flex flex-row items-center justify-center relative">
                 <TouchableOpacity onPress={() => goToPage('main')} className="absolute left-0 flex flex-row items-center gap-2">
-                    <ArrowLeft size={24} color="#FFF" weight="bold" />
+                    <ArrowLeft size={24} color={palette.icon} weight="bold" />
                 </TouchableOpacity>
-                <Text style={{ maxWidth: '80%', color: '#9F9FA0' }} numberOfLines={1} ellipsizeMode="middle" className="text-lg font-medium">{t(title)}</Text>
+                <Text style={{ maxWidth: '80%', color: palette.textSecondary }} numberOfLines={1} ellipsizeMode="middle" className="text-lg font-medium">{t(title)}</Text>
             </View>
 
             <KeyboardAvoidingView style={{ paddingHorizontal: 18, gap: 8 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 flex flex-col">
                 <View className="w-full flex flex-col" style={{ gap: 12 }}>
                     <View className="flex flex-row items-center justify-between">
-                        <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">{t(currentLabel)}</Text>
+                        <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">{t(currentLabel)}</Text>
                         <View className="flex flex-row items-center">
-                            <ActivityIndicator size="small" color="#FFF" animating={saveStatus.state === 'saving'} style={{ transform: [{ scale: 0.5 }] }} />
-                            {saveStatus.state === 'saved' && <CheckCircle size={12} color="#6CE9A6" style={{ marginRight: 2 }} />}
-                            <Text style={{ color: '#9F9FA0' }} className="text-sm">{saveStatus.text}</Text>
+                            <ActivityIndicator size="small" color={palette.icon} animating={saveStatus.state === 'saving'} style={{ transform: [{ scale: 0.5 }] }} />
+                            {saveStatus.state === 'saved' && <CheckCircle size={12} color={palette.success} style={{ marginRight: 2 }} />}
+                            <Text style={{ color: palette.textSecondary }} className="text-sm">{saveStatus.text}</Text>
                         </View>
                     </View>
                     <TextInput
@@ -158,33 +161,34 @@ export function NumericInputView({ workspace, goToPage, field, title, currentLab
                         autoFocus={true}
                         style={{
                             maxHeight: screenDimensions.height - keyboardHeight - insets.top - insets.bottom - 200,
-                            backgroundColor: '#27282A',
+                            backgroundColor: palette.surfaceRaised,
                             textAlignVertical: 'center',
                             padding: 16
                         }}
-                        className="rounded-lg text-white placeholder:text-white/50 text-left"
+                        className="rounded-lg text-white light:text-[#0E0F0F] text-left"
+                        placeholderTextColor={isLight ? palette.placeholder : 'rgba(255,255,255,0.5)'}
                         value={text}
                         onChangeText={handleValueChange}
                         placeholder={t(placeholder)}
                     />
                     {(text !== resetText || pendingValue !== resetValue) && (
                         <TouchableOpacity onPress={handleReset} className="flex flex-row items-center justify-center">
-                            <Text className="text-white">{t('common.reset')}</Text>
+                            <Text className="text-white light:text-[#0E0F0F]">{t('common.reset')}</Text>
                         </TouchableOpacity>
                     )}
                 </View>
                 <View className="w-full flex flex-col" style={{ gap: 12 }}>
-                    {hint && <Text style={{ color: '#9F9FA0' }} className="text-sm">{t(hint, hintParams).replace(/\\n/g, '\n')}</Text>}
+                    {hint && <Text style={{ color: palette.textSecondary }} className="text-sm">{t(hint, hintParams).replace(/\\n/g, '\n')}</Text>}
                 </View>
                 {suggestions?.length > 0 && !!suggestionsLabel && (
                     <View style={{ gap: 10, marginTop: 30 }} className="flex flex-col">
-                        <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">{t(suggestionsLabel)}</Text>
+                        <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">{t(suggestionsLabel)}</Text>
                         <View style={{ gap: 10, flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'flex-start' }} className="flex flex-row items-center justify-center">
                             {suggestions
                                 .filter((suggestion) => suggestion.toString() !== text)
                                 .map((suggestion) => (
-                                    <TouchableOpacity key={suggestion} style={{ paddingHorizontal: 10, paddingVertical: 5 }} onPress={() => handleValueChange(suggestion.toString())} className="flex flex-row items-center justify-center bg-white/10 rounded-full">
-                                        <Text className="text-white">{suggestion}</Text>
+                                    <TouchableOpacity key={suggestion} style={{ paddingHorizontal: 10, paddingVertical: 5 }} onPress={() => handleValueChange(suggestion.toString())} className="flex flex-row items-center justify-center bg-white/10 light:bg-black/10 rounded-full">
+                                        <Text className="text-white light:text-[#0E0F0F]">{suggestion}</Text>
                                     </TouchableOpacity>
                                 ))}
                         </View>

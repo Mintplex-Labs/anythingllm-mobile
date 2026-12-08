@@ -4,7 +4,7 @@ import { Brain, Check, Hammer, X, Wrench } from "phosphor-react-native";
 import { type DynamicChatMessage } from "@/screens/WorkspaceChat/ChatHistory";
 import { type IActivityNode, type IToolApprovalActivity, type IToolCallActivity } from "@/database/models/WorkspaceChat";
 import {
-    CHAIN_COLORS,
+    useChainColors,
     CHAIN_SMALL_TEXT,
     CHAIN_TEXT,
     ChainOfThought,
@@ -15,6 +15,7 @@ import {
 } from "./ChainOfThought";
 import { useActivityExpansion } from "./ExpansionContext";
 import { useTranslation } from "react-i18next";
+import { useIsLightMode } from "@/hooks/usePalette";
 import { chainDurationSeconds, chainHeaderLabel, deriveActivity, formatDuration, nodeDurationSeconds } from "./utils";
 
 /** Thought steps clamp to this many lines until tapped */
@@ -80,10 +81,11 @@ export default memo(function ActivityChain({ chat }: { chat: DynamicChatMessage 
 function ActivityIcon({ active, thinking, hasWorkNodes }: { active: boolean; thinking: boolean; hasWorkNodes: boolean }) {
     // Thought states use the same brain glyph as the expanded thought steps; the
     // shimmering header label already signals activity while thinking.
-    if (active && thinking) return <Brain size={20} color={CHAIN_COLORS.muted} />;
-    if (active) return <ActivityIndicator size="small" color={CHAIN_COLORS.muted} />;
-    if (hasWorkNodes) return <Wrench size={20} color={CHAIN_COLORS.muted} />;
-    return <Brain size={20} color={CHAIN_COLORS.muted} />;
+    const colors = useChainColors();
+    if (active && thinking) return <Brain size={20} color={colors.muted} />;
+    if (active) return <ActivityIndicator size="small" color={colors.muted} />;
+    if (hasWorkNodes) return <Wrench size={20} color={colors.muted} />;
+    return <Brain size={20} color={colors.muted} />;
 }
 
 /**
@@ -106,7 +108,8 @@ function ActivityStep({ node, status, isLast, seconds }: { node: IActivityNode; 
 
 const ThoughtStep = memo(function ThoughtStep({ content, status, isLast, duration }: { content: string; status: ChainStepStatus; isLast: boolean; duration?: string }) {
     const [showAll, setShowAll] = useState(false);
-    const color = status === 'active' ? CHAIN_COLORS.active : status === 'pending' ? CHAIN_COLORS.pending : CHAIN_COLORS.muted;
+    const colors = useChainColors();
+    const color = status === 'active' ? colors.active : status === 'pending' ? colors.pending : colors.muted;
     return (
         <ChainOfThoughtStep
             icon={Brain}
@@ -127,6 +130,7 @@ const ThoughtStep = memo(function ThoughtStep({ content, status, isLast, duratio
 const ToolCallStep = memo(function ToolCallStep({ signature, result, status, isLast, duration }: Pick<IToolCallActivity, 'signature' | 'result'> & { status: ChainStepStatus; isLast: boolean; duration?: string }) {
     const { t } = useTranslation();
     const [showAll, setShowAll] = useState(false);
+    const colors = useChainColors();
     const running = !result;
     return (
         <ChainOfThoughtStep
@@ -134,7 +138,7 @@ const ToolCallStep = memo(function ToolCallStep({ signature, result, status, isL
             status={status}
             isLast={isLast}
             label={
-                <Text style={[CHAIN_TEXT, { color: status === 'active' ? CHAIN_COLORS.active : CHAIN_COLORS.muted, fontFamily: 'monospace', fontSize: 13 }]} numberOfLines={showAll ? undefined : 2}>
+                <Text style={[CHAIN_TEXT, { color: status === 'active' ? colors.active : colors.muted, fontFamily: 'monospace', fontSize: 13 }]} numberOfLines={showAll ? undefined : 2}>
                     {signature}
                 </Text>
             }
@@ -142,13 +146,13 @@ const ToolCallStep = memo(function ToolCallStep({ signature, result, status, isL
         >
             {running ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <ActivityIndicator size="small" color={CHAIN_COLORS.muted} style={{ transform: [{ scale: 0.7 }] }} />
-                    <Text style={[CHAIN_SMALL_TEXT, { color: CHAIN_COLORS.muted }]}>{t('chat.activity.running')}</Text>
+                    <ActivityIndicator size="small" color={colors.muted} style={{ transform: [{ scale: 0.7 }] }} />
+                    <Text style={[CHAIN_SMALL_TEXT, { color: colors.muted }]}>{t('chat.activity.running')}</Text>
                 </View>
             ) : (
                 <Pressable onPress={() => setShowAll((v) => !v)}>
                     <Text
-                        style={[CHAIN_SMALL_TEXT, { color: CHAIN_COLORS.muted, paddingLeft: 8, borderLeftWidth: 2, borderLeftColor: CHAIN_COLORS.rail }]}
+                        style={[CHAIN_SMALL_TEXT, { color: colors.muted, paddingLeft: 8, borderLeftWidth: 2, borderLeftColor: colors.rail }]}
                         numberOfLines={showAll ? undefined : RESULT_COLLAPSED_LINES}
                     >
                         {result.trim()}
@@ -160,7 +164,8 @@ const ToolCallStep = memo(function ToolCallStep({ signature, result, status, isL
 });
 
 /** Approval colors mirror the desktop card: sky for the skill, green approved, red rejected */
-const APPROVAL_COLORS = { approved: '#4ADE80', rejected: '#F87171' } as const;
+const DARK_APPROVAL_COLORS = { approved: '#4ADE80', rejected: '#F87171' } as const;
+const LIGHT_APPROVAL_COLORS = { approved: '#039855', rejected: '#D92D20' } as const;
 
 /**
  * Compact record of a consent request. While the user has not answered, the
@@ -170,7 +175,9 @@ const APPROVAL_COLORS = { approved: '#4ADE80', rejected: '#F87171' } as const;
 const ToolApprovalStep = memo(function ToolApprovalStep({ skillName, approved, message, status, isLast, duration }: Pick<IToolApprovalActivity, 'skillName' | 'approved' | 'message'> & { status: ChainStepStatus; isLast: boolean; duration?: string }) {
     const { t } = useTranslation();
     const pending = approved === null;
-    const color = status === 'active' ? CHAIN_COLORS.active : CHAIN_COLORS.muted;
+    const colors = useChainColors();
+    const APPROVAL_COLORS = useIsLightMode() ? LIGHT_APPROVAL_COLORS : DARK_APPROVAL_COLORS;
+    const color = status === 'active' ? colors.active : colors.muted;
     const label = pending
         ? t('chat.activity.waiting_approval_to_run', { tool: skillName })
         : approved ? t('chat.activity.approved_tool', { tool: skillName }) : t('chat.activity.rejected_tool', { tool: skillName });
@@ -184,8 +191,8 @@ const ToolApprovalStep = memo(function ToolApprovalStep({ skillName, approved, m
         >
             {pending ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <ActivityIndicator size="small" color={CHAIN_COLORS.muted} style={{ transform: [{ scale: 0.7 }] }} />
-                    <Text style={[CHAIN_SMALL_TEXT, { color: CHAIN_COLORS.muted }]}>{t('chat.activity.waiting_for_you')}</Text>
+                    <ActivityIndicator size="small" color={colors.muted} style={{ transform: [{ scale: 0.7 }] }} />
+                    <Text style={[CHAIN_SMALL_TEXT, { color: colors.muted }]}>{t('chat.activity.waiting_for_you')}</Text>
                 </View>
             ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

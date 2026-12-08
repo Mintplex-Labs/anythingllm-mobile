@@ -14,6 +14,7 @@ import { formatBytes } from '@/utils/formatters';
 import { GenericSettingsItem } from '../Settings';
 import { useTranslation } from 'react-i18next';
 import { tKey } from '@/i18n';
+import usePalette from '@/hooks/usePalette';
 
 /**
  * Bottom sheet opened by the "+" in the prompt input. Mirrors the sliders (settings) sheet.
@@ -31,6 +32,7 @@ import { tKey } from '@/i18n';
 export default function AttachmentsActionSheet({ workspace, thread, attachmentHandler }: { workspace: WorkspaceType, thread: WorkspaceThreadType, attachmentHandler: AttachmentInterface }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const palette = usePalette();
     const sheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, activeSheet, isSheetActive } = useBottomSheet();
     const { llmPreferences } = useLlmPreference();
@@ -69,8 +71,8 @@ export default function AttachmentsActionSheet({ workspace, thread, attachmentHa
             index={0}
             enableDynamicSizing
             enablePanDownToClose={true}
-            backgroundStyle={{ backgroundColor: '#1B1B1E' }}
-            handleIndicatorStyle={{ backgroundColor: '#9F9FA0', width: 45, margin: 10 }}
+            backgroundStyle={{ backgroundColor: palette.surface }}
+            handleIndicatorStyle={{ backgroundColor: palette.textSecondary, width: 45, margin: 10 }}
             // If this sheet is dismissed AND was the current focused, present the primary prompt input sheet
             onDismiss={() => isSheetActive(BOTTOM_SHEET_NAMES.ATTACHMENTS) && presentSheet(BOTTOM_SHEET_NAMES.PRIMARY_PROMPT_INPUT, true)}
         >
@@ -78,19 +80,19 @@ export default function AttachmentsActionSheet({ workspace, thread, attachmentHa
                 <View className='flex flex-row items-start justify-between'>
                     <GenericSettingsItem
                         disabled={filesDisabled}
-                        icon={<Paperclip size={32} color="#FFF" />}
+                        icon={<Paperclip size={32} color={palette.icon} />}
                         text={t('chat.attachments.attach_files')}
                         onPress={() => runAction(attachmentHandler.askForAttachment)}
                     />
                     <GenericSettingsItem
                         disabled={imagesDisabled}
-                        icon={<Images size={32} color="#FFF" />}
+                        icon={<Images size={32} color={palette.icon} />}
                         text={t('chat.attachments.gallery')}
                         onPress={() => pickImage('gallery')}
                     />
                     <GenericSettingsItem
                         disabled={imagesDisabled}
-                        icon={<Camera size={32} color="#FFF" />}
+                        icon={<Camera size={32} color={palette.icon} />}
                         text={t('chat.attachments.take_photo')}
                         onPress={() => pickImage('camera')}
                     />
@@ -120,6 +122,7 @@ const DOCUMENT_MODE_HINTS: Record<DocumentAttachmentMode, string> = {
  */
 function SheetHint({ isRemote, isMaxAttachments, documentMode, vision }: { isRemote: boolean; isMaxAttachments: boolean; documentMode: DocumentAttachmentMode; vision: VisionSupport }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     const { supportsVision, reason, needsProjectorDownload, model, refresh } = vision;
     const download = useMmprojDownload(model);
 
@@ -137,14 +140,14 @@ function SheetHint({ isRemote, isMaxAttachments, documentMode, vision }: { isRem
             return (
                 <View style={{ marginTop: 14, gap: 8 }}>
                     <View className='flex flex-row items-center justify-between'>
-                        <Text className='text-sm' style={{ color: '#9F9FA0' }}>{t('chat.attachments.downloading_image_support', { progress: download.progress })}</Text>
+                        <Text className='text-sm' style={{ color: palette.textSecondary }}>{t('chat.attachments.downloading_image_support', { progress: download.progress })}</Text>
                         <TouchableOpacity onPress={download.cancel} accessibilityLabel={t('chat.attachments.cancel_download')} className='flex flex-row items-center' style={{ gap: 4 }}>
-                            <X size={14} color="#FFF" />
-                            <Text className='text-white text-sm font-medium'>{t('common.cancel')}</Text>
+                            <X size={14} color={palette.icon} />
+                            <Text className='text-white light:text-[#0E0F0F] text-sm font-medium'>{t('common.cancel')}</Text>
                         </TouchableOpacity>
                     </View>
-                    <View style={{ height: 6, borderRadius: 3, backgroundColor: '#3f3f42', overflow: 'hidden' }}>
-                        <View style={{ height: '100%', width: `${Math.max(2, download.progress)}%`, backgroundColor: '#FFF', borderRadius: 3 }} />
+                    <View style={{ height: 6, borderRadius: 3, backgroundColor: palette.surfaceActive, overflow: 'hidden' }}>
+                        <View style={{ height: '100%', width: `${Math.max(2, download.progress)}%`, backgroundColor: palette.inverse, borderRadius: 3 }} />
                     </View>
                 </View>
             );
@@ -158,8 +161,8 @@ function SheetHint({ isRemote, isMaxAttachments, documentMode, vision }: { isRem
                     className='flex flex-row items-center justify-center'
                     style={{ gap: 8 }}
                 >
-                    <DownloadSimple size={18} color="#FFF" />
-                    <Text className='text-white text-sm font-medium text-center'>
+                    <DownloadSimple size={18} color={palette.icon} />
+                    <Text className='text-white light:text-[#0E0F0F] text-sm font-medium text-center'>
                         {t('chat.attachments.needs_download_tap', { size: formatBytes(model.mmproj.size) })}
                     </Text>
                 </TouchableOpacity>
@@ -172,5 +175,6 @@ function SheetHint({ isRemote, isMaxAttachments, documentMode, vision }: { isRem
 }
 
 function HintText({ children }: { children: React.ReactNode }) {
-    return <Text className='text-center text-sm' style={{ color: '#9F9FA0', marginTop: 14 }}>{children}</Text>;
+    const palette = usePalette();
+    return <Text className='text-center text-sm' style={{ color: palette.textSecondary, marginTop: 14 }}>{children}</Text>;
 }

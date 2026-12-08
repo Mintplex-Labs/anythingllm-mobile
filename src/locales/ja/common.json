@@ -61,6 +61,15 @@
     "upload": "アップロード",
     "yes": "はい"
   },
+  "appearance": {
+    "title": "テーマ",
+    "system": "システム",
+    "system_description": "デバイスのテーマに合わせる",
+    "light": "ライト",
+    "light_description": "常にライトテーマを使用",
+    "dark": "ダーク",
+    "dark_description": "常にダークテーマを使用"
+  },
   "language": {
     "title": "言語",
     "search_placeholder": "言語を検索",

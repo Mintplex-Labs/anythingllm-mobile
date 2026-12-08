@@ -61,6 +61,15 @@
     "upload": "Upload",
     "yes": "Yes"
   },
+  "appearance": {
+    "title": "Theme",
+    "system": "System",
+    "system_description": "Match your device's theme",
+    "light": "Light",
+    "light_description": "Always use the light theme",
+    "dark": "Dark",
+    "dark_description": "Always use the dark theme"
+  },
   "language": {
     "title": "Language",
     "search_placeholder": "Search languages",

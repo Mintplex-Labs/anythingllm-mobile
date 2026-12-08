@@ -6,9 +6,11 @@ import { showToast } from "@/utils/Notification";
 import uiStore from "@/store/UIStore";
 import { CHAT_HANDLER_EVENTS } from "@/hooks/useChatHandler";
 import { useTranslation } from "react-i18next";
+import usePalette from "@/hooks/usePalette";
 
 export default function ResetChatActionButton() {
     const { t } = useTranslation();
+    const palette = usePalette();
     const { dismissAllSheets } = useBottomSheet();
     const handleReset = () => {
         dismissAllSheets();
@@ -19,10 +21,10 @@ export default function ResetChatActionButton() {
     return (
         <Fragment>
             <TouchableOpacity onPress={handleReset} style={{ gap: 11 }} className='flex flex-col items-center justify-center'>
-                <View style={{ backgroundColor: '#3f3f42', width: 52, height: 52 }} className='flex flex-col items-center justify-center rounded-full'>
-                    <ArrowClockwise size={32} color="#FFF" />
+                <View style={{ width: 52, height: 52 }} className='flex flex-col items-center justify-center rounded-full bg-[#3f3f42] light:bg-[#D3D9E2]'>
+                    <ArrowClockwise size={32} color={palette.icon} />
                 </View>
-                <Text className='text-white text-lg font-medium'>{t('common.reset')}</Text>
+                <Text className='text-white light:text-[#0E0F0F] text-lg font-medium'>{t('common.reset')}</Text>
             </TouchableOpacity>
         </Fragment>
     );

@@ -61,6 +61,15 @@
     "upload": "Unggah",
     "yes": "Ya"
   },
+  "appearance": {
+    "title": "Tema",
+    "system": "Sistem",
+    "system_description": "Ikuti tema perangkat Anda",
+    "light": "Terang",
+    "light_description": "Selalu gunakan tema terang",
+    "dark": "Gelap",
+    "dark_description": "Selalu gunakan tema gelap"
+  },
   "language": {
     "title": "Bahasa",
     "search_placeholder": "Cari bahasa",

@@ -1,4 +1,3 @@
-import { Appearance } from 'react-native';
 import { makePersistable } from 'mobx-persist-store';
 import { makeAutoObservable, runInAction } from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -92,9 +91,6 @@ export class UIStore {
   // This is a flag to auto-navigate to the chat page after loading a model
   autoNavigatetoChat = true;
 
-  //colorScheme = useColorScheme();
-  colorScheme: 'light' | 'dark' = Appearance.getColorScheme() ?? 'light';
-
   displayMemUsage = false;
 
   benchmarkShareDialog = {
@@ -116,7 +112,6 @@ export class UIStore {
       name: 'UIStore',
       properties: [
         'pageStates',
-        'colorScheme',
         'autoNavigatetoChat',
         'displayMemUsage',
         'benchmarkShareDialog',
@@ -166,12 +161,6 @@ export class UIStore {
       } else {
         console.error(`Page '${page}' does not exist in pageStates`);
       }
-    });
-  }
-
-  setColorScheme(colorScheme: 'light' | 'dark') {
-    runInAction(() => {
-      this.colorScheme = colorScheme;
     });
   }
 

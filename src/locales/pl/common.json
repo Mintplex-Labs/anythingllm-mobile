@@ -61,6 +61,15 @@
     "upload": "Prześlij",
     "yes": "Tak"
   },
+  "appearance": {
+    "title": "Motyw",
+    "system": "Systemowy",
+    "system_description": "Dopasuj do motywu urządzenia",
+    "light": "Jasny",
+    "light_description": "Zawsze używaj jasnego motywu",
+    "dark": "Ciemny",
+    "dark_description": "Zawsze używaj ciemnego motywu"
+  },
   "language": {
     "title": "Język",
     "search_placeholder": "Szukaj języków",

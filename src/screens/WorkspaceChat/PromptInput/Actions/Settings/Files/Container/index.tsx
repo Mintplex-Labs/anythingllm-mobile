@@ -6,6 +6,7 @@ import Empty from "./empty";
 import { Circle, File } from "phosphor-react-native";
 import { useTranslation } from "react-i18next";
 import { tKey } from "@/i18n";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 interface FilesListContainerProps {
     selectedFileUuids: string[];
@@ -52,7 +53,7 @@ export default function FilesListContainer({ selectedFileUuids, setSelectedFileU
             }}
             keyExtractor={(item) => item.uuid}
             className="flex-1"
-            ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: '#27282A' }} />}
+            ItemSeparatorComponent={() => <View style={{ height: 1 }} className="bg-[#27282A] light:bg-[#D3D4D4]" />}
             ListEmptyComponent={<Empty />}
             scrollEnabled={true}
             showsVerticalScrollIndicator={true}
@@ -82,6 +83,9 @@ function describeDocument(file: DocumentType, currentThreadSlug: string | null):
 function FileItem({ file, currentThreadSlug, selected, onSelect, disabled }: FileItemProps) {
     const { t } = useTranslation();
     const { label, active } = describeDocument(file, currentThreadSlug);
+    const palette = usePalette();
+    const isLight = useIsLightMode();
+    const inactiveIconColor = isLight ? palette.iconSecondary : '#888';
     return (
         <TouchableOpacity
             onPress={onSelect}
@@ -91,13 +95,13 @@ function FileItem({ file, currentThreadSlug, selected, onSelect, disabled }: Fil
         >
             <View style={{ gap: 8 }} className='flex flex-row items-center justify-start'>
                 <View className='relative'>
-                    <Circle size={24} color={selected ? '#fff' : '#888'} />
-                    {selected && <Circle size={16} color='#36bffa' weight='fill' style={{ position: 'absolute', top: (24 - 16) / 2, left: (24 - 16) / 2 }} />}
+                    <Circle size={24} color={selected ? palette.icon : inactiveIconColor} />
+                    {selected && <Circle size={16} color={isLight ? palette.accent : '#36bffa'} weight='fill' style={{ position: 'absolute', top: (24 - 16) / 2, left: (24 - 16) / 2 }} />}
                 </View>
-                <File size={20} color={active ? '#FFF' : '#888'} />
+                <File size={20} color={active ? palette.icon : inactiveIconColor} />
                 <View className='flex flex-col shrink'>
                     <Text className="text-lg text-[--primary-text]" numberOfLines={1} style={{ opacity: active ? 1 : 0.6 }}>{file.name}</Text>
-                    <Text className="text-xs" style={{ color: '#9F9FA0' }}>{t(label)}</Text>
+                    <Text className="text-xs" style={{ color: palette.textSecondary }}>{t(label)}</Text>
                 </View>
             </View>
         </TouchableOpacity>

@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import SafeView from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
 import {
   getSavedSpeechRecognizer,
@@ -31,6 +32,9 @@ type Row = SpeechRecognizerInfo | typeof AUTOMATIC_ROW;
  */
 export default function VoiceInputEngine({ goToPage }: VoiceInputEngineProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const selectedAccent = isLight ? '#0284C7' : '#36bffa';
   const insets = useSafeAreaInsets();
   // undefined while loading, null when automatic
   const [saved, setSaved] = useState<string | null | undefined>(undefined);
@@ -70,18 +74,18 @@ export default function VoiceInputEngine({ goToPage }: VoiceInputEngineProps) {
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
         style={{ paddingTop: insets.top, paddingBottom: 20 }}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">{t('voice_input_engine.title')}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('voice_input_engine.title')}</Text>
       </View>
 
-      <Text className="text-sm mx-2 mb-4" style={{ color: '#9F9FA0' }}>
+      <Text className="text-sm mx-2 mb-4" style={{ color: palette.textSecondary }}>
         {t('voice_input_engine.description')}
       </Text>
 
@@ -92,7 +96,7 @@ export default function VoiceInputEngine({ goToPage }: VoiceInputEngineProps) {
         contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20 }}
         ListFooterComponent={
           available.recognizers.length === 0 ? (
-            <Text className="text-center pt-4" style={{ color: '#9F9FA0' }}>
+            <Text className="text-center pt-4" style={{ color: palette.textSecondary }}>
               {t('voice_input_engine.none_installed')}
             </Text>
           ) : null
@@ -114,19 +118,19 @@ export default function VoiceInputEngine({ goToPage }: VoiceInputEngineProps) {
                 onPress={() => choose(item)}
                 className="flex flex-row items-center justify-between rounded-lg px-4 py-3"
                 style={{
-                  backgroundColor: selected ? '#27282A' : '#1B1B1E',
+                  backgroundColor: selected ? palette.surfaceRaised : palette.surface,
                   borderWidth: 1,
-                  borderColor: selected ? '#36bffa' : 'transparent',
+                  borderColor: selected ? selectedAccent : 'transparent',
                 }}>
                 <View className="flex-1">
-                  <Text className="text-white text-lg" numberOfLines={1}>
+                  <Text className="text-white light:text-[#0E0F0F] text-lg" numberOfLines={1}>
                     {title}
                   </Text>
-                  <Text className="text-sm" style={{ color: '#9F9FA0' }} numberOfLines={1}>
+                  <Text className="text-sm" style={{ color: palette.textSecondary }} numberOfLines={1}>
                     {subtitle}
                   </Text>
                 </View>
-                {selected && <CheckCircle size={22} color="#36bffa" weight="fill" />}
+                {selected && <CheckCircle size={22} color={selectedAccent} weight="fill" />}
               </TouchableOpacity>
             </View>
           );

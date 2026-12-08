@@ -8,6 +8,7 @@ import { type ChatHandlerInterface } from '@/hooks/useChatHandler/index';
 import { type SpeechToTextInterface } from '@/hooks/useSpeechToText';
 import VoiceRecordingIndicator from '@/components/VoiceRecordingIndicator';
 import { useTranslation } from 'react-i18next';
+import usePalette from '@/hooks/usePalette';
 
 export const ACTION_MENU_HEIGHT = 40;
 export default function ActionMenu({ isFullScreen, chatHandler, speechToText, ...props }: {
@@ -18,6 +19,7 @@ export default function ActionMenu({ isFullScreen, chatHandler, speechToText, ..
     speechToText: SpeechToTextInterface,
 }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     const promptIsEmpty = !chatHandler.prompt?.trim();
 
     return (
@@ -38,7 +40,7 @@ export default function ActionMenu({ isFullScreen, chatHandler, speechToText, ..
                         accessibilityLabel={t('chat.prompt_input.stop_generating')}
                         className='flex flex-row items-center gap-x-2'
                     >
-                        <Stop size={25} color="#FFF" weight='fill' />
+                        <Stop size={25} color={palette.icon} weight='fill' />
                     </TouchableOpacity>
                 ) : speechToText.isListening ? (
                     <TouchableOpacity
@@ -55,7 +57,7 @@ export default function ActionMenu({ isFullScreen, chatHandler, speechToText, ..
                         accessibilityLabel={t('chat.prompt_input.voice_input')}
                         className='flex flex-row items-center gap-x-2 disabled:opacity-50'
                     >
-                        <Microphone size={25} color="#FFF" weight='fill' />
+                        <Microphone size={25} color={palette.icon} weight='fill' />
                     </TouchableOpacity>
                 ) : (
                     <TouchableOpacity
@@ -66,7 +68,7 @@ export default function ActionMenu({ isFullScreen, chatHandler, speechToText, ..
                         accessibilityLabel={t('chat.prompt_input.send_prompt')}
                         className='flex flex-row items-center gap-x-2 disabled:opacity-50'
                     >
-                        <PaperPlaneRight size={25} color="#FFF" weight='fill' />
+                        <PaperPlaneRight size={25} color={palette.icon} weight='fill' />
                     </TouchableOpacity>
                 )}
             </View>

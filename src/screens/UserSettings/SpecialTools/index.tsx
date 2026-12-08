@@ -5,6 +5,7 @@ import { ArrowLeft, TextAa } from 'phosphor-react-native';
 import SafeView from '@/components/SafeView';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
+import usePalette from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
 import Telemetry from '@/utils/Telemetry';
 import { isQuickContextAvailable, isQuickContextEnabled, setQuickContextEnabled } from '@/quickContext';
@@ -22,6 +23,7 @@ interface SpecialToolsProps {
  */
 export default function SpecialTools({ goToPage }: SpecialToolsProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const goBack = () => {
     goToPage('main');
@@ -34,15 +36,15 @@ export default function SpecialTools({ goToPage }: SpecialToolsProps) {
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
         style={{ paddingTop: insets.top, paddingBottom: 20 }}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">{t('settings.special_tools.page_title')}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('settings.special_tools.page_title')}</Text>
       </View>
 
       <ScrollView
@@ -57,6 +59,7 @@ export default function SpecialTools({ goToPage }: SpecialToolsProps) {
 /** The toggle for the selection-toolbar entry. Reflects the system's component state, not a stored copy. */
 function ContextAwarenessSetting() {
   const { t } = useTranslation();
+  const palette = usePalette();
   const available = isQuickContextAvailable();
   const [enabled, setEnabled] = useState<boolean | null>(null);
 
@@ -82,21 +85,21 @@ function ContextAwarenessSetting() {
 
   return (
     <View className="w-full flex flex-col" style={{ gap: 12 }}>
-      <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">{t('settings.special_tools.context_awareness')}</Text>
-      <View className="flex flex-col rounded-lg" style={{ backgroundColor: '#1B1B1E', padding: 14, gap: 12 }}>
+      <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">{t('settings.special_tools.context_awareness')}</Text>
+      <View className="flex flex-col rounded-lg" style={{ backgroundColor: palette.surface, padding: 14, gap: 12 }}>
         <View className="flex flex-row items-center justify-between" style={{ gap: 12 }}>
           <View className="flex flex-row items-center flex-1" style={{ gap: 10 }}>
-            <TextAa size={20} color="#FFF" />
-            <Text className="text-white text-lg">{t('settings.special_tools.ask_with_anythingllm_toggle')}</Text>
+            <TextAa size={20} color={palette.icon} />
+            <Text className="text-white light:text-[#0E0F0F] text-lg">{t('settings.special_tools.ask_with_anythingllm_toggle')}</Text>
           </View>
           {available ? (
             <ToggleSwitch isOn={enabled ?? true} onToggle={toggle} />
           ) : (
-            <Text style={{ color: '#9F9FA0' }} className="text-sm">{t('settings.special_tools.android_only')}</Text>
+            <Text style={{ color: palette.textSecondary }} className="text-sm">{t('settings.special_tools.android_only')}</Text>
           )}
         </View>
       </View>
-      <Text style={{ color: '#9F9FA0' }} className="text-sm">
+      <Text style={{ color: palette.textSecondary }} className="text-sm">
         {available
           ? t('settings.special_tools.description_available')
           : t('settings.special_tools.description_unavailable')}

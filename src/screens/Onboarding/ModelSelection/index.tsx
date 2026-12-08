@@ -5,6 +5,7 @@ import ExternalProviderSelection from "./External/index";
 import SafeView from "@/components/SafeView";
 import ProgressBars from "@/components/Onboarding/ProgressBars";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import usePalette from "@/hooks/usePalette";
 
 export type SelectionModeKey = 'simple' | 'external';
 
@@ -27,12 +28,13 @@ export default function OnboardingModelSelection() {
   const [mode, setMode] = useState<SelectionModeKey>('simple');
   const SelectionMode = SELECTION_MODES[mode];
   const insets = useSafeAreaInsets();
+  const palette = usePalette();
 
   return (
     <React.Fragment>
       <ImageBackground
         source={require("@/assets/onboarding/bg-blobs.png")}
-        style={{ backgroundColor: "#131314", position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
+        style={{ backgroundColor: palette.bg, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
       />
       {/* Simple mode scrolls so the model cards stay reachable on short screens. External mode has its own ScrollView. */}
       <SafeView

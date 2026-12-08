@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Telemetry from "@/utils/Telemetry";
 import { useTranslation } from "react-i18next";
 import { tKey } from "@/i18n";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 // `id` is the value sent to telemetry - only `title` (a translation key) is shown to the user
 const options = [
@@ -40,6 +41,7 @@ export default function Survey() {
   const [selection, setSelection] = useState<string | null>(null);
   const navigation = useNavigation<NavigationProp<any>>();
   const insets = useSafeAreaInsets();
+  const palette = usePalette();
 
   const onContinue = async () => {
     console.log("Stubbed: Sending survey data to server");
@@ -56,7 +58,7 @@ export default function Survey() {
     <React.Fragment>
       <ImageBackground
         source={require("@/assets/onboarding/bg-blobs.png")}
-        style={{ backgroundColor: "#131314", position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
+        style={{ backgroundColor: palette.bg, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
       />
 
       <SafeView safeAreaClassNames="bg-transparent" containerClassNames="grow z-[1]" containerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
@@ -65,8 +67,8 @@ export default function Survey() {
 
           <React.Fragment>
             <View className="flex flex-col gap-y-4 justify-center items-center">
-              <Text className="text-white text-4xl font-bold text-center">{t('onboarding.survey.title')}</Text>
-              <Text className="text-white/60 text-xl text-center">
+              <Text className="text-white light:text-[#0E0F0F] text-4xl font-bold text-center">{t('onboarding.survey.title')}</Text>
+              <Text className="text-white/60 light:text-[#6F6F71] text-xl text-center">
                 {t('onboarding.survey.description')}
               </Text>
             </View>
@@ -100,17 +102,18 @@ export default function Survey() {
 };
 
 function SurveyOption({ title, onPress, disabled, isActive }: { title: string, onPress: () => void, disabled: boolean, isActive: boolean }) {
+  const isLight = useIsLightMode();
   return (
     <TouchableOpacity
       activeOpacity={0.8}
-      style={{ width: '90%', maxWidth: 380, maxHeight: 60, padding: 17, backgroundColor: isActive ? '#7cd4fd65' : 'rgba(255,255,255, 0.08)' }}
+      style={{ width: '90%', maxWidth: 380, maxHeight: 60, padding: 17, backgroundColor: isActive ? '#7cd4fd65' : isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255, 0.08)' }}
       className={`flex flex-row rounded-lg gap-x-4 items-center ${!disabled ? 'disabled:opacity-50' : ''}`}
       disabled={!!disabled}
       onPress={onPress}
     >
       <View className="flex flex-col gap-y-1">
         <View className="flex flex-row gap-x-2 items-center">
-          <Text className="text-white text-xl font-bold">{title}</Text>
+          <Text className="text-white light:text-[#0E0F0F] text-xl font-bold">{title}</Text>
         </View>
       </View>
     </TouchableOpacity>

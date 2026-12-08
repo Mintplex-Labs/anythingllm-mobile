@@ -5,14 +5,32 @@ import Video from 'react-native-video';
 import { ArrowRight, Pause, Play, X } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { type HighlightCard, type HighlightMedia, type HighlightsDeck } from '@/utils/highlights';
+import usePalette, { useAppColorScheme } from '@/hooks/usePalette';
 
 const COLORS = {
-  page: '#0E0F0F',
-  card: '#1B1B1E',
-  muted: '#9F9FA0',
-  accent: '#B2DDFF',
-  dotIdle: 'rgba(255,255,255,0.25)',
+  dark: {
+    page: '#0E0F0F',
+    card: '#1B1B1E',
+    muted: '#9F9FA0',
+    /** Fill of the primary button, behind dark text */
+    accent: '#B2DDFF',
+    /** Accent as text and the current page dot */
+    accentText: '#B2DDFF',
+    dotIdle: 'rgba(255,255,255,0.25)',
+  },
+  light: {
+    page: '#FFFFFF',
+    card: '#EDF2FA',
+    muted: '#6F6F71',
+    accent: '#B2DDFF',
+    accentText: '#0284C7',
+    dotIdle: 'rgba(0,0,0,0.2)',
+  },
 };
+
+function useHighlightColors() {
+  return COLORS[useAppColorScheme()];
+}
 
 /**
  * Swipeable pager of highlight cards. Each card has a media slot (video or image, both remote)
@@ -37,6 +55,8 @@ export default function HighlightsCarousel({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const palette = usePalette();
+  const colors = useHighlightColors();
   const listRef = useRef<FlatList<HighlightCard>>(null);
   const [index, setIndex] = useState(0);
   const cards = deck?.cards ?? [];
@@ -59,12 +79,12 @@ export default function HighlightsCarousel({
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: COLORS.page, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
+      <View style={{ flex: 1, backgroundColor: colors.page, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
         {/* Header */}
         <View className="flex flex-row items-center justify-between" style={{ paddingHorizontal: 20, marginBottom: 8 }}>
-          <Text className="text-white text-lg font-semibold">{t(deck.title)}</Text>
+          <Text className="text-white light:text-[#0E0F0F] text-lg font-semibold">{t(deck.title)}</Text>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel={t('common.close')}>
-            <X size={22} color="#FFF" />
+            <X size={22} color={palette.icon} />
           </TouchableOpacity>
         </View>
 
@@ -89,14 +109,14 @@ export default function HighlightsCarousel({
         <View style={{ paddingHorizontal: 20, gap: 18 }}>
           <View className="flex flex-row items-center justify-center" style={{ gap: 6 }}>
             {cards.map((card, i) => (
-              <View key={card.id} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? COLORS.accent : COLORS.dotIdle }} />
+              <View key={card.id} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? colors.accentText : colors.dotIdle }} />
             ))}
           </View>
           <TouchableOpacity
             onPress={goNext}
             activeOpacity={0.8}
             className="flex flex-row items-center justify-center rounded-lg"
-            style={{ backgroundColor: COLORS.accent, paddingVertical: 14, gap: 8 }}>
+            style={{ backgroundColor: colors.accent, paddingVertical: 14, gap: 8 }}>
             <Text style={{ color: '#0E0F0F' }} className="text-lg font-semibold">{last ? t('common.done') : t('common.next')}</Text>
             {!last && <ArrowRight size={18} color="#0E0F0F" weight="bold" />}
           </TouchableOpacity>
@@ -109,6 +129,7 @@ export default function HighlightsCarousel({
 function HighlightPage({ card, active, onCta }: { card: HighlightCard; active: boolean; onCta: (cta: NonNullable<HighlightCard['cta']>) => void }) {
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
+  const colors = useHighlightColors();
   return (
     <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 8, gap: 18 }}>
       {card.media && (
@@ -117,12 +138,12 @@ function HighlightPage({ card, active, onCta }: { card: HighlightCard; active: b
         </View>
       )}
       <View style={{ gap: 8, flexGrow: card.media ? 0 : 1, justifyContent: card.media ? 'flex-start' : 'center' }}>
-        <Text className="text-white text-2xl font-bold">{t(card.title)}</Text>
-        <Text style={{ color: COLORS.muted, lineHeight: 22 }} className="text-base">{t(card.body)}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-2xl font-bold">{t(card.title)}</Text>
+        <Text style={{ color: colors.muted, lineHeight: 22 }} className="text-base">{t(card.body)}</Text>
         {card.cta && (
           <TouchableOpacity onPress={() => onCta(card.cta!)} activeOpacity={0.7} style={{ marginTop: 6, alignSelf: 'flex-start' }} className="flex flex-row items-center" >
-            <Text style={{ color: COLORS.accent }} className="text-base font-medium">{t(card.cta.label)}</Text>
-            <ArrowRight size={16} color={COLORS.accent} style={{ marginLeft: 4 }} />
+            <Text style={{ color: colors.accentText }} className="text-base font-medium">{t(card.cta.label)}</Text>
+            <ArrowRight size={16} color={colors.accentText} style={{ marginLeft: 4 }} />
           </TouchableOpacity>
         )}
       </View>
@@ -140,12 +161,13 @@ export function HighlightMediaView({ media, active, maxWidth, maxHeight }: { med
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [paused, setPaused] = useState(false);
+  const colors = useHighlightColors();
 
   // Fit the media's aspect ratio inside the slot
   let w = maxWidth;
   let h = w / media.aspectRatio;
   if (h > maxHeight) { h = maxHeight; w = h * media.aspectRatio; }
-  const frame = { width: w, height: h, borderRadius: 16, overflow: 'hidden' as const, backgroundColor: COLORS.card };
+  const frame = { width: w, height: h, borderRadius: 16, overflow: 'hidden' as const, backgroundColor: colors.card };
 
   useEffect(() => { if (active) setPaused(false); }, [active]);
 
@@ -193,9 +215,10 @@ export function HighlightMediaView({ media, active, maxWidth, maxHeight }: { med
 }
 
 function Spinner() {
+  const colors = useHighlightColors();
   return (
     <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
-      <ActivityIndicator size="small" color={COLORS.muted} />
+      <ActivityIndicator size="small" color={colors.muted} />
     </View>
   );
 }

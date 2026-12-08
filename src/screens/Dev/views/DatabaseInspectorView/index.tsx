@@ -5,7 +5,7 @@ import { ArrowsClockwise, CaretLeft, CaretRight } from 'phosphor-react-native';
 import { database, databaseTables } from '@/database';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import { showToast } from '@/utils/Notification';
-import { Button, Card, DEV_COLORS, DevHeader, Pill, Row, Section } from '../../components';
+import { Button, Card, DevHeader, Pill, Row, Section, useDevColors } from '../../components';
 
 type RawRecord = { id: string; [key: string]: any };
 type CollectionData = { [collection: string]: RawRecord[] };
@@ -32,6 +32,7 @@ function formatValue(value: unknown): string {
 
 export default function DatabaseInspectorView({ onExit }: { onExit: () => void }) {
   const insets = useSafeAreaInsets();
+  const colors = useDevColors();
   const [data, setData] = useState<CollectionData>({});
   const [loading, setLoading] = useState(false);
   const [collection, setCollection] = useState<string | null>(null);
@@ -86,7 +87,7 @@ export default function DatabaseInspectorView({ onExit }: { onExit: () => void }
 
   const title = record ? 'Record' : collection ?? 'Database';
   const headerRight = record ? (
-    <Text style={{ color: DEV_COLORS.muted }} className="text-sm">
+    <Text style={{ color: colors.muted }} className="text-sm">
       {recordIndex + 1} of {records.length}
     </Text>
   ) : (
@@ -97,7 +98,7 @@ export default function DatabaseInspectorView({ onExit }: { onExit: () => void }
         await loadAll();
         showToast('Collections refreshed', 'short');
       }}>
-      <ArrowsClockwise size={22} color="#FFF" style={{ opacity: loading ? 0.4 : 1 }} />
+      <ArrowsClockwise size={22} color={colors.icon} style={{ opacity: loading ? 0.4 : 1 }} />
     </TouchableOpacity>
   );
 
@@ -134,7 +135,7 @@ export default function DatabaseInspectorView({ onExit }: { onExit: () => void }
           <Section title={`${records.length} record${records.length === 1 ? '' : 's'}`}>
             <Card>
               {records.length === 0 ? (
-                <Text style={{ color: DEV_COLORS.muted }} className="text-base text-center py-2">
+                <Text style={{ color: colors.muted }} className="text-base text-center py-2">
                   No records in this collection
                 </Text>
               ) : (
@@ -162,13 +163,13 @@ export default function DatabaseInspectorView({ onExit }: { onExit: () => void }
                     style={{
                       gap: 4,
                       borderBottomWidth: index !== all.length - 1 ? 1 : 0,
-                      borderBottomColor: DEV_COLORS.divider,
+                      borderBottomColor: colors.divider,
                       paddingBottom: index !== all.length - 1 ? 12 : 0,
                     }}>
-                    <Text style={{ color: DEV_COLORS.muted }} className="text-sm uppercase">
+                    <Text style={{ color: colors.muted }} className="text-sm uppercase">
                       {key}
                     </Text>
-                    <Text selectable className="text-white text-sm font-mono">
+                    <Text selectable className="text-white light:text-[#0E0F0F] text-sm font-mono">
                       {formatValue(value)}
                     </Text>
                   </View>
@@ -182,7 +183,7 @@ export default function DatabaseInspectorView({ onExit }: { onExit: () => void }
                 label="Previous"
                 variant="secondary"
                 disabled={!hasPrevious}
-                icon={<CaretLeft size={16} color="#FFF" />}
+                icon={<CaretLeft size={16} color={colors.icon} />}
                 style={{ flex: 1 }}
                 onPress={() => openRecord(records[recordIndex - 1])}
               />
@@ -190,7 +191,7 @@ export default function DatabaseInspectorView({ onExit }: { onExit: () => void }
                 label="Next"
                 variant="secondary"
                 disabled={!hasNext}
-                icon={<CaretRight size={16} color="#FFF" />}
+                icon={<CaretRight size={16} color={colors.icon} />}
                 style={{ flex: 1, flexDirection: 'row-reverse' }}
                 onPress={() => openRecord(records[recordIndex + 1])}
               />

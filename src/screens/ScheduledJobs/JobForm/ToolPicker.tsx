@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import ToolsManager, { TOOL_GROUPS, type ToolGroup, type ToolManagerTool } from '@/utils/ToolsManager';
 import { showToast } from '@/utils/Notification';
-import { Card, JOB_COLORS, SectionLabel } from '../components';
+import { Card, SectionLabel, useJobColors } from '../components';
 
 /**
  * Which tools the job may call. Unlike the chat tools sheet this is per job and independent of
@@ -12,6 +12,7 @@ import { Card, JOB_COLORS, SectionLabel } from '../components';
  */
 export default function ToolPicker({ selected, onChange }: { selected: string[]; onChange: (ids: string[]) => void }) {
     const { t } = useTranslation();
+    const JOB_COLORS = useJobColors();
     const toggle = async (tool: ToolManagerTool) => {
         if (selected.includes(tool.id)) return onChange(selected.filter((id) => id !== tool.id));
         // A run has nobody to answer a permission dialog - ask now, while the user is here.
@@ -31,7 +32,7 @@ export default function ToolPicker({ selected, onChange }: { selected: string[];
         .filter((group) => group.tools.length > 0);
     const renderGroup = (group: ToolGroup & { tools: ToolManagerTool[] }) => (
         <View key={group.id} className="flex flex-col" style={{ gap: 12, paddingTop: 4 }}>
-            <Text className="text-white font-semibold">{group.name}</Text>
+            <Text className="text-white light:text-[#0E0F0F] font-semibold">{group.name}</Text>
             {group.tools.map((tool) => <ToolRow key={tool.id} tool={tool} isOn={selected.includes(tool.id)} onToggle={() => toggle(tool)} />)}
         </View>
     );
@@ -45,7 +46,7 @@ export default function ToolPicker({ selected, onChange }: { selected: string[];
                 {ungrouped.map((tool) => <ToolRow key={tool.id} tool={tool} isOn={selected.includes(tool.id)} onToggle={() => toggle(tool)} />)}
                 {groupsIn('default').map(renderGroup)}
                 <View className="flex flex-col" style={{ gap: 12, paddingTop: 4 }}>
-                    <Text className="text-white font-semibold">{t('scheduled_jobs.tool_picker.app_connections')}</Text>
+                    <Text className="text-white light:text-[#0E0F0F] font-semibold">{t('scheduled_jobs.tool_picker.app_connections')}</Text>
                     {appConnections.map((tool) => <ToolRow key={tool.id} tool={tool} isOn={selected.includes(tool.id)} onToggle={() => toggle(tool)} />)}
                 </View>
                 {groupsIn('appConnections').map(renderGroup)}
@@ -58,6 +59,7 @@ export default function ToolPicker({ selected, onChange }: { selected: string[];
 }
 
 function ToolRow({ tool, isOn, onToggle }: { tool: ToolManagerTool; isOn: boolean; onToggle: () => void }) {
+    const JOB_COLORS = useJobColors();
     return (
         <View className="flex w-full flex-row items-center justify-between">
             <View className="flex flex-col items-start" style={{ flex: 1, paddingRight: 12 }}>

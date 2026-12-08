@@ -6,6 +6,7 @@ import { describeCron } from "@/utils/ScheduledJobs/cron";
 import { navigateWhenReady } from "@/utils/navigationRef";
 import { PATHS } from "@/utils/paths";
 import { useTranslation } from "react-i18next";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * Native port of the desktop `ScheduledJobCreatedCard`: one card per job the assistant created
@@ -24,7 +25,7 @@ export default memo(function ScheduledJobCreatedCards({ actions = [], isLoading 
     );
 });
 
-const COLORS = {
+const DARK_COLORS = {
     /** zinc-800 - same surface as the file download card */
     card: '#27272A',
     iconChip: '#3F3F46',
@@ -33,8 +34,17 @@ const COLORS = {
     accent: '#84CAFF',
 } as const;
 
+const LIGHT_COLORS: Record<keyof typeof DARK_COLORS, string> = {
+    card: '#EDF2FA',
+    iconChip: '#E2E7EE',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    accent: '#0284C7',
+};
+
 function ScheduledJobCreatedCard({ action }: { action: IScheduledJobCreatedAction }) {
     const { t } = useTranslation();
+    const COLORS = useIsLightMode() ? LIGHT_COLORS : DARK_COLORS;
     const { jobUuid, jobName, schedule } = action.action;
     const open = () => navigateWhenReady(PATHS.scheduled_jobs, { jobUuid });
     return (

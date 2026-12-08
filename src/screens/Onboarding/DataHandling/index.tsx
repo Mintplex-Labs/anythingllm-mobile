@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Telemetry from "@/utils/Telemetry";
 import ToolReranker from "@/utils/ToolsManager/toolReranker";
 import { useTranslation } from "react-i18next";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 export default function DataHandling() {
   const { t } = useTranslation();
@@ -19,6 +20,8 @@ export default function DataHandling() {
   const { isLoading } = useLlmPreference();
   const [isOnboarding, setIsOnboarding] = useState(false);
   const insets = useSafeAreaInsets();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
 
   const onContinue = async () => {
     setIsOnboarding(true);
@@ -50,7 +53,7 @@ export default function DataHandling() {
   if (isLoading) {
     return (
       <SafeView scrollable={false} containerClassNames='flex h-[100vh] justify-center items-center'>
-        <ActivityIndicator size="large" animating={true} color="#fff" />
+        <ActivityIndicator size="large" animating={true} color={palette.icon} />
       </SafeView>
     )
   }
@@ -60,15 +63,15 @@ export default function DataHandling() {
       <React.Fragment>
         <ImageBackground
           source={require("@/assets/onboarding/bg-blobs.png")}
-          style={{ backgroundColor: "#131314", position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
+          style={{ backgroundColor: palette.bg, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
         />
 
         <SafeView scrollable={false} safeAreaClassNames="bg-transparent" containerClassNames="h-full z-[1]" containerStyle={{ paddingTop: insets.top + 20 }}>
           <View className="flex flex-col gap-y-1 items-center my-auto">
-            <Image source={require('@/assets/logo/anything-llm.png')} resizeMode="contain" className="w-[70vw]" />
+            <Image source={require('@/assets/logo/anything-llm.png')} resizeMode="contain" className="w-[70vw]" style={{ tintColor: isLight ? palette.icon : undefined }} />
             <View className="flex flex-row gap-x-2 items-center -mt-8">
-              <ActivityIndicator size="small" animating={true} color="#fff" />
-              <Text className="text-white text-xl text-center animate-pulse">{t('onboarding.data_handling.setting_up')}</Text>
+              <ActivityIndicator size="small" animating={true} color={palette.icon} />
+              <Text className="text-white light:text-[#0E0F0F] text-xl text-center animate-pulse">{t('onboarding.data_handling.setting_up')}</Text>
             </View>
           </View>
         </SafeView >
@@ -80,7 +83,7 @@ export default function DataHandling() {
     <React.Fragment>
       <ImageBackground
         source={require("@/assets/onboarding/bg-blobs.png")}
-        style={{ backgroundColor: "#131314", position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
+        style={{ backgroundColor: palette.bg, position: "absolute", top: 0, left: 0, width: "100%", height: "100%", zIndex: 0 }}
       />
 
       <SafeView safeAreaClassNames="bg-transparent" containerClassNames="grow z-[1]" containerStyle={{ paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
@@ -89,8 +92,8 @@ export default function DataHandling() {
 
           <React.Fragment>
             <View className="flex flex-col gap-y-4 justify-center items-center">
-              <Text className="text-white text-4xl font-bold text-center">{t('onboarding.data_handling.title')}</Text>
-              <Text className="text-white/60 text-xl text-center">
+              <Text className="text-white light:text-[#0E0F0F] text-4xl font-bold text-center">{t('onboarding.data_handling.title')}</Text>
+              <Text className="text-white/60 light:text-[#6F6F71] text-xl text-center">
                 {t('onboarding.data_handling.description')}
               </Text>
             </View>
@@ -99,17 +102,17 @@ export default function DataHandling() {
               <PrivacyItem
                 name={t('onboarding.data_handling.local_chats_title')}
                 description={t('onboarding.data_handling.local_chats_description')}
-                image={<Image source={require('@/assets/logo/anything-llm-infinity.png')} className="w-[34px] h-[34px]" resizeMode="contain" />}
+                image={<Image source={require('@/assets/logo/anything-llm-infinity.png')} className="w-[34px] h-[34px]" style={{ tintColor: isLight ? palette.icon : undefined }} resizeMode="contain" />}
               />
               <PrivacyItem
                 name={t('onboarding.data_handling.embedding_title')}
                 description={t('onboarding.data_handling.embedding_description')}
-                Icon={<FileDashed size={34} color="#FFF" />}
+                Icon={<FileDashed size={34} color={palette.icon} />}
               />
               <PrivacyItem
                 name={t('onboarding.data_handling.agents_title')}
                 description={t('onboarding.data_handling.agents_description')}
-                Icon={<Sparkle size={34} color="#FFF" />}
+                Icon={<Sparkle size={34} color={palette.icon} />}
               />
             </View>
 
@@ -138,8 +141,8 @@ function PrivacyItem({ name, description, image, Icon }: { name: string, descrip
         {Icon && Icon}
       </View>
       <View className="flex flex-col gap-y-1 max-w-[80%] word-break-all">
-        <Text className="text-white text-xl font-bold word-break-all">{name}</Text>
-        <Text className="text-white/60 text-sm">{description}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-xl font-bold word-break-all">{name}</Text>
+        <Text className="text-white/60 light:text-[#6F6F71] text-sm">{description}</Text>
       </View>
     </TouchableOpacity>
   )

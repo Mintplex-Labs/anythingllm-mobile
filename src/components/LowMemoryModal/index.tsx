@@ -1,10 +1,24 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Warning } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { describeLowMemory, LowMemoryStatus } from '@/utils/models/lowMemory';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import type { Palette } from '@/utils/palette';
 
 export const LOW_MEMORY_COLOR = '#FBBF24';
+
+/** The low memory warning color for the color scheme on screen. */
+export function useLowMemoryColor() {
+  const palette = usePalette();
+  return useIsLightMode() ? palette.warning : LOW_MEMORY_COLOR;
+}
+
+function useStyles() {
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  return useMemo(() => createStyles(palette, isLight), [palette, isLight]);
+}
 
 /**
  * Explains that the on-device model is short on free RAM. Used as the model chip's popover
@@ -25,6 +39,8 @@ export default function LowMemoryModal({
   onConfirm?: () => void;
 }) {
   const { t } = useTranslation();
+  const styles = useStyles();
+  const lowMemoryColor = useLowMemoryColor();
   if (!status) return null;
   const { title, advice, stats } = describeLowMemory(status);
 
@@ -34,7 +50,7 @@ export default function LowMemoryModal({
         <Pressable style={styles.card} onPress={e => e.stopPropagation()}>
           <View style={styles.header}>
             <View style={styles.iconBadge}>
-              <Warning size={18} color={LOW_MEMORY_COLOR} weight="bold" />
+              <Warning size={18} color={lowMemoryColor} weight="bold" />
             </View>
             <Text style={styles.title}>{title}</Text>
           </View>
@@ -72,15 +88,17 @@ export default function LowMemoryModal({
 }
 
 function MemoryStat({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
+  const styles = useStyles();
+  const lowMemoryColor = useLowMemoryColor();
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel} numberOfLines={1}>{label}</Text>
-      <Text style={[styles.statValue, highlight && { color: LOW_MEMORY_COLOR }]} numberOfLines={1}>{value}</Text>
+      <Text style={[styles.statValue, highlight && { color: lowMemoryColor }]} numberOfLines={1}>{value}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (palette: Palette, isLight: boolean) => StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.65)',
@@ -91,7 +109,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: '#1B1B1E',
+    backgroundColor: palette.surface,
     borderRadius: 16,
     padding: 20,
     gap: 16,
@@ -105,31 +123,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(251,191,36,0.12)',
   },
-  title: { color: '#FFFFFF', fontSize: 17, fontWeight: '600' },
+  title: { color: palette.text, fontSize: 17, fontWeight: '600' },
   stats: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#27282A',
+    backgroundColor: palette.surfaceRaised,
     borderRadius: 12,
     paddingVertical: 12,
   },
   stat: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 4 },
-  statDivider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.12)' },
-  statLabel: { color: '#9F9FA0', fontSize: 12 },
-  statValue: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
-  body: { color: '#C4C4C7', fontSize: 14, lineHeight: 21 },
+  statDivider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch', backgroundColor: isLight ? palette.borderSubtle : 'rgba(255,255,255,0.12)' },
+  statLabel: { color: palette.textSecondary, fontSize: 12 },
+  statValue: { color: palette.text, fontSize: 15, fontWeight: '600' },
+  body: { color: isLight ? '#3F3F46' : '#C4C4C7', fontSize: 14, lineHeight: 21 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   button: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: palette.overlay,
     borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 9,
   },
-  buttonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
+  buttonText: { color: palette.text, fontSize: 14, fontWeight: '500' },
   secondaryButton: {
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
-  secondaryButtonText: { color: '#9F9FA0', fontSize: 14, fontWeight: '500' },
+  secondaryButtonText: { color: palette.textSecondary, fontSize: 14, fontWeight: '500' },
 });

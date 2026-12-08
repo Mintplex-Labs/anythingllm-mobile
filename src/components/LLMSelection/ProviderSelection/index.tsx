@@ -16,6 +16,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import { useTranslation } from 'react-i18next';
 import ExperimentalBadge from '@/components/LLMSelection/ExperimentalBadge';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 
 export default function ProviderSelection({
   selection,
@@ -31,6 +32,8 @@ export default function ProviderSelection({
   cachedProviders?: string[];
 }) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef(null);
   const bottomSheetRef = useRef<BottomSheetModal>(null);
@@ -77,8 +80,8 @@ export default function ProviderSelection({
     <View>
       <View className="relative">
         <TouchableOpacity
-          style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', height: 68, width: '100%' }}
-          className="flex-row items-center justify-between px-4 py-[14px] rounded-lg"
+          style={{ height: 68, width: '100%' }}
+          className="flex-row items-center justify-between px-4 py-[14px] rounded-lg bg-white/10 light:bg-black/10"
           onPress={() => bottomSheetRef.current?.present()}>
           <View className="flex-row items-center flex-1" style={{ gap: 8 }}>
             <Image
@@ -86,12 +89,12 @@ export default function ProviderSelection({
               style={{ width: 38, height: 38 }}
               className="rounded-lg mr-1"
             />
-            <Text className="text-white text-lg flex-shrink" numberOfLines={1}>
+            <Text className="text-white light:text-[#0E0F0F] text-lg flex-shrink" numberOfLines={1}>
               {selectedProviderObject.name}
             </Text>
             {selectedProviderObject.experimental && <ExperimentalBadge />}
           </View>
-          <CaretDown size={18} color="#FFF" weight="bold" />
+          <CaretDown size={18} color={palette.icon} weight="bold" />
         </TouchableOpacity>
 
         <BottomSheetModal
@@ -100,46 +103,46 @@ export default function ProviderSelection({
           snapPoints={['60%', '95%']}
           enableDynamicSizing={false}
           backdropComponent={renderBackdrop}
-          backgroundStyle={{ backgroundColor: '#1B1B1E' }}
+          backgroundStyle={{ backgroundColor: palette.surface }}
           handleIndicatorStyle={{
-            backgroundColor: '#9F9FA0',
+            backgroundColor: palette.iconSecondary,
             width: 45,
             margin: 10,
           }}>
           {/* BottomSheetScrollView (not a plain ScrollView) so the list scrolls instead of dragging the sheet */}
           <BottomSheetScrollView
-            className="flex-1 bg-[#1B1B1E]"
+            className="flex-1 bg-[#1B1B1E] light:bg-[#EDF2FA]"
             contentContainerStyle={{ paddingBottom: 100 }}
             keyboardShouldPersistTaps="handled">
-            <Text className="text-white text-lg font-semibold py-4 text-center">
+            <Text className="text-white light:text-[#0E0F0F] text-lg font-semibold py-4 text-center">
               {t('llm_selection.choose_provider')}
             </Text>
-            <View className="flex flex-row items-center mx-4 bg-[#27282A] rounded-lg px-4">
-              <MagnifyingGlass size={20} weight="bold" color="white" />
+            <View className="flex flex-row items-center mx-4 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
+              <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
               <TextInput
                 ref={searchInputRef}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder={t('common.search')}
-                placeholderTextColor="#9F9FA0"
-                className="flex-1 h-[38px] ml-2 text-white"
+                placeholderTextColor={palette.placeholder}
+                className="flex-1 h-[38px] ml-2 text-white light:text-[#0E0F0F]"
                 scrollEnabled={false}
               />
               {searchQuery.length > 0 && (
                 <TouchableOpacity onPress={() => setSearchQuery('')}>
-                  <X size={20} color="white" />
+                  <X size={20} color={palette.icon} />
                 </TouchableOpacity>
               )}
             </View>
             <View className="px-4 py-2" style={{ gap: 10 }}>
               {!hasResults && (
-                <Text className="text-white text-center pt-4">
+                <Text className="text-white light:text-[#0E0F0F] text-center pt-4">
                   {t('llm_selection.no_providers_found', { query: searchQuery })}
                 </Text>
               )}
               {providerSections.map(section => (
                 <View key={section.title} style={{ gap: 10 }}>
-                  <Text className="text-[#9F9FA0] text-xs uppercase font-semibold px-2 pt-2">
+                  <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs uppercase font-semibold px-2 pt-2">
                     {t(section.title)}
                   </Text>
                   {section.providers.map(provider => (
@@ -156,16 +159,16 @@ export default function ProviderSelection({
                         />
                         <View className="ml-4 flex-1">
                           <View className="flex flex-row items-center" style={{ gap: 6 }}>
-                            <Text className="text-white text-lg">
+                            <Text className="text-white light:text-[#0E0F0F] text-lg">
                               {provider.name}
                             </Text>
                             {provider.experimental && <ExperimentalBadge />}
                             {cachedProviders.includes(provider.value) && (
-                              <CheckCircle size={16} color="#22C55E" />
+                              <CheckCircle size={16} color={isLight ? '#039855' : '#22C55E'} />
                             )}
                           </View>
                           {provider.description && (
-                            <Text className="text-[#9F9FA0] text-sm">
+                            <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-sm">
                               {t(provider.description)}
                             </Text>
                           )}
@@ -174,10 +177,10 @@ export default function ProviderSelection({
                       <View className="flex flex-row items-center justify-center">
                         {selection.provider === provider.value ? (
                           <View className="relative">
-                            <Circle size={24} color="#FFF" />
+                            <Circle size={24} color={palette.icon} />
                             <Circle
                               size={16}
-                              color="#36bffa"
+                              color={isLight ? '#0284C7' : '#36bffa'}
                               weight="fill"
                               style={{
                                 position: 'absolute',
@@ -187,7 +190,7 @@ export default function ProviderSelection({
                             />
                           </View>
                         ) : (
-                          <Circle size={24} color="#888" />
+                          <Circle size={24} color={isLight ? '#6F6F71' : '#888'} />
                         )}
                       </View>
                     </TouchableOpacity>

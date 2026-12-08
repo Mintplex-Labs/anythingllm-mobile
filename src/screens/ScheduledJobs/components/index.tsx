@@ -5,33 +5,80 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type ScheduledJobRunStatus } from '@/database/models/ScheduledJobRun';
 import { useTranslation } from 'react-i18next';
 import i18n, { tKey } from '@/i18n';
+import { useIsLightMode } from '@/hooks/usePalette';
 
 /** Palette shared by the scheduled jobs screens - matches the user settings screens */
-export const JOB_COLORS = {
+const DARK_JOB_COLORS = {
     page: '#0E0F0F',
     card: '#1B1B1E',
     row: '#27282A',
+    /** Hairline between rows inside a card */
+    divider: '#27282A',
     chip: '#3f3f42',
+    /** Unselected chip and in-progress pill */
+    chipIdle: 'rgba(255,255,255,0.08)',
+    /** Selected chip and primary button fill, and the text on it */
+    inverse: '#FFFFFF',
+    onInverse: '#0E0F0F',
+    secondaryButton: 'rgba(255,255,255,0.1)',
+    /** Faint panel behind the schedule summary */
+    subtle: 'rgba(255,255,255,0.05)',
     text: '#FFFFFF',
     muted: '#9F9FA0',
+    placeholder: 'rgba(255,255,255,0.4)',
     accent: '#84CAFF',
     success: '#46C08A',
+    successBackground: 'rgba(70,192,138,0.15)',
     danger: '#F97066',
     warning: '#FDB022',
+    warningBackground: 'rgba(253,176,34,0.12)',
+    warningBorder: 'rgba(253,176,34,0.4)',
     dangerBackground: 'rgba(122,39,26,0.2)',
-} as const;
+};
+
+export type JobColors = typeof DARK_JOB_COLORS;
+
+const LIGHT_JOB_COLORS: JobColors = {
+    page: '#FFFFFF',
+    card: '#EDF2FA',
+    row: '#E2E7EE',
+    divider: '#D3D4D4',
+    chip: '#D3D9E2',
+    chipIdle: 'rgba(0,0,0,0.08)',
+    inverse: '#0E0F0F',
+    onInverse: '#FFFFFF',
+    secondaryButton: 'rgba(0,0,0,0.08)',
+    subtle: 'rgba(0,0,0,0.04)',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    placeholder: '#9CA3AF',
+    accent: '#0284C7',
+    success: '#039855',
+    successBackground: '#DCFAE6',
+    danger: '#D92D20',
+    warning: '#B54708',
+    warningBackground: '#FFFAEB',
+    warningBorder: '#FEC84B',
+    dangerBackground: '#FEE4E2',
+};
+
+/** The scheduled jobs palette for the color scheme on screen */
+export function useJobColors(): JobColors {
+    return useIsLightMode() ? LIGHT_JOB_COLORS : DARK_JOB_COLORS;
+}
 
 /** Centered title with a back arrow on the left and an optional action on the right (settings screen header) */
 export function ScreenHeader({ title, subtitle, onBack, right }: { title: string; subtitle?: string; onBack: () => void; right?: React.ReactNode }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const JOB_COLORS = useJobColors();
     return (
         <View style={{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 16 }} className="w-full flex flex-row items-center justify-center relative">
             <TouchableOpacity onPress={onBack} className="absolute left-0 flex flex-row items-center gap-2" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel={t('common.back')}>
-                <ArrowLeft size={24} color="#FFF" weight="bold" />
+                <ArrowLeft size={24} color={JOB_COLORS.text} weight="bold" />
             </TouchableOpacity>
             <View className="flex flex-col items-center" style={{ maxWidth: '70%' }}>
-                <Text numberOfLines={1} ellipsizeMode="middle" className="text-white text-lg font-medium">{title}</Text>
+                <Text numberOfLines={1} ellipsizeMode="middle" className="text-white light:text-[#0E0F0F] text-lg font-medium">{title}</Text>
                 {!!subtitle && <Text numberOfLines={1} ellipsizeMode="tail" style={{ color: JOB_COLORS.muted }} className="text-sm">{subtitle}</Text>}
             </View>
             {right !== undefined && <View className="absolute right-0 flex flex-row items-center">{right}</View>}
@@ -41,6 +88,7 @@ export function ScreenHeader({ title, subtitle, onBack, right }: { title: string
 
 /** Uppercase muted section label */
 export function SectionLabel({ children, trailing }: { children: React.ReactNode; trailing?: React.ReactNode }) {
+    const JOB_COLORS = useJobColors();
     return (
         <View className="flex flex-row items-end justify-between">
             <Text style={{ color: JOB_COLORS.muted }} className="text-sm uppercase">{children}</Text>
@@ -51,6 +99,7 @@ export function SectionLabel({ children, trailing }: { children: React.ReactNode
 
 /** Dark rounded container the settings screens use for grouped rows */
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+    const JOB_COLORS = useJobColors();
     return (
         <View className="flex flex-col" style={[{ backgroundColor: JOB_COLORS.card, padding: 14, gap: 12, borderRadius: 8 }, style]}>
             {children}
@@ -61,11 +110,13 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
 /** Small accent dot marking something the user has not seen yet */
 export function UnreadDot({ size = 8, style }: { size?: number; style?: StyleProp<ViewStyle> }) {
     const { t } = useTranslation();
+    const JOB_COLORS = useJobColors();
     return <View accessibilityLabel={t('scheduled_jobs.unseen')} style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: JOB_COLORS.accent }, style]} />;
 }
 
 /** Selectable pill - used for frequency, weekday and time choices */
 export function Chip({ label, selected, onPress, disabled = false, style }: { label: string; selected: boolean; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle> }) {
+    const JOB_COLORS = useJobColors();
     return (
         <TouchableOpacity
             onPress={onPress}
@@ -76,10 +127,10 @@ export function Chip({ label, selected, onPress, disabled = false, style }: { la
                 paddingHorizontal: 14,
                 paddingVertical: 8,
                 borderRadius: 999,
-                backgroundColor: selected ? '#FFFFFF' : 'rgba(255,255,255,0.08)',
+                backgroundColor: selected ? JOB_COLORS.inverse : JOB_COLORS.chipIdle,
                 opacity: disabled ? 0.4 : 1,
             }, style]}>
-            <Text style={{ color: selected ? '#0E0F0F' : JOB_COLORS.text }} className="text-sm font-medium">{label}</Text>
+            <Text style={{ color: selected ? JOB_COLORS.onInverse : JOB_COLORS.text }} className="text-sm font-medium">{label}</Text>
         </TouchableOpacity>
     );
 }
@@ -93,8 +144,9 @@ export function ActionButton({ title, onPress, tone = 'primary', disabled = fals
     loading?: boolean;
     icon?: React.ReactNode;
 }) {
-    const background = tone === 'primary' ? '#FFFFFF' : tone === 'danger' ? JOB_COLORS.dangerBackground : 'rgba(255,255,255,0.1)';
-    const color = tone === 'primary' ? '#0E0F0F' : tone === 'danger' ? JOB_COLORS.danger : '#FFFFFF';
+    const JOB_COLORS = useJobColors();
+    const background = tone === 'primary' ? JOB_COLORS.inverse : tone === 'danger' ? JOB_COLORS.dangerBackground : JOB_COLORS.secondaryButton;
+    const color = tone === 'primary' ? JOB_COLORS.onInverse : tone === 'danger' ? JOB_COLORS.danger : JOB_COLORS.text;
     return (
         <TouchableOpacity
             onPress={onPress}
@@ -118,7 +170,7 @@ export const RUN_STATUS_LABELS: Record<ScheduledJobRunStatus, string> = {
     cancelled: tKey('scheduled_jobs.status.stopped'),
 };
 
-export function runStatusColor(status: ScheduledJobRunStatus): string {
+export function runStatusColor(status: ScheduledJobRunStatus, JOB_COLORS: JobColors): string {
     switch (status) {
         case 'completed': return JOB_COLORS.success;
         case 'failed': return JOB_COLORS.danger;
@@ -133,11 +185,12 @@ export function runStatusColor(status: ScheduledJobRunStatus): string {
 /** Status word colored by outcome, with a spinner while the run is in flight */
 export function RunStatusLabel({ status, size = 'sm' }: { status: ScheduledJobRunStatus; size?: 'sm' | 'md' }) {
     const { t } = useTranslation();
+    const JOB_COLORS = useJobColors();
     const inFlight = status === 'running' || status === 'queued';
     return (
         <View className="flex flex-row items-center" style={{ gap: 6 }}>
-            {inFlight && <ActivityIndicator size="small" color={runStatusColor(status)} style={{ transform: [{ scale: 0.7 }] }} />}
-            <Text style={{ color: runStatusColor(status) }} className={size === 'md' ? 'text-base font-medium' : 'text-sm font-medium'}>
+            {inFlight && <ActivityIndicator size="small" color={runStatusColor(status, JOB_COLORS)} style={{ transform: [{ scale: 0.7 }] }} />}
+            <Text style={{ color: runStatusColor(status, JOB_COLORS) }} className={size === 'md' ? 'text-base font-medium' : 'text-sm font-medium'}>
                 {RUN_STATUS_LABELS[status] ? t(RUN_STATUS_LABELS[status]) : status}
             </Text>
         </View>
@@ -146,8 +199,9 @@ export function RunStatusLabel({ status, size = 'sm' }: { status: ScheduledJobRu
 
 /** Amber notice used when jobs cannot run with the current LLM provider */
 export function NoticeBanner({ title, body, action }: { title: string; body: string; action?: { label: string; onPress: () => void } }) {
+    const JOB_COLORS = useJobColors();
     return (
-        <View style={{ backgroundColor: 'rgba(253,176,34,0.12)', borderColor: 'rgba(253,176,34,0.4)', borderWidth: 1, borderRadius: 8, padding: 14, gap: 6 }}>
+        <View style={{ backgroundColor: JOB_COLORS.warningBackground, borderColor: JOB_COLORS.warningBorder, borderWidth: 1, borderRadius: 8, padding: 14, gap: 6 }}>
             <Text style={{ color: JOB_COLORS.warning }} className="text-base font-semibold">{title}</Text>
             <Text style={{ color: JOB_COLORS.text }} className="text-sm">{body}</Text>
             {action && (

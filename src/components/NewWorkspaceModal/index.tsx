@@ -1,6 +1,7 @@
 import Workspace from '@/database/models/Workspace';
 import WorkspaceThread from '@/database/models/WorkspaceThread';
 import { PATHS } from '@/utils/paths';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +25,8 @@ export default function NewWorkspaceModal({ showing, close }: { showing: boolean
   const inputRef = useRef<TextInput>(null);
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
+  const palette = usePalette();
+  const isLight = useIsLightMode();
 
   useEffect(() => {
     if (!showing) return;
@@ -80,17 +83,17 @@ export default function NewWorkspaceModal({ showing, close }: { showing: boolean
         className="flex-1"
       >
         <Pressable className="flex-1 justify-center items-center bg-black/60 px-6" onPress={handleClose}>
-          <Pressable className="bg-[--hex-gray-10] border border-white/10 rounded-2xl p-6 w-full max-w-[420px]" onPress={() => {}}>
-            <Text className="text-xl font-bold mb-1 text-white">{t('new_workspace.title')}</Text>
-            <Text className="text-sm text-white/60 mb-4">{t('new_workspace.description')}</Text>
+          <Pressable className="bg-[--hex-gray-10] border border-white/10 light:border-black/10 rounded-2xl p-6 w-full max-w-[420px]" onPress={() => {}}>
+            <Text className="text-xl font-bold mb-1 text-white light:text-[#0E0F0F]">{t('new_workspace.title')}</Text>
+            <Text className="text-sm text-white/60 light:text-[#6F6F71] mb-4">{t('new_workspace.description')}</Text>
             <TextInput
               ref={inputRef}
-              className="border border-white/20 bg-white/5 rounded-xl px-4 py-3.5 mb-5 text-base !text-white placeholder:text-white/40"
+              className="border border-white/20 light:border-black/10 bg-white/5 light:bg-black/5 rounded-xl px-4 py-3.5 mb-5 text-base !text-white light:!text-[#0E0F0F] placeholder:text-white/40 light:placeholder:text-[#9CA3AF]"
               style={{ minHeight: 48 }}
               value={name}
               onChangeText={setName}
               placeholder={t('new_workspace.placeholder')}
-              placeholderTextColor="rgba(255,255,255,0.4)"
+              placeholderTextColor={isLight ? palette.placeholder : 'rgba(255,255,255,0.4)'}
               returnKeyType="done"
               onSubmitEditing={handleCreateWorkspace}
               autoCapitalize="words"
@@ -103,15 +106,15 @@ export default function NewWorkspaceModal({ showing, close }: { showing: boolean
                 className="px-5 py-3 rounded-xl bg-transparent"
                 onPress={handleClose}
               >
-                <Text className="text-white/60 text-base">{t('common.cancel')}</Text>
+                <Text className="text-white/60 light:text-[#6F6F71] text-base">{t('common.cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 activeOpacity={0.7}
                 disabled={creating}
-                className={`px-5 py-3 rounded-xl bg-white ${creating ? 'opacity-50' : ''}`}
+                className={`px-5 py-3 rounded-xl bg-white light:bg-[#0E0F0F] ${creating ? 'opacity-50' : ''}`}
                 onPress={handleCreateWorkspace}
               >
-                <Text className="text-black font-semibold text-base">{t('common.create')}</Text>
+                <Text className="text-black light:text-white font-semibold text-base">{t('common.create')}</Text>
               </TouchableOpacity>
             </View>
           </Pressable>

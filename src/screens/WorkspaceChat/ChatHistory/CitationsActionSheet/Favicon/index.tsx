@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
 import { Globe } from "phosphor-react-native";
+import usePalette from "@/hooks/usePalette";
 
 /**
  * Builds a favicon URL for a given page URL using Google's favicon service.
@@ -24,12 +25,14 @@ export function getFaviconUrl(url?: string | null): string | null {
 export default function Favicon({
     url,
     size = 18,
-    fallbackColor = "#7cd4fd",
+    fallbackColor,
 }: {
     url?: string | null;
     size?: number;
+    /** Color of the globe shown without a favicon. Defaults to the accent. */
     fallbackColor?: string;
 }) {
+    const palette = usePalette();
     const faviconUrl = getFaviconUrl(url);
     const [imgError, setImgError] = useState(false);
 
@@ -37,7 +40,7 @@ export default function Favicon({
         setImgError(false);
     }, [url]);
 
-    if (!faviconUrl || imgError) return <Globe size={size} color={fallbackColor} />;
+    if (!faviconUrl || imgError) return <Globe size={size} color={fallbackColor ?? palette.accent} />;
 
     return (
         <View

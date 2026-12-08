@@ -6,9 +6,13 @@ import semver from "semver";
 import AwaitableAlert from "@/components/AwaitableAlert";
 import { PATHS } from "@/utils/paths";
 import { useTranslation } from "react-i18next";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 export default function ApkVersion() {
     const { t } = useTranslation();
+    const palette = usePalette();
+    const isLight = useIsLightMode();
+    const updateColor = isLight ? '#B54708' : '#ffba00';
     const deviceVersion = DeviceInfo.getVersion();
     const [isOnLatestVersion, setIsOnLatestVersion] = useState<boolean>(true);
     const [remoteVersion, setRemoteVersion] = useState<string>(deviceVersion);
@@ -43,11 +47,11 @@ export default function ApkVersion() {
 
     return (
         <View className="flex flex-row items-end justify-between">
-            <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+            <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
                 {t('settings.version.about')}
             </Text>
             {isOnLatestVersion ? (
-                <Text style={{ color: '#888' }} className="text-sm">
+                <Text style={{ color: isLight ? '#6F6F71' : '#888' }} className="text-sm">
                     v{deviceVersion}
                 </Text>
             ) : (
@@ -60,8 +64,8 @@ export default function ApkVersion() {
                             { text: t('common.cancel'), onPress: () => { }, style: 'cancel' },
                         )
                     }}>
-                    <WarningCircle size={14} color="#ffba00" weight="bold" />
-                    <Text style={{ color: '#ffba00' }} className="text-sm">
+                    <WarningCircle size={14} color={updateColor} weight="bold" />
+                    <Text style={{ color: updateColor }} className="text-sm">
                         v{deviceVersion}
                     </Text>
                 </TouchableOpacity>

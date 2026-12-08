@@ -11,6 +11,7 @@ import uiStore from "@/store/UIStore";
 import useKeyboardHeight from "@/hooks/useKeyboardHeight";
 import { ArrowDown } from "phosphor-react-native";
 import { ActivityExpansionProvider } from "./Messages/Assistant/ActivityChain/ExpansionContext";
+import usePalette from "@/hooks/usePalette";
 
 export interface DynamicChatMessage extends Partial<WorkspaceChatType> {
     type?: 'message' | 'error'
@@ -35,6 +36,7 @@ export default function ChatHistory() {
     const programmaticScrollRef = useRef(false);
     const programmaticScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const insets = useSafeAreaInsets();
+    const palette = usePalette();
     // Only the history slice of the handler - typing in the prompt must not re-render the list.
     const { chats, isLoadingChats, canScrollChatHistory, isWorking, fetchChats } = useChatHistoryContext();
     const [refreshing, setRefreshing] = useState(false);
@@ -163,7 +165,7 @@ export default function ChatHistory() {
                         enabled={!isWorking}
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        tintColor="#FFF"
+                        tintColor={palette.icon}
                         colors={["#000"]}
                     />
                 }
@@ -173,9 +175,9 @@ export default function ChatHistory() {
                 <TouchableOpacity
                     onPress={jumpToBottom}
                     style={{ bottom: promptInputContainerHeight + 15 }}
-                    className="absolute self-center border border-white/20 bg-black/50 w-10 h-10 rounded-full justify-center items-center z-10"
+                    className="absolute self-center border border-white/20 bg-black/50 light:border-black/10 light:bg-[#EDF2FA] w-10 h-10 rounded-full justify-center items-center z-10"
                 >
-                    <ArrowDown size={22} color="white" />
+                    <ArrowDown size={22} color={palette.icon} />
                 </TouchableOpacity>
             )}
         </ActivityExpansionProvider>

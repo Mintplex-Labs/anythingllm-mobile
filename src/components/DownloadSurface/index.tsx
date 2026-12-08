@@ -18,6 +18,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Check } from 'phosphor-react-native';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import { hapticOptions } from '@/utils/clipboard';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 
 const FILL_COLORS = ['#1f7a52', '#2ea86f', '#6ce9a6'];
 const SHIMMER_COLORS = ['rgba(255,255,255,0)', 'rgba(255,255,255,0.28)', 'rgba(255,255,255,0)'];
@@ -184,15 +185,21 @@ export function DownloadRing({
   progress,
   size = 40,
   strokeWidth = 3,
-  trackColor = 'rgba(255,255,255,0.12)',
-  color = '#6ce9a6',
+  trackColor: trackColorProp,
+  color: colorProp,
 }: {
   progress: number;
   size?: number;
   strokeWidth?: number;
+  /** Defaults to a faint ring that suits the color scheme */
   trackColor?: string;
+  /** Defaults to the scheme's success green */
   color?: string;
 }) {
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const trackColor = trackColorProp ?? (isLight ? palette.borderSubtle : 'rgba(255,255,255,0.12)');
+  const color = colorProp ?? palette.success;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const done = progress >= 100;
@@ -239,7 +246,7 @@ export function DownloadRing({
         />
       </Svg>
       <Animated.Text
-        style={[{ color: '#ffffff', fontSize: size * 0.26, fontWeight: '600', fontVariant: ['tabular-nums'] }, labelStyle]}
+        style={[{ color: palette.text, fontSize: size * 0.26, fontWeight: '600', fontVariant: ['tabular-nums'] }, labelStyle]}
       >
         {Math.round(Math.min(progress, 100))}
       </Animated.Text>
@@ -277,7 +284,7 @@ export function DownloadStatus({ progress, size = 'sm' }: { progress: number; si
   return (
     <Text
       style={{ fontVariant: ['tabular-nums'] }}
-      className={`text-white font-semibold ${size === 'lg' ? 'text-base' : 'text-xs'} min-w-[36px] text-right`}
+      className={`text-white light:text-[#0E0F0F] font-semibold ${size === 'lg' ? 'text-base' : 'text-xs'} min-w-[36px] text-right`}
     >
       {Math.round(progress)}%
     </Text>

@@ -6,6 +6,7 @@ import { type IAgentAction, type IAppActionAction } from "@/database/models/Work
 import { openAppAction, resolveAppAction, type AppAction, type AppActionKind, type AppActionTarget } from "@/utils/appActions";
 import { showToast } from "@/utils/Notification";
 import Telemetry from "@/utils/Telemetry";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * One card per thing the assistant offered to open in another app this turn (persisted as an
@@ -27,7 +28,7 @@ export default memo(function AppActionCards({ actions = [], isLoading = false }:
     );
 });
 
-const COLORS = {
+const DARK_COLORS = {
     /** zinc-800 - same surface as the other chat cards */
     card: '#27272A',
     iconChip: '#3F3F46',
@@ -35,9 +36,21 @@ const COLORS = {
     muted: '#A1A1AA',
     /** Same blue as the other chat cards */
     accent: '#84CAFF',
+    /** Fill of the open button, behind dark text */
+    accentFill: '#84CAFF',
     /** zinc-500 - nothing on the phone can open this any more */
     spent: '#71717A',
 } as const;
+
+const LIGHT_COLORS: Record<keyof typeof DARK_COLORS, string> = {
+    card: '#EDF2FA',
+    iconChip: '#E2E7EE',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    accent: '#0284C7',
+    accentFill: '#84CAFF',
+    spent: '#9CA3AF',
+};
 
 /** Shown until the app's own icon is known, and when Android will ask which app to use */
 const KIND_ICONS: Record<AppActionKind, Icon> = {
@@ -51,6 +64,7 @@ const KIND_ICONS: Record<AppActionKind, Icon> = {
 
 function AppActionCard({ action }: { action: AppAction }) {
     const { t } = useTranslation();
+    const COLORS = useIsLightMode() ? LIGHT_COLORS : DARK_COLORS;
     const { kind, query } = action;
     const [target, setTarget] = useState<AppActionTarget | null>(null);
 
@@ -99,7 +113,7 @@ function AppActionCard({ action }: { action: AppAction }) {
                     accessibilityRole="button"
                     accessibilityLabel={t('chat.app_action.open_label', { cta, title })}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    style={{ backgroundColor: COLORS.accent, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
+                    style={{ backgroundColor: COLORS.accentFill, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 }}>
                     <Text style={{ color: '#0B1B2B' }} className="text-sm font-semibold">{cta}</Text>
                 </TouchableOpacity>
             )}

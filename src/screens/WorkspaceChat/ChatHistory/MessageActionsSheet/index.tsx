@@ -8,7 +8,8 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import { ArrowClockwise, Copy, GitBranch, Trash } from 'phosphor-react-native';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
-import { MenuRow, DANGER, MUTED_TEXT, SHEET_BACKGROUND } from '@/components/SheetMenu';
+import { MenuRow } from '@/components/SheetMenu';
+import usePalette from '@/hooks/usePalette';
 import { useChatHandlerContext } from '@/hooks/useChatHandler';
 import WorkspaceThread, { type WorkspaceThreadType } from '@/database/models/WorkspaceThread';
 import WorkspaceChat from '@/database/models/WorkspaceChat';
@@ -35,6 +36,7 @@ const MAX_THREAD_NAME_LENGTH = 100;
 export default function MessageActionsSheet({ workspace, thread }: { workspace: WorkspaceType; thread: WorkspaceThreadType }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const palette = usePalette();
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
@@ -146,15 +148,15 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
       enableDynamicSizing
       enablePanDownToClose
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: SHEET_BACKGROUND }}
-      handleIndicatorStyle={{ backgroundColor: MUTED_TEXT, width: 45, margin: 10 }}
+      backgroundStyle={{ backgroundColor: palette.surface }}
+      handleIndicatorStyle={{ backgroundColor: palette.textSecondary, width: 45, margin: 10 }}
       onDismiss={handleDismiss}>
       <BottomSheetView style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
-        <MenuRow icon={<Copy size={22} color="#FFF" />} title={t('chat.message_actions.copy_title')} description={t('chat.message_actions.copy_description')} onPress={handleCopy} trailing={null} />
+        <MenuRow icon={<Copy size={22} color={palette.icon} />} title={t('chat.message_actions.copy_title')} description={t('chat.message_actions.copy_description')} onPress={handleCopy} trailing={null} />
 
         {focused?.role === 'user' && (
           <MenuRow
-            icon={<ArrowClockwise size={22} color="#FFF" />}
+            icon={<ArrowClockwise size={22} color={palette.icon} />}
             title={t('common.retry')}
             description={cannotRetry ? t('chat.message_actions.retry_wait') : t('chat.message_actions.retry_description')}
             disabled={cannotRetry}
@@ -166,17 +168,17 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
         {focused?.role === 'assistant' && (
           <>
             <MenuRow
-              icon={<GitBranch size={22} color="#FFF" />}
+              icon={<GitBranch size={22} color={palette.icon} />}
               title={t('chat.message_actions.fork_title')}
               description={isRemote ? t('chat.message_actions.fork_remote_unavailable') : t('chat.message_actions.fork_description')}
               disabled={isRemote || forking}
               onPress={handleFork}
-              trailing={forking ? <ActivityIndicator color="#FFF" /> : null}
+              trailing={forking ? <ActivityIndicator color={palette.icon} /> : null}
             />
             <MenuRow
-              icon={<Trash size={22} color={DANGER} />}
+              icon={<Trash size={22} color={palette.danger} />}
               title={t('chat.message_actions.delete_title')}
-              titleColor={DANGER}
+              titleColor={palette.danger}
               description={t('chat.message_actions.delete_description')}
               onPress={handleDelete}
               trailing={null}

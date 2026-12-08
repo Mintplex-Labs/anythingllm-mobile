@@ -18,7 +18,11 @@ import {
   Translate,
   Waveform,
   Wrench,
+  type Icon,
+  CircleHalf,
 } from 'phosphor-react-native';
+import { currentThemePreference } from '@/utils/themePreference';
+import { THEME_OPTIONS } from '../Appearance';
 import { useTranslation } from 'react-i18next';
 import i18n, { LANGUAGES, currentLanguage, tKey } from '@/i18n';
 import { isQuickContextAvailable } from '@/quickContext';
@@ -49,6 +53,7 @@ import ApkVersion from './ApkVersion';
 import DeviceInfo from 'react-native-device-info';
 import { getChangelogForVersion } from '@/utils/changelog';
 import ChangelogModal from '@/components/ChangelogModal';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 
 interface MainViewProps {
   goToPage: (page: IWorkspacePageKey) => void;
@@ -58,7 +63,7 @@ type SupportLink = {
   /** Translation key - resolved with t() when rendered */
   title: string;
   link?: string;
-  icon: React.ReactNode;
+  icon: Icon;
   onPress?: (() => void) | null;
   borderBottom?: boolean;
 }
@@ -77,19 +82,19 @@ const ABOUT_LINKS: SupportLink[] = [
   {
     title: tKey('settings.about.star_github'),
     link: "https://github.com/Mintplex-Labs/Anything-LLM",
-    icon: <GithubLogo size={18} color="#FFF" />,
+    icon: GithubLogo,
   },
   {
     title: tKey('settings.about.join_community'),
     link: 'https://www.reddit.com/r/anythingllm/',
-    icon: <RedditLogo size={18} color="#FFF" />,
+    icon: RedditLogo,
   },
 ]
 
 const UTILITY_LINKS: SupportLink[] = [
   {
     title: tKey('settings.utility.clear_temp_files'),
-    icon: <File size={18} color="#FFF" />,
+    icon: File,
     onPress: async () => {
       // Processed upload text, every file the assistant generated (download cards go to their "missing" state),
       // and any picker/upload scratch files
@@ -103,12 +108,12 @@ const LEGAL_LINKS: SupportLink[] = [
   {
     title: tKey('settings.legal.terms'),
     link: 'https://docs.anythingllm.com/mobile/terms',
-    icon: <FileText size={18} color="#FFF" />,
+    icon: FileText,
   },
   {
     title: tKey('settings.legal.privacy'),
     link: 'https://docs.anythingllm.com/mobile/privacy',
-    icon: <FileLock size={18} color="#FFF" />,
+    icon: FileLock,
   },
 ]
 
@@ -116,6 +121,7 @@ const changelogEntry = getChangelogForVersion(DeviceInfo.getVersion());
 
 export function MainView({ goToPage }: MainViewProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const activeLanguage = LANGUAGES.find(lang => lang.code === currentLanguage());
@@ -182,7 +188,7 @@ export function MainView({ goToPage }: MainViewProps) {
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex-1 flex flex-col"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
         style={{
@@ -194,13 +200,13 @@ export function MainView({ goToPage }: MainViewProps) {
         <TouchableOpacity
           onPress={goBack}
           className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
         <Text
           style={{ maxWidth: '80%' }}
           numberOfLines={1}
           ellipsizeMode="middle"
-          className="text-white text-lg font-medium">
+          className="text-white light:text-[#0E0F0F] text-lg font-medium">
           {t('common.settings')}
         </Text>
       </View>
@@ -218,20 +224,20 @@ export function MainView({ goToPage }: MainViewProps) {
         <View className="w-full flex flex-col" style={{ gap: 24 }}>
           {/* Selected Provider and Model */}
           <View className="w-full flex flex-col" style={{ gap: 12 }}>
-            <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+            <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
               {t('settings.llm_preference.title')}
             </Text>
             <TouchableOpacity
-              style={{ backgroundColor: '#27282A', padding: 14, gap: 20 }}
+              style={{ backgroundColor: palette.surfaceRaised, padding: 14, gap: 20 }}
               className="w-full flex flex-row items-center rounded-lg"
               onPress={() => goToPage('advanced_model_preferences')}>
               <View className="flex flex-row gap-2 items-center">
                 <MonoProviderIcon
                   provider={llmPreferences.provider}
                   size={22}
-                  color="#FFF"
+                  color={palette.icon}
                 />
-                <Text className="text-white text-lg">
+                <Text className="text-white light:text-[#0E0F0F] text-lg">
                   {providerToName(llmPreferences.provider)}
                 </Text>
               </View>
@@ -239,14 +245,14 @@ export function MainView({ goToPage }: MainViewProps) {
                 <Text
                   numberOfLines={1}
                   ellipsizeMode="tail"
-                  style={{ color: '#9F9FA0' }}
+                  style={{ color: palette.textSecondary }}
                   className="text-lg flex-1 text-right">
                   {parsedModelName(llmPreferences.config.model)}
                 </Text>
-                <CaretRight size={18} color="#FFF" />
+                <CaretRight size={18} color={palette.icon} />
               </View>
             </TouchableOpacity>
-            <Text style={{ color: '#9F9FA0' }} className="text-sm">
+            <Text style={{ color: palette.textSecondary }} className="text-sm">
               {t('settings.llm_preference.description')}
             </Text>
           </View>
@@ -254,13 +260,13 @@ export function MainView({ goToPage }: MainViewProps) {
           {/* System-level integrations (Android only for now) - each can be switched off on its own page */}
           {(isQuickContextAvailable() || isAssistantAvailable()) && (
             <View className="w-full flex flex-col" style={{ gap: 12 }}>
-              <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+              <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
                 {t('settings.special_tools.title')}
               </Text>
               <View
                 className="flex flex-col"
                 style={{
-                  backgroundColor: '#1B1B1E',
+                  backgroundColor: palette.surface,
                   padding: 14,
                   gap: 12,
                   borderRadius: 8,
@@ -268,7 +274,7 @@ export function MainView({ goToPage }: MainViewProps) {
                 {isAssistantAvailable() && (
                   <SupportItem
                     title={t('settings.special_tools.assistant')}
-                    icon={<Sparkle size={18} color="#FFF" />}
+                    icon={<Sparkle size={18} color={palette.icon} />}
                     onPress={() => goToPage('assistant')}
                     borderBottom={isQuickContextAvailable()}
 
@@ -277,7 +283,7 @@ export function MainView({ goToPage }: MainViewProps) {
                 {isQuickContextAvailable() && (
                   <SupportItem
                     title={t('settings.special_tools.ask_with_anythingllm')}
-                    icon={<TextAa size={18} color="#FFF" />}
+                    icon={<TextAa size={18} color={palette.icon} />}
                     onPress={() => goToPage('special_tools')}
                     borderBottom={false}
                   />
@@ -292,7 +298,7 @@ export function MainView({ goToPage }: MainViewProps) {
             <View
               className="flex flex-col"
               style={{
-                backgroundColor: '#1B1B1E',
+                backgroundColor: palette.surface,
                 padding: 14,
                 gap: 12,
                 borderRadius: 8,
@@ -300,7 +306,7 @@ export function MainView({ goToPage }: MainViewProps) {
               {changelogEntry && (
                 <SupportItem
                   title={t('settings.about.release_notes', { version: changelogEntry.version })}
-                  icon={<Scroll size={18} color="#FFF" />}
+                  icon={<Scroll size={18} color={palette.icon} />}
                   onPress={() => setChangelogVisible(true)}
                   borderBottom={ABOUT_LINKS.length > 0}
                 />
@@ -311,7 +317,7 @@ export function MainView({ goToPage }: MainViewProps) {
                     key={index}
                     title={t(link.title)}
                     link={link.link}
-                    icon={link.icon}
+                    icon={<link.icon size={18} color={palette.icon} />}
                     onPress={link.onPress}
                     borderBottom={index !== ABOUT_LINKS.length - 1}
                   />
@@ -322,14 +328,14 @@ export function MainView({ goToPage }: MainViewProps) {
 
           <View className="w-full flex flex-col" style={{ gap: 12 }}>
             <View className="flex flex-row items-end justify-between">
-              <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+              <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
                 {t('settings.voice.title')}
               </Text>
             </View>
             <View
               className="flex flex-col"
               style={{
-                backgroundColor: '#1B1B1E',
+                backgroundColor: palette.surface,
                 padding: 14,
                 gap: 12,
                 borderRadius: 8,
@@ -337,7 +343,7 @@ export function MainView({ goToPage }: MainViewProps) {
               {/* Dictation language - follows the device unless picked, independent of the UI language */}
               <SupportItem
                 title={t('settings.language.voice_input_language')}
-                icon={<Microphone size={18} color="#FFF" />}
+                icon={<Microphone size={18} color={palette.icon} />}
                 value={
                   speechLanguage === undefined
                     ? undefined
@@ -352,7 +358,7 @@ export function MainView({ goToPage }: MainViewProps) {
               {Platform.OS === 'android' && (
                 <SupportItem
                   title={t('settings.language.voice_input_engine')}
-                  icon={<Waveform size={18} color="#FFF" />}
+                  icon={<Waveform size={18} color={palette.icon} />}
                   value={speechEngine === undefined ? undefined : speechEngine ?? t('voice_input_engine.automatic')}
                   onPress={() => goToPage('voice_input_engine')}
                   borderBottom={false}
@@ -363,26 +369,26 @@ export function MainView({ goToPage }: MainViewProps) {
 
           <View className="w-full flex flex-col" style={{ gap: 12 }}>
             <View className="flex flex-row items-end justify-between">
-              <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+              <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
                 {t('settings.tool_calling.title')}
               </Text>
             </View>
             <View
               className="flex flex-col"
               style={{
-                backgroundColor: '#1B1B1E',
+                backgroundColor: palette.surface,
                 padding: 14,
                 gap: 12,
                 borderRadius: 8,
               }}>
               <SupportItem
                 title={t('settings.utility.tool_limits')}
-                icon={<Wrench size={18} color="#FFF" />}
+                icon={<Wrench size={18} color={palette.icon} />}
                 onPress={() => goToPage('tool_limits')}
               />
               <SupportItem
                 title={t('settings.utility.tool_auto_approvals')}
-                icon={<ShieldCheck size={18} color="#FFF" />}
+                icon={<ShieldCheck size={18} color={palette.icon} />}
                 onPress={() => goToPage('tool_auto_approvals')}
                 borderBottom={false}
               />
@@ -391,28 +397,34 @@ export function MainView({ goToPage }: MainViewProps) {
 
           <View className="w-full flex flex-col" style={{ gap: 12 }}>
             <View className="flex flex-row items-end justify-between">
-              <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+              <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
                 {t('settings.utility.title')}
               </Text>
             </View>
             <View
               className="flex flex-col"
               style={{
-                backgroundColor: '#1B1B1E',
+                backgroundColor: palette.surface,
                 padding: 14,
                 gap: 12,
                 borderRadius: 8,
               }}>
+              <SupportItem
+                title={t('appearance.title')}
+                icon={<CircleHalf size={18} color={palette.icon} />}
+                value={t(THEME_OPTIONS[currentThemePreference()].title)}
+                onPress={() => goToPage('appearance')}
+              />
               {/* UI language - detected from the device on first launch */}
               <SupportItem
                 title={t('settings.language.app_language')}
-                icon={<Translate size={18} color="#FFF" />}
+                icon={<Translate size={18} color={palette.icon} />}
                 value={activeLanguage?.nativeName}
                 onPress={() => goToPage('language')}
               />
               <SupportItem
                 title={t('settings.utility.anonymous_telemetry')}
-                icon={<ChartBar size={18} color="#FFF" />}
+                icon={<ChartBar size={18} color={palette.icon} />}
                 onPress={() => goToPage('anonymous_telemetry')}
                 borderBottom={UTILITY_LINKS.length > 0}
               />
@@ -422,7 +434,7 @@ export function MainView({ goToPage }: MainViewProps) {
                     key={index}
                     title={t(link.title)}
                     link={link.link}
-                    icon={link.icon}
+                    icon={<link.icon size={18} color={palette.icon} />}
                     onPress={link.onPress}
                     borderBottom={index !== UTILITY_LINKS.length - 1}
                   />
@@ -433,14 +445,14 @@ export function MainView({ goToPage }: MainViewProps) {
 
           <View className="w-full flex flex-col" style={{ gap: 12 }}>
             <View className="flex flex-row items-end justify-between">
-              <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">
+              <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
                 {t('settings.legal.title')}
               </Text>
             </View>
             <View
               className="flex flex-col"
               style={{
-                backgroundColor: '#1B1B1E',
+                backgroundColor: palette.surface,
                 padding: 14,
                 gap: 12,
                 borderRadius: 8,
@@ -451,7 +463,7 @@ export function MainView({ goToPage }: MainViewProps) {
                     key={index}
                     title={t(link.title)}
                     link={link.link}
-                    icon={link.icon}
+                    icon={<link.icon size={18} color={palette.icon} />}
                     onPress={link.onPress}
                     borderBottom={index !== LEGAL_LINKS.length - 1}
                   />
@@ -464,9 +476,9 @@ export function MainView({ goToPage }: MainViewProps) {
         <View className="w-full flex flex-col" style={{ gap: 12 }}>
           <TouchableOpacity
             onPress={resetAnythingLLM}
-            style={{ backgroundColor: 'rgba(122,39,26,0.2)' }}
+            style={{ backgroundColor: palette.dangerSurface }}
             className="flex flex-row items-center justify-center rounded-lg p-4 mb-4">
-            <Text style={{ color: '#F97066' }} className="text-lg font-medium">
+            <Text style={{ color: palette.danger }} className="text-lg font-medium">
               {t('settings.reset.title')}
             </Text>
           </TouchableOpacity>
@@ -499,12 +511,14 @@ function SupportItem({
   /** Current setting shown right-aligned, e.g. the active language */
   value?: string;
 }) {
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   return (
     <TouchableOpacity
       className="flex flex-row items-center gap-2"
       style={{
         borderBottomWidth: borderBottom ? 1 : 0,
-        borderBottomColor: '#27282A',
+        borderBottomColor: isLight ? '#D3D4D4' : '#27282A',
         paddingBottom: borderBottom ? 12 : 0,
       }}
       onPress={onPress ? onPress : () => Linking.openURL(link ?? '')}>
@@ -516,7 +530,7 @@ function SupportItem({
       */}
       <Text
         numberOfLines={1}
-        className="text-white text-lg"
+        className="text-white light:text-[#0E0F0F] text-lg"
         style={value ? { flexShrink: 0, maxWidth: '70%' } : { flex: 1 }}>
         {title}
       </Text>
@@ -524,7 +538,7 @@ function SupportItem({
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
-          style={{ color: '#9F9FA0', flex: 1, minWidth: 0, textAlign: 'right' }}
+          style={{ color: palette.textSecondary, flex: 1, minWidth: 0, textAlign: 'right' }}
           className="text-lg">
           {value}
         </Text>

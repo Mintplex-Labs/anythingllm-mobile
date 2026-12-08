@@ -11,6 +11,7 @@ import FilesListContainer from "./Container";
 import Document from "@/database/models/Document";
 import { showToast } from "@/utils/Notification";
 import { useTranslation } from "react-i18next";
+import usePalette from "@/hooks/usePalette";
 
 /**
  * Every document in the workspace: embedded ones (searched from any thread) and full-context ones
@@ -20,6 +21,7 @@ import { useTranslation } from "react-i18next";
 export default function WorkspaceFilesActionSheet({ workspace, thread }: { workspace: WorkspaceType, thread?: WorkspaceThreadType | null }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const palette = usePalette();
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const { registerSheet, presentSheet, activeSheet, isSheetActive } = useBottomSheet();
     const [optionsActive, setOptionsActive] = useState(false);
@@ -66,7 +68,7 @@ export default function WorkspaceFilesActionSheet({ workspace, thread }: { works
             snapPoints={['100%']}
             enableDynamicSizing={false}
             enablePanDownToClose={true}
-            backgroundStyle={{ backgroundColor: '#1B1B1E' }}
+            backgroundStyle={{ backgroundColor: palette.surface }}
             handleIndicatorStyle={{ display: 'none' }}
             onDismiss={() => isSheetActive(BOTTOM_SHEET_NAMES.WORKSPACE_FILES) && presentSheet(BOTTOM_SHEET_NAMES.PRIMARY_PROMPT_INPUT, true)}
         >
@@ -75,14 +77,14 @@ export default function WorkspaceFilesActionSheet({ workspace, thread }: { works
                     <View className='flex-1'>
                         {optionsActive ? (
                             <TouchableOpacity onPress={handleSelectAllFiles}>
-                                <Text style={{ color: '#7cd4fd' }} className='text-lg'>{selectedFileUuids.length === files.length ? t('chat.files.deselect_all') : t('chat.files.select_all')}</Text>
+                                <Text style={{ color: palette.accent }} className='text-lg'>{selectedFileUuids.length === files.length ? t('chat.files.deselect_all') : t('chat.files.select_all')}</Text>
                             </TouchableOpacity>
                         ) : null}
                     </View>
-                    <Text className='text-white text-xl font-medium'>{t('chat.files.title')}</Text>
+                    <Text className='text-white light:text-[#0E0F0F] text-xl font-medium'>{t('chat.files.title')}</Text>
                     <View className='flex-1 items-end'>
                         <TouchableOpacity disabled={isDeleting} onPress={() => setOptionsActive(!optionsActive)} className="disabled:opacity-50">
-                            {optionsActive ? <X size={24} color="#FFF" /> : <DotsThreeCircleVertical size={24} color="#FFF" />}
+                            {optionsActive ? <X size={24} color={palette.icon} /> : <DotsThreeCircleVertical size={24} color={palette.icon} />}
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -90,8 +92,8 @@ export default function WorkspaceFilesActionSheet({ workspace, thread }: { works
                     <TouchableOpacity
                         disabled={isDeleting}
                         onPress={deleteSelectedFiles}
-                        style={{ backgroundColor: 'rgba(122,39,26,0.2)', }} className='flex flex-row items-center justify-center rounded-lg p-4 mb-4'>
-                        <Text style={{ color: '#F97066' }} className='text-lg font-medium'>{t('chat.files.delete_selected')}</Text>
+                        style={{ backgroundColor: palette.dangerSurface, }} className='flex flex-row items-center justify-center rounded-lg p-4 mb-4'>
+                        <Text style={{ color: palette.danger }} className='text-lg font-medium'>{t('chat.files.delete_selected')}</Text>
                     </TouchableOpacity>
                 )}
                 <FilesListContainer
@@ -113,6 +115,7 @@ export default function WorkspaceFilesActionSheet({ workspace, thread }: { works
 export function WorkspaceFilesActionButton({ disabled = false }: { disabled: boolean }) {
     const { t } = useTranslation();
     const { presentSheet } = useBottomSheet();
+    const palette = usePalette();
     return (
         <TouchableOpacity
             disabled={disabled}
@@ -120,10 +123,10 @@ export function WorkspaceFilesActionButton({ disabled = false }: { disabled: boo
             style={{ gap: 11, opacity: disabled ? 0.4 : 1 }}
             className='flex flex-col items-center justify-center'
         >
-            <View style={{ backgroundColor: '#3f3f42', width: 52, height: 52 }} className='flex flex-col items-center justify-center rounded-full'>
-                <Paperclip size={32} color="#FFF" />
+            <View style={{ width: 52, height: 52 }} className='flex flex-col items-center justify-center rounded-full bg-[#3f3f42] light:bg-[#D3D9E2]'>
+                <Paperclip size={32} color={palette.icon} />
             </View>
-            <Text className='text-white text-lg font-medium'>{t('chat.files.title')}</Text>
+            <Text className='text-white light:text-[#0E0F0F] text-lg font-medium'>{t('chat.files.title')}</Text>
         </TouchableOpacity>
 
     );

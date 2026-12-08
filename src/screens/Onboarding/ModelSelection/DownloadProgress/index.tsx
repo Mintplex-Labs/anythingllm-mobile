@@ -111,7 +111,7 @@ export default function DownloadProgress({ downloadUrl, onComplete }: { download
     if (!downloading) return null;
     return (
         <View className="flex flex-row gap-x-2">
-            <Text className="text-white text-sm">{progress}%</Text>
+            <Text className="text-white light:text-[#0E0F0F] text-sm">{progress}%</Text>
         </View>
     )
 }

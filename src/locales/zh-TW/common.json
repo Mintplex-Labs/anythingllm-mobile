@@ -61,6 +61,15 @@
     "upload": "上傳",
     "yes": "是"
   },
+  "appearance": {
+    "title": "主題",
+    "system": "系統",
+    "system_description": "配合裝置的主題",
+    "light": "淺色",
+    "light_description": "一律使用淺色主題",
+    "dark": "深色",
+    "dark_description": "一律使用深色主題"
+  },
   "language": {
     "title": "語言",
     "search_placeholder": "搜尋語言",

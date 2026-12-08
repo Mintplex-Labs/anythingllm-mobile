@@ -11,7 +11,7 @@ import {
 } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import useTheme from '@/hooks/useTheme';
-import { rootStyles } from '@/utils/theme';
+import { useIsLightMode } from '@/hooks/usePalette';
 import WorkspaceDrawer from '@/components/WorkspaceDrawer';
 import { PATHS } from './src/utils/paths';
 import Screens from '@/screens';
@@ -32,8 +32,27 @@ import { useDeepLinkNavigation } from '@/utils/DeepLinks';
 import HighlightsHost from '@/components/Highlights/HighlightsHost';
 import ErrorBoundary, { RootErrorFallback } from '@/components/ErrorBoundary';
 import { hydrateLanguage } from '@/i18n';
+import { hydrateThemePreference } from '@/utils/themePreference';
 
 const Drawer = createDrawerNavigator();
+const ROOT_STYLE = { flex: 1 };
+
+// The theme is read in these small components, not in App: App builds its screen components while rendering,
+// so re-rendering it on a light/dark switch would remount every screen and lose what the user was doing.
+function ThemedStatusBar() {
+  const isLightMode = useIsLightMode();
+  return <StatusBar barStyle={isLightMode ? 'dark-content' : 'light-content'} backgroundColor="transparent" translucent />;
+}
+
+function ThemedPaperProvider({ children }: { children: React.ReactNode }) {
+  return <PaperProvider theme={useTheme()}>{children}</PaperProvider>;
+}
+
+function LoadingSpinner() {
+  const theme = useTheme();
+  return <ActivityIndicator size="large" animating={true} color={theme.colors.anythingllm.text.primary} />;
+}
+
 const App = observer(() => {
   useEnablePushNotifications();
   useNotificationTapNavigation();
@@ -43,13 +62,13 @@ const App = observer(() => {
   useDeepLinkNavigation();
   // Runs due scheduled jobs while the app is open and keeps the background wake-up armed.
   useScheduledJobsTicker();
-  const theme = useTheme();
-  const styles = rootStyles(theme);
   const { initialRoute, isLoading } = useInitialRoute();
   const { onboardingCompleted, loadingOnboardingCompleted } = useOnboardingCompleted();
-  // Hold the first frame until the saved UI language is applied so it does not flash in the device language.
+  // Hold the first frame until the saved UI language and theme are applied so it does not flash in the device's.
   const [languageReady, setLanguageReady] = React.useState(false);
-  React.useEffect(() => { hydrateLanguage().finally(() => setLanguageReady(true)); }, []);
+  React.useEffect(() => {
+    Promise.all([hydrateLanguage(), hydrateThemePreference()]).finally(() => setLanguageReady(true));
+  }, []);
   // Sweep processed text, generated documents and picker temp files nothing references anymore.
   React.useEffect(() => { purgeOrphanedFiles(); }, []);
   // Once onboarding completes its screens are removed from the drawer, but initialRoute was
@@ -70,11 +89,7 @@ const App = observer(() => {
         <SafeView
           scrollable={false}
           containerClassNames="flex h-[100vh] justify-center items-center">
-          <ActivityIndicator
-            size="large"
-            animating={true}
-            color={theme.colors.anythingllm.text.primary}
-          />
+          <LoadingSpinner />
         </SafeView>
       </SafeAreaProvider>
     );
@@ -83,9 +98,9 @@ const App = observer(() => {
   return (
     <BottomSheetProvider>
       <Suspense fallback={<ActivityIndicator />}>
-        <GestureHandlerRootView style={styles.root}>
+        <GestureHandlerRootView style={ROOT_STYLE}>
           <SafeAreaProvider>
-            <StatusBar barStyle='default' backgroundColor="transparent" translucent />
+            <ThemedStatusBar />
             {/*
               No KeyboardProvider (react-native-keyboard-controller) here on purpose.
               Its native view dispatches focus/keyboard events on the UI thread which
@@ -100,7 +115,7 @@ const App = observer(() => {
               name="root"
               fallback={(props) => <RootErrorFallback {...props} />}
               onReset={() => setRecoveredFromError(true)}>
-              <PaperProvider theme={theme}>
+              <ThemedPaperProvider>
                 <LLMPreferenceProvider>
                   <BottomSheetModalProvider>
                     <NavigationContainer ref={navigationRef} onReady={flushPendingNavigation}>
@@ -211,7 +226,7 @@ const App = observer(() => {
                     <HighlightsHost />
                   </BottomSheetModalProvider>
                 </LLMPreferenceProvider>
-              </PaperProvider>
+              </ThemedPaperProvider>
             </ErrorBoundary>
           </SafeAreaProvider>
         </GestureHandlerRootView>

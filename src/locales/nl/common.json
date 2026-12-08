@@ -61,6 +61,15 @@
     "upload": "Uploaden",
     "yes": "Ja"
   },
+  "appearance": {
+    "title": "Thema",
+    "system": "Systeem",
+    "system_description": "Thema van je apparaat volgen",
+    "light": "Licht",
+    "light_description": "Altijd het lichte thema gebruiken",
+    "dark": "Donker",
+    "dark_description": "Altijd het donkere thema gebruiken"
+  },
   "language": {
     "title": "Taal",
     "search_placeholder": "Talen zoeken",

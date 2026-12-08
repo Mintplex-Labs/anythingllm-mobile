@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Dark is the default. Android 9 and older have no system theme, so they always use these. -->
     <color name="splash_background">#131314</color>
-</resources> 
+    <bool name="light_system_bars">false</bool>
+</resources>

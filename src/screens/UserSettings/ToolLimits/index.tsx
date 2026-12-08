@@ -5,6 +5,7 @@ import { ArrowLeft } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import SafeView from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
 import { DEFAULT_TOOL_LIMITS, getToolLimits, isValidToolLimit, setToolLimit, type ToolLimitProviderType } from '@/utils/ToolsManager/toolLimits';
 import { IWorkspacePageKey } from '../index';
@@ -20,6 +21,7 @@ interface ToolLimitsProps {
  */
 export default function ToolLimits({ goToPage }: ToolLimitsProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [limits, setLimits] = useState<Record<ToolLimitProviderType, number> | null>(null);
   const goBack = () => {
@@ -37,15 +39,15 @@ export default function ToolLimits({ goToPage }: ToolLimitsProps) {
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
         style={{ paddingTop: insets.top, paddingBottom: 20 }}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">{t('settings.utility.tool_limits')}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('settings.utility.tool_limits')}</Text>
       </View>
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
@@ -53,7 +55,7 @@ export default function ToolLimits({ goToPage }: ToolLimitsProps) {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24 }}>
-          <Text style={{ color: '#9F9FA0' }} className="text-sm">
+          <Text style={{ color: palette.textSecondary }} className="text-sm">
             {t('settings.tool_limits.description')}
           </Text>
           {limits && (
@@ -80,6 +82,8 @@ export default function ToolLimits({ goToPage }: ToolLimitsProps) {
 
 function LimitInput({ providerType, label, hint, initialValue }: { providerType: ToolLimitProviderType; label: string; hint: string; initialValue: number }) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   const defaultValue = DEFAULT_TOOL_LIMITS[providerType];
   // The raw text is kept apart from the saved number so the input can be emptied while retyping.
   const [text, setText] = useState(String(initialValue));
@@ -116,10 +120,10 @@ function LimitInput({ providerType, label, hint, initialValue }: { providerType:
   return (
     <View className="w-full flex flex-col" style={{ gap: 10 }}>
       <View className="flex flex-row items-center justify-between">
-        <Text style={{ color: '#9F9FA0' }} className="text-sm uppercase">{label}</Text>
+        <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">{label}</Text>
         {(saved !== defaultValue || text !== String(defaultValue)) && (
           <TouchableOpacity onPress={reset} hitSlop={8} accessibilityRole="button">
-            <Text className="text-white text-sm">{t('common.reset')}</Text>
+            <Text className="text-white light:text-[#0E0F0F] text-sm">{t('common.reset')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -128,21 +132,22 @@ function LimitInput({ providerType, label, hint, initialValue }: { providerType:
         maxLength={4}
         accessibilityLabel={label}
         style={{
-          backgroundColor: '#27282A',
+          backgroundColor: palette.surfaceRaised,
           textAlignVertical: 'center',
           padding: 16,
           borderWidth: 1,
-          borderColor: invalid ? '#F97066' : 'transparent',
+          borderColor: invalid ? palette.danger : 'transparent',
         }}
-        className="rounded-lg text-white placeholder:text-white/50 text-left"
+        className="rounded-lg text-white light:text-[#0E0F0F] text-left"
+        placeholderTextColor={isLight ? palette.placeholder : 'rgba(255,255,255,0.5)'}
         value={text}
         onChangeText={onChangeText}
         // Leaving it empty or invalid keeps the last saved limit
         onBlur={() => setText(String(saved))}
         placeholder={String(defaultValue)}
       />
-      {invalid && <Text style={{ color: '#F97066' }} className="text-sm">{t('settings.tool_limits.min_error')}</Text>}
-      <Text style={{ color: '#9F9FA0' }} className="text-sm">{hint}</Text>
+      {invalid && <Text style={{ color: palette.danger }} className="text-sm">{t('settings.tool_limits.min_error')}</Text>}
+      <Text style={{ color: palette.textSecondary }} className="text-sm">{hint}</Text>
     </View>
   );
 }

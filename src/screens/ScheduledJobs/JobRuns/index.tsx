@@ -14,13 +14,14 @@ import ScheduledJobRunner from '@/utils/ScheduledJobs/runner';
 import { syncNativeSchedule } from '@/utils/ScheduledJobs/scheduler';
 import { formatDuration } from '@/screens/WorkspaceChat/ChatHistory/Messages/Assistant/ActivityChain/utils';
 import { showToast } from '@/utils/Notification';
-import { ActionButton, Card, JOB_COLORS, NoticeBanner, RunStatusLabel, ScreenHeader, SectionLabel, UnreadDot, formatDateTime, formatRelativeTime } from '../components';
+import { ActionButton, Card, NoticeBanner, RunStatusLabel, ScreenHeader, SectionLabel, UnreadDot, formatDateTime, formatRelativeTime, useJobColors } from '../components';
 import useJobsBlockedReason, { BLOCKED_COPY } from '../useJobsBlockedReason';
 
 /** One job: its schedule, controls and the history of its runs */
 export default function JobRuns({ jobUuid, onBack, onEdit, onOpenRun }: { jobUuid: string; onBack: () => void; onEdit: () => void; onOpenRun: (runUuid: string) => void }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const JOB_COLORS = useJobColors();
     const { blocked } = useJobsBlockedReason();
     const [job, setJob] = useState<ScheduledJobType | null>(null);
     const [runs, setRuns] = useState<ScheduledJobRunType[]>([]);
@@ -93,12 +94,12 @@ export default function JobRuns({ jobUuid, onBack, onEdit, onOpenRun }: { jobUui
                 onBack={onBack}
                 right={(
                     <TouchableOpacity onPress={onEdit} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel={t('scheduled_jobs.runs.edit_job')}>
-                        <PencilSimple size={22} color="#FFF" />
+                        <PencilSimple size={22} color={JOB_COLORS.text} />
                     </TouchableOpacity>
                 )}
             />
             {loading || !job ? (
-                <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color="#FFF" /></View>
+                <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color={JOB_COLORS.text} /></View>
             ) : (
                 <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 24 }}>
                     {blocked && <NoticeBanner title={t(BLOCKED_COPY[blocked].title)} body={t(BLOCKED_COPY[blocked].body)} />}
@@ -107,17 +108,17 @@ export default function JobRuns({ jobUuid, onBack, onEdit, onOpenRun }: { jobUui
                     <Card style={{ gap: 14 }}>
                         <View className="flex flex-row items-center justify-between">
                             <View className="flex flex-col" style={{ flex: 1, paddingRight: 12 }}>
-                                <Text className="text-white text-[14px] font-semibold">{job.enabled ? t('common.enabled') : t('scheduled_jobs.paused')}</Text>
+                                <Text className="text-white light:text-[#0E0F0F] text-[14px] font-semibold">{job.enabled ? t('common.enabled') : t('scheduled_jobs.paused')}</Text>
                                 <Text style={{ color: JOB_COLORS.muted }} className="text-sm">
                                     {inFlight ? t('scheduled_jobs.running_now') : job.enabled && job.nextRunAt ? t('scheduled_jobs.runs.next_run_with_date', { relative: formatRelativeTime(job.nextRunAt), date: formatDateTime(job.nextRunAt) }) : t('scheduled_jobs.runs.not_scheduled_to_run')}
                                 </Text>
                             </View>
                             <ToggleSwitch isOn={job.enabled} onToggle={toggleEnabled} />
                         </View>
-                        <View style={{ height: 1, backgroundColor: JOB_COLORS.row }} />
+                        <View style={{ height: 1, backgroundColor: JOB_COLORS.divider }} />
                         <View className="flex flex-col" style={{ gap: 6 }}>
                             <Text style={{ color: JOB_COLORS.muted }} className="text-sm uppercase">{t('scheduled_jobs.prompt')}</Text>
-                            <Text className="text-white text-base" numberOfLines={6}>{job.prompt}</Text>
+                            <Text className="text-white light:text-[#0E0F0F] text-base" numberOfLines={6}>{job.prompt}</Text>
                         </View>
                         <View className="flex flex-row" style={{ gap: 16 }}>
                             <Meta label={t('scheduled_jobs.tools')} value={job.tools.length ? String(job.tools.length) : t('common.none')} />
@@ -136,7 +137,7 @@ export default function JobRuns({ jobUuid, onBack, onEdit, onOpenRun }: { jobUui
                             <ActionButton
                                 title={t('scheduled_jobs.runs.run_now')}
                                 tone="secondary"
-                                icon={<Play size={18} color="#FFF" weight="fill" />}
+                                icon={<Play size={18} color={JOB_COLORS.text} weight="fill" />}
                                 onPress={runNow}
                                 loading={starting}
                                 disabled={!!blocked}
@@ -168,10 +169,11 @@ export default function JobRuns({ jobUuid, onBack, onEdit, onOpenRun }: { jobUui
 }
 
 function Meta({ label, value }: { label: string; value: string }) {
+    const JOB_COLORS = useJobColors();
     return (
         <View className="flex flex-col">
             <Text style={{ color: JOB_COLORS.muted }} className="text-xs uppercase">{label}</Text>
-            <Text className="text-white text-sm font-medium">{value}</Text>
+            <Text className="text-white light:text-[#0E0F0F] text-sm font-medium">{value}</Text>
         </View>
     );
 }
@@ -183,6 +185,7 @@ function runDurationLabel(run: ScheduledJobRunType): string {
 
 function RunRow({ run, last, onPress }: { run: ScheduledJobRunType; last: boolean; onPress: () => void }) {
     const { t } = useTranslation();
+    const JOB_COLORS = useJobColors();
     const terminal = ScheduledJobRun.isTerminal(run.status);
     const unread = terminal && !run.readAt;
     const preview = run.error || run.result?.textResponse?.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/\s+/g, ' ').trim() || '';
@@ -191,7 +194,7 @@ function RunRow({ run, last, onPress }: { run: ScheduledJobRunType; last: boolea
             onPress={onPress}
             activeOpacity={0.7}
             className="flex flex-row items-center"
-            style={{ gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: JOB_COLORS.row }}>
+            style={{ gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: JOB_COLORS.divider }}>
             <View className="flex-1 flex flex-col" style={{ gap: 2 }}>
                 <View className="flex flex-row items-center" style={{ gap: 8 }}>
                     {unread && <UnreadDot />}

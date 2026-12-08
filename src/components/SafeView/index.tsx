@@ -1,6 +1,7 @@
 import { Edge, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScrollView, StyleProp, View, ViewStyle } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 interface SafeViewProps {
   edges?: Edge[];
@@ -26,6 +27,7 @@ export default function SafeView({
   children
 }: SafeViewProps) {
   const insets = useSafeAreaInsets();
+  const isLight = useIsLightMode();
   const containerClassInitial = applyInsets ? `p-4 pb-[${insets.bottom}px]` : '';
 
   return (
@@ -33,7 +35,7 @@ export default function SafeView({
       {applyGradient && (
         <LinearGradient
           pointerEvents="none"
-          colors={['#213037', 'transparent']}
+          colors={[isLight ? '#DCEBF5' : '#213037', 'transparent']}
           start={{ x: 0, y: 1 }}
           end={{ x: 0, y: 0 }}
           style={{ flex: 1, zIndex: 0, position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}

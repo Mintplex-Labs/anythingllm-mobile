@@ -61,6 +61,15 @@
     "upload": "Cargar",
     "yes": "Sí"
   },
+  "appearance": {
+    "title": "Tema",
+    "system": "Sistema",
+    "system_description": "Usar el tema de tu dispositivo",
+    "light": "Claro",
+    "light_description": "Usar siempre el tema claro",
+    "dark": "Oscuro",
+    "dark_description": "Usar siempre el tema oscuro"
+  },
   "language": {
     "title": "Idioma",
     "search_placeholder": "Buscar idiomas",

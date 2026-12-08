@@ -125,7 +125,7 @@ export function MainView({ goToPage }: MainViewProps) {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const column = usePageColumn();
-  const activeLanguage =LANGUAGES.find(lang => lang.code === currentLanguage());
+  const activeLanguage = LANGUAGES.find(lang => lang.code === currentLanguage());
   // null follows the device, undefined while loading
   const [speechLanguage, setSpeechLanguage] = useState<string | null | undefined>(undefined);
   useEffect(() => {

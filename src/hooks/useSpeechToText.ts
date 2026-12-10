@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import { Alert, Linking, PermissionsAndroid, Platform } from 'react-native';
 import i18n from '@/i18n';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Voice, {
@@ -52,6 +52,25 @@ async function ensureMicPermission(): Promise<boolean> {
         },
     );
     return granted === PermissionsAndroid.RESULTS.GRANTED;
+}
+
+/**
+ * iOS asks for Speech Recognition access when the recognizer starts and reports a refusal as a
+ * recognizer error, so there is no permission result to check up front like on Android.
+ */
+function isSpeechAccessDenied(e: SpeechErrorEvent): boolean {
+    return Platform.OS === 'ios' && /denied|restricted/i.test(e.error?.message ?? '');
+}
+
+function alertSpeechAccessDenied() {
+    Alert.alert(
+        i18n.t('models.speech_to_text.permission_required_title'),
+        i18n.t('models.speech_to_text.permission_required_message'),
+        [
+            { text: i18n.t('common.cancel'), style: 'cancel' },
+            { text: i18n.t('common.settings'), onPress: () => Linking.openSettings() },
+        ],
+    );
 }
 
 /**
@@ -198,6 +217,7 @@ export default function useSpeechToText(
             if (code === '6' || code === 'no-speech') return;
             // "recognition busy" / code 8 means another recognizer is active
             if (code === '8' || code === 'recognition-busy') return;
+            if (isSpeechAccessDenied(e)) return alertSpeechAccessDenied();
             console.warn('[STT] error', e.error);
         }
 

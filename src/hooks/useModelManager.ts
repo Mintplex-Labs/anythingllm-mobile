@@ -194,12 +194,12 @@ export default function useModelManager({ llmPreferences, fetchLLMPreference, LL
         fromUrl: model.downloadUrl,
         toFile: storageLocation,
         title: i18n.t('downloads.notification_downloading_title'),
-        body: i18n.t('downloads.notification_downloading_body', { model: model.modelId }),
+        body: i18n.t('downloads.notification_downloading_body', { model: model.name || model.modelId }),
       });
       setDownloadedModels(prev => ({ ...prev, [model.modelId]: true }));
       PushNotifications.send('primary', {
         title: i18n.t('downloads.notification_complete_title'),
-        body: i18n.t('downloads.notification_complete_body', { model: model.modelId }),
+        body: i18n.t('downloads.notification_complete_body', { model: model.name || model.modelId }),
       });
       return await selectModel(model);
     } catch (error) {

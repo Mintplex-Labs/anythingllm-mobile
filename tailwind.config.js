@@ -13,5 +13,11 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Dark is the base style of every class. `light:` adds the override for the light color scheme,
+    // eg. `bg-[#1B1B1E] light:bg-[#EDF2FA]`.
+    function ({ addVariant }) {
+      addVariant('light', '@media (prefers-color-scheme: light)');
+    },
+  ],
 }

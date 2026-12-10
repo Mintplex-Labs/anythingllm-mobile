@@ -82,6 +82,8 @@ class Telemetry {
             SCHEDULED_JOB_RAN: 'scheduled_job_ran',
             /** The user approved a reminder from chat (payload: kind alarm|timer|calendar) */
             REMINDER_SET: 'reminder_set',
+            /** The user tapped the button on an open-in-app card (payload: kind) */
+            APP_ACTION_OPENED: 'app_action_opened',
             /** The feature highlights carousel was dismissed (payload: audience new_user|upgrade, cards) */
             HIGHLIGHTS_VIEWED: 'highlights_viewed',
 

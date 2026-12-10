@@ -61,11 +61,34 @@
     "upload": "Cargar",
     "yes": "Sí"
   },
+  "appearance": {
+    "title": "Tema",
+    "system": "Sistema",
+    "system_description": "Usar el tema de tu dispositivo",
+    "light": "Claro",
+    "light_description": "Usar siempre el tema claro",
+    "dark": "Oscuro",
+    "dark_description": "Usar siempre el tema oscuro"
+  },
   "language": {
     "title": "Idioma",
     "search_placeholder": "Buscar idiomas",
     "no_results": "Ningún idioma coincide con \"{{query}}\"",
     "changed": "Idioma cambiado a {{language}}"
+  },
+  "voice_input_language": {
+    "title": "Idioma de entrada por voz",
+    "description": "El idioma que utilizas al dictar la pregunta. Puede ser diferente del idioma de la aplicación.",
+    "device_default": "Idioma del dispositivo",
+    "changed": "Entrada de voz configurada en {{language}}"
+  },
+  "voice_input_engine": {
+    "title": "Motor de entrada por voz",
+    "description": "El reconocedor de voz que convierte tu voz en texto. Automático usa el de Google siempre que esté instalado.",
+    "automatic": "Automático",
+    "system_default": "Predeterminado del sistema",
+    "none_installed": "No hay ningún sistema de reconocimiento de voz instalado en este dispositivo.",
+    "changed": "Motor de entrada por voz configurado en {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -73,7 +96,9 @@
       "description": "Esta es la preferencia de LLM que se utilizará para todos los espacios de trabajo. Puede cambiarla para usar un proveedor de LLM diferente o un modelo local."
     },
     "language": {
-      "app_language": "Idioma de la aplicación"
+      "app_language": "Idioma de la aplicación",
+      "voice_input_language": "Idioma de entrada por voz",
+      "voice_input_engine": "Motor de entrada por voz"
     },
     "special_tools": {
       "title": "Herramientas especiales",
@@ -98,6 +123,8 @@
       "setup_steps": "En la configuración Android, toque \"Aplicación de asistente digital predeterminada\" y seleccione AnythingLLM. La página puede estar en la sección \"Aplicaciones\" > \"Aplicaciones predeterminadas\". Regrese aquí cuando haya terminado.",
       "description": "Inicie AnythingLLM desde cualquier aplicación utilizando el gesto de su asistente en el teléfono (normalmente, mantener pulsado el botón de inicio o la barra de navegación) y pregunte con el modelo que haya seleccionado, ya sea en el dispositivo o en su propio servidor. Esto reemplaza a Gemini: puede volver a configurarlo en cualquier momento, dentro de la misma Android.",
       "description_unavailable": "En Android, AnythingLLM puede ser el asistente de tu teléfono en lugar de Gemini, que se abre con cualquier gesto en cualquier aplicación. iOS no permite que las aplicaciones reemplacen a Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "¿Necesitas ayuda para configurarlo?",
       "circle_to_search_note": "Si al mantener pulsado el botón de inicio se abre Rodea para buscar, desactívalo en Ajustes de Android > Pantalla > Barra de navegación. Mientras esté activado, Android siempre asigna ese gesto a Google, independientemente del asistente que elijas.",
       "open_settings_failed": "No se pudo abrir la configuración de Android",
@@ -122,12 +149,27 @@
       "star_github": "Marcar con estrella en GitHub",
       "join_community": "Únete a la conversación"
     },
+    "voice": {
+      "title": "Configuración de voz"
+    },
+    "tool_calling": {
+      "title": "Llamadas a herramientas"
+    },
     "utility": {
       "title": "Utilidad",
       "anonymous_telemetry": "Telemetría anónima",
+      "tool_limits": "Límites de herramientas",
       "tool_auto_approvals": "Aprobaciones automáticas de herramientas",
       "clear_temp_files": "Limpiar archivos temporales",
       "temp_files_cleared": "Archivos temporales eliminados"
+    },
+    "tool_limits": {
+      "description": "El número máximo de herramientas que se ofrecen al modelo en una sola respuesta. Si tienes más herramientas activadas que el límite, solo se ofrecen las más relevantes para tu mensaje. Se aplica a todos los espacios de trabajo.",
+      "cloud_label": "Proveedores de servicios en la nube",
+      "cloud_hint": "Se usa con proveedores externos y en la nube. Auméntalo para ofrecer más herramientas a la vez si tu modelo tiene una ventana de contexto grande. Predeterminado: {{limit}}.",
+      "on_device_label": "Modelos para usar directamente en el dispositivo",
+      "on_device_hint": "Utiliza modelos que se ejecutan en este dispositivo. Un límite más alto utiliza más del contexto del modelo y ralentiza las respuestas. Valor predeterminado: {{limit}}.",
+      "min_error": "Introduzca un número entero de 1 o más."
     },
     "tool_auto_approvals": {
       "description": "Estas herramientas se ejecutan sin pedir tu aprobación. Desliza una para quitarla o toca el botón de la papelera para que se te vuelva a preguntar la próxima vez.",
@@ -403,7 +445,9 @@
       "stop_generating": "Dejar de generar",
       "stop_recording": "Dejar de grabar",
       "voice_input": "Entrada de voz",
-      "send_prompt": "Enviar mensaje"
+      "send_prompt": "Enviar mensaje",
+      "replying_elsewhere": "Otra conversación está respondiendo. Toque para verla.",
+      "approval_elsewhere": "Otra conversación está esperando tu aprobación. Toca para verla."
     },
     "files": {
       "title": "Archivos",
@@ -437,12 +481,34 @@
     },
     "errors": {
       "processing": "Error al procesar el chat",
+      "model_busy": "El modelo está ocupado respondiendo en otra conversación. Inténtalo de nuevo cuando termine.",
       "timed_out": "El tiempo de espera de la solicitud agotó antes de recibir una respuesta. La conexión puede perderse.",
       "show_more": "Mostrar más",
       "show_less": "Mostrar menos"
     },
     "status": {
       "recalling_notes": "Recordando notas del espacio de trabajo"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Indicaciones",
+        "find_place": "Mapas",
+        "play_music": "Música",
+        "call": "Llamada telefónica",
+        "watch_video": "Buscar vídeos",
+        "open_app": "Aplicación"
+      },
+      "cta": {
+        "navigate": "Navegar",
+        "find_place": "Ver",
+        "play_music": "Reproducir",
+        "call": "Llamar",
+        "watch_video": "Ver",
+        "open_app": "Abrir"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "No se pudo abrir la aplicación",
+      "unavailable": "Ninguna aplicación de este teléfono puede abrir esto"
     }
   },
   "quick_context": {
@@ -787,6 +853,18 @@
     },
     "approval": {
       "auto_approved_status": "Aprobado {{tool}} automáticamente"
+    },
+    "open_in_app": {
+      "name": "Abrir en aplicaciones",
+      "description": "Obtén una tarjeta para abrir indicaciones, música, un número de teléfono, una búsqueda en YouTube o cualquier aplicación de tu teléfono.",
+      "status": {
+        "navigate": "Preparando la ruta a {{query}}",
+        "find_place": "Preparando {{query}} en el mapa",
+        "play_music": "Preparando {{query}} para reproducir",
+        "call": "Preparando la llamada a {{query}}",
+        "watch_video": "Preparando la búsqueda de videos para {{query}}",
+        "open_app": "Buscando {{query}} en este teléfono"
+      }
     }
   },
   "top_bar": {
@@ -864,7 +942,13 @@
     "delete_workspace_message": "¿Está seguro de que desea eliminar este espacio de trabajo? Se perderán todos los hilos.",
     "delete_workspace_message_remote": "¿Está seguro de que desea eliminar este espacio de trabajo? Se perderán todos los hilos.\n\nEsto no eliminará el espacio de trabajo en su instancia remota.",
     "rename_thread": "Renombrar hilo",
-    "rename_thread_placeholder": "Ingrese el nuevo nombre del hilo"
+    "rename_thread_placeholder": "Ingrese el nuevo nombre del hilo",
+    "open": "Abrir espacios de trabajo",
+    "open_unread": "Abrir espacios de trabajo, hay una respuesta esperando",
+    "open_needs_approval": "Abrir espacios de trabajo, un chat espera tu aprobación",
+    "thread_replying": "{{name}}, respondiendo",
+    "thread_unread": "{{name}}, Respuesta nueva",
+    "thread_needs_approval": "{{name}}, esperando tu aprobación"
   },
   "hf_import": {
     "title": "Agregue un modelo de Hugging Face",
@@ -915,7 +999,9 @@
       "permission_title": "Acceso al micrófono",
       "permission_message": "AnythingLLM necesita acceso al micrófono para transcribir su voz en un mensaje.",
       "permission_required_title": "Acceso al micrófono requerido",
-      "permission_required_message": "Habilite el acceso al micrófono en la configuración de su dispositivo para usar la voz a texto."
+      "permission_required_message": "Habilite el acceso al micrófono en la configuración de su dispositivo para usar la voz a texto.",
+      "language_unavailable": "La entrada de voz no está disponible en {{language}} en este dispositivo. Elige otro idioma en Configuración > Idioma de entrada por voz.",
+      "recognizer_failed": "El reconocimiento de voz no funcionó. Seleccione otro motor de reconocimiento de voz en la configuración."
     },
     "attachments": {
       "vectors_cleared": "Vectores del espacio de trabajo borrados",
@@ -1262,6 +1348,7 @@
       "synced": "Sincronizado",
       "sync_failed": "Error",
       "sync_workspace_failed": "Error al sincronizar espacio de trabajo {{name}}",
+      "sync_workspace_too_large": "El espacio de trabajo {{name}} tiene demasiados chats para sincronizarlo con este dispositivo",
       "workspaces": "Espacios de trabajo",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1480,7 +1567,9 @@
       "ready_title": "Respuesta lista",
       "failed_title": "Respuesta fallida",
       "ready_body": "Su respuesta está lista.",
-      "failed_body": "Su respuesta no se pudo completar. Toque para ver qué pasó."
+      "failed_body": "Su respuesta no se pudo completar. Toque para ver qué pasó.",
+      "approval_title": "Aprobación requerida",
+      "approval_body": "Una conversación está esperando tu aprobación antes de continuar. Toca para revisarla."
     },
     "scheduled_job": {
       "finished_title": "{{name}} terminado",

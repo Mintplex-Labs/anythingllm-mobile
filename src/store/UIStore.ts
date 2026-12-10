@@ -1,4 +1,3 @@
-import { Appearance } from 'react-native';
 import { makePersistable } from 'mobx-persist-store';
 import { makeAutoObservable, runInAction } from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,6 +21,7 @@ export type StorageKeys =
   'assistant_auto_listen' |
   'assistant_auto_screenshot' |
   'tool_auto_approvals' |
+  'tool_limits' |
   'chatgpt_host_id' |
   'chatgpt_client_id' |
   'chatgpt_plan_notice_seen';
@@ -73,6 +73,7 @@ export class UIStore {
     'assistant_auto_listen',
     'assistant_auto_screenshot',
     'tool_auto_approvals',
+    'tool_limits',
     'chatgpt_host_id',
     'chatgpt_client_id',
     'chatgpt_plan_notice_seen',
@@ -89,9 +90,6 @@ export class UIStore {
 
   // This is a flag to auto-navigate to the chat page after loading a model
   autoNavigatetoChat = true;
-
-  //colorScheme = useColorScheme();
-  colorScheme: 'light' | 'dark' = Appearance.getColorScheme() ?? 'light';
 
   displayMemUsage = false;
 
@@ -114,7 +112,6 @@ export class UIStore {
       name: 'UIStore',
       properties: [
         'pageStates',
-        'colorScheme',
         'autoNavigatetoChat',
         'displayMemUsage',
         'benchmarkShareDialog',
@@ -164,12 +161,6 @@ export class UIStore {
       } else {
         console.error(`Page '${page}' does not exist in pageStates`);
       }
-    });
-  }
-
-  setColorScheme(colorScheme: 'light' | 'dark') {
-    runInAction(() => {
-      this.colorScheme = colorScheme;
     });
   }
 

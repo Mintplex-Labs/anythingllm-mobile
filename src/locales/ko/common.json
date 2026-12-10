@@ -61,11 +61,34 @@
     "upload": "업로드",
     "yes": "예"
   },
+  "appearance": {
+    "title": "테마",
+    "system": "시스템",
+    "system_description": "기기 테마에 맞춥니다",
+    "light": "라이트",
+    "light_description": "항상 라이트 테마를 사용합니다",
+    "dark": "다크",
+    "dark_description": "항상 다크 테마를 사용합니다"
+  },
   "language": {
     "title": "언어",
     "search_placeholder": "언어 검색",
     "no_results": "\"{{query}}\"와(과) 일치하는 언어 없음",
     "changed": "언어가 {{language}}(으)로 변경됨"
+  },
+  "voice_input_language": {
+    "title": "음성 입력 언어",
+    "description": "프롬프트를 받아쓸 때 말하는 언어입니다. 앱 언어와 다를 수 있습니다.",
+    "device_default": "기기 언어",
+    "changed": "음성 입력 설정: {{language}}"
+  },
+  "voice_input_engine": {
+    "title": "음성 입력 엔진",
+    "description": "음성을 텍스트로 변환하는 음성 인식기입니다. 자동은 Google 음성 인식기가 설치되어 있으면 그것을 사용합니다.",
+    "automatic": "자동",
+    "system_default": "시스템 기본값",
+    "none_installed": "이 장치에는 음성 인식 기능이 설치되어 있지 않습니다.",
+    "changed": "음성 입력 엔진 설정: {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -73,7 +96,9 @@
       "description": "이는 모든 워크스페이스에서 사용될 LLM 선호입니다. 다양한 LLM 제공자 또는 온디바이스 모델을 사용하도록 변경할 수 있습니다."
     },
     "language": {
-      "app_language": "앱 언어"
+      "app_language": "앱 언어",
+      "voice_input_language": "음성 입력 언어",
+      "voice_input_engine": "음성 입력 엔진"
     },
     "special_tools": {
       "title": "특수 도구",
@@ -98,6 +123,8 @@
       "setup_steps": "열리는 Android 설정에서 \"기본 디지털 어시스턴트 앱\"을 탭하고 AnythingLLM을 선택하세요. 이 페이지는 앱 > 기본 앱 아래에 있는 경우도 있습니다. 완료되면 여기로 돌아오세요.",
       "description": "휴대폰의 어시스턴트 제스처(보통 홈 버튼이나 탐색 메뉴 길게 누르기)로 어떤 앱 위에서든 AnythingLLM을 열고, 선택한 모델(기기 내 또는 자체 서버)로 질문하세요. Gemini를 대신하며, 같은 Android 설정에서 언제든지 다시 전환할 수 있습니다.",
       "description_unavailable": "Android에서, AnythingLLM는 Gemini와 유사하게, 앱 내에서 어시스턴트 기능을 사용할 수 있습니다. iOS는 Siri를 대체하는 앱 사용을 제한합니다.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "설정에 어려움을 겪고 계신가요?",
       "circle_to_search_note": "홈 버튼을 길게 눌렀을 때 서클 투 서치가 대신 열린다면, Android 설정 > 디스플레이 > 탐색 메뉴에서 서클 투 서치를 끄세요. 이 기능이 켜져 있는 동안에는 어떤 어시스턴트를 선택하든 Android가 항상 해당 제스처를 Google에 할당합니다.",
       "open_settings_failed": "Android 설정 열기 실패",
@@ -122,12 +149,27 @@
       "star_github": "GitHub에서 별 추가",
       "join_community": "토론에 참여"
     },
+    "voice": {
+      "title": "음성 설정"
+    },
+    "tool_calling": {
+      "title": "도구 호출"
+    },
     "utility": {
       "title": "유틸리티",
       "anonymous_telemetry": "익명 원격 분석",
+      "tool_limits": "도구 한도",
       "tool_auto_approvals": "도구 자동 승인",
       "clear_temp_files": "임시 파일 지우기",
       "temp_files_cleared": "임시 파일이 지워짐"
+    },
+    "tool_limits": {
+      "description": "한 번의 답변에서 모델에 제공되는 최대 도구 수입니다. 한도보다 많은 도구를 켜 두면 메시지와 가장 관련 있는 도구만 제공됩니다. 모든 워크스페이스에 적용됩니다.",
+      "cloud_label": "클라우드 제공업체",
+      "cloud_hint": "외부 및 클라우드 제공업체에 사용됩니다. 모델의 컨텍스트 창이 크다면 값을 높여 더 많은 도구를 한 번에 제공하세요. 기본값: {{limit}}",
+      "on_device_label": "기기 내 모델",
+      "on_device_hint": "이 장치에서 실행되는 모델과 함께 사용됩니다. 더 높은 제한은 모델의 컨텍스트를 더 많이 사용하고 응답 속도를 늦출 수 있습니다. 기본값: {{limit}}.",
+      "min_error": "1 이상의 정수를 입력하세요."
     },
     "tool_auto_approvals": {
       "description": "이 도구들은 승인을 요청하지 않고 실행됩니다. 다음에 다시 확인받으려면 항목을 스와이프하거나 휴지통 버튼을 탭하세요.",
@@ -379,7 +421,9 @@
       "stop_generating": "생성 중지",
       "stop_recording": "녹음 중지",
       "voice_input": "음성 입력",
-      "send_prompt": "프롬프트 전송"
+      "send_prompt": "프롬프트 전송",
+      "replying_elsewhere": "다른 채팅이 아직 답변 중입니다. 탭하여 확인하세요.",
+      "approval_elsewhere": "다른 채팅이 승인 대기 중입니다. 확인하려면 탭하세요."
     },
     "files": {
       "title": "파일",
@@ -411,12 +455,34 @@
     },
     "errors": {
       "processing": "채팅 처리 중 오류",
+      "model_busy": "모델이 다른 채팅에 응답 중입니다. 완료되면 다시 시도해 주세요.",
       "timed_out": "응답을 받기 전에 요청 시간이 초과됨. 연결이 끊어졌을 수 있습니다.",
       "show_more": "더 보기",
       "show_less": "더 보기"
     },
     "status": {
       "recalling_notes": "워크스페이스 노트 회상 중"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "길찾기",
+        "find_place": "지도",
+        "play_music": "음악",
+        "call": "전화",
+        "watch_video": "비디오 검색",
+        "open_app": "앱"
+      },
+      "cta": {
+        "navigate": "길 안내",
+        "find_place": "보기",
+        "play_music": "재생",
+        "call": "전화 걸기",
+        "watch_video": "시청",
+        "open_app": "열기"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "앱을 열 수 없습니다.",
+      "unavailable": "이 휴대폰에는 이것을 열 수 있는 앱이 없습니다"
     }
   },
   "quick_context": {
@@ -725,6 +791,18 @@
     },
     "approval": {
       "auto_approved_status": "{{tool}} 자동으로 승인됨"
+    },
+    "open_in_app": {
+      "name": "앱에서 열기",
+      "description": "길찾기, 음악, 전화번호, YouTube 검색 또는 휴대폰의 앱을 여는 카드를 받으세요.",
+      "status": {
+        "navigate": "{{query}}까지 길 안내를 준비하는 중",
+        "find_place": "지도에서 {{query}} 준비 중",
+        "play_music": "{{query}} 재생 준비 중",
+        "call": "{{query}}에 전화할 준비 중",
+        "watch_video": "{{query}} 관련 비디오 검색 준비 중",
+        "open_app": "이 휴대폰에서 {{query}} 찾는 중"
+      }
     }
   },
   "top_bar": {
@@ -798,7 +876,13 @@
     "delete_workspace_message": "이 워크스페이스를 삭제하시겠습니까? 모든 스레드가 손실됩니다.",
     "delete_workspace_message_remote": "이 워크스페이스를 삭제하시겠습니까? 모든 스레드가 손실됩니다.\n\n이것은 원격 인스턴스에서 워크스페이스를 삭제하지 않습니다.",
     "rename_thread": "스레드 이름 바꾸기",
-    "rename_thread_placeholder": "새 스레드 이름 입력"
+    "rename_thread_placeholder": "새 스레드 이름 입력",
+    "open": "워크스페이스 열기",
+    "open_unread": "워크스페이스 열기, 답변이 기다리고 있습니다",
+    "open_needs_approval": "워크스페이스 열기, 승인을 기다리는 채팅이 있습니다",
+    "thread_replying": "{{name}}, 답변 중",
+    "thread_unread": "{{name}}, 새 응답",
+    "thread_needs_approval": "{{name}}, 승인 대기 중"
   },
   "hf_import": {
     "title": "Hugging Face에서 모델 추가",
@@ -847,7 +931,9 @@
       "permission_title": "마이크 접근",
       "permission_message": "AnythingLLM은 음성을 프롬프트로 변환하기 위해 마이크 접근이 필요합니다.",
       "permission_required_title": "마이크 접근 필요",
-      "permission_required_message": "음성-텍스트를 사용하려면 기기 설정에서 마이크 접근을 활성화하세요."
+      "permission_required_message": "음성-텍스트를 사용하려면 기기 설정에서 마이크 접근을 활성화하세요.",
+      "language_unavailable": "이 기기에서는 {{language}} 음성 입력을 사용할 수 없습니다. 설정 > 음성 입력 언어에서 다른 언어를 선택하세요.",
+      "recognizer_failed": "음성 입력이 작동하지 않습니다. 설정에서 다른 음성 입력 엔진을 선택하세요."
     },
     "attachments": {
       "vectors_cleared": "워크스페이스 벡터 지워짐",
@@ -1176,6 +1262,7 @@
       "synced": "동기화됨",
       "sync_failed": "실패",
       "sync_workspace_failed": "워크스페이스 {{name}} 동기화 실패",
+      "sync_workspace_too_large": "{{name}} 워크스페이스에 너무 많은 대화 내용이 있어 이 장치로 동기화할 수 없습니다.",
       "workspaces": "작업 공간",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1388,7 +1475,9 @@
       "ready_title": "답변 준비됨",
       "failed_title": "답변 실패",
       "ready_body": "답변이 준비되었습니다.",
-      "failed_body": "답변을 완료할 수 없습니다. 무엇이 잘못되었는지 보려면 탭하세요."
+      "failed_body": "답변을 완료할 수 없습니다. 무엇이 잘못되었는지 보려면 탭하세요.",
+      "approval_title": "승인 필요",
+      "approval_body": "채팅이 진행되기 전에 승인해야 합니다. 확인하려면 탭하세요."
     },
     "scheduled_job": {
       "finished_title": "{{name}} 완료",

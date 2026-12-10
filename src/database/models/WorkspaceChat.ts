@@ -238,6 +238,22 @@ export type IReminderAction = {
   }
 }
 
+/**
+ * Something the assistant offered to open in another app (see the open-in-app tool). Rendered as
+ * a card in the chat history with a button - nothing opens until the user taps it. The intent is
+ * built on the native side from these fields, never from a link the model wrote.
+ */
+export type IAppActionAction = {
+  type: 'app_action';
+  action: {
+    kind: 'navigate' | 'find_place' | 'play_music' | 'call' | 'watch_video' | 'open_app';
+    /** The destination, place, music, phone number, video search or app name */
+    query: string;
+    /** The app the user asked for by name, for maps and music - null to use their default */
+    app: string | null;
+  }
+}
+
 export type IAgentCitation = IAgentWebSearchCitation | IAgentCalendarEventCitation;
 export type IChatCitation = IDocumentCitation | IAgentCitation;
 /**
@@ -257,7 +273,7 @@ export type IEmailDraftAction = {
   }
 }
 
-export type IAgentAction = IEmailAction | IEmailDraftAction | ITextAction | ITextDraftAction |ICalendarEventAction | IFileDownloadAction | IScheduledJobCreatedAction | IReminderAction;
+export type IAgentAction = IEmailAction | IEmailDraftAction | ITextAction | ITextDraftAction |ICalendarEventAction | IFileDownloadAction | IScheduledJobCreatedAction | IReminderAction | IAppActionAction;
 export type WorkspaceChatResponseType = {
   textResponse: string;
   thoughts: string[];

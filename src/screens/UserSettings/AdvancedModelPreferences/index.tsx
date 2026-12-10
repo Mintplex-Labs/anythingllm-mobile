@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, View, ScrollView } from 'react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'phosphor-react-native';
 import { useEffect } from 'react';
@@ -13,6 +13,7 @@ import Telemetry from '@/utils/Telemetry';
 import { findProviderDefinition, type ProviderConfig } from '@/utils/llmproviders';
 import useProviderConfigCache from '@/hooks/useProviderConfigCache';
 import useProviderSwitcher from '@/hooks/useProviderSwitcher';
+import usePalette from '@/hooks/usePalette';
 import { peekPendingHfPull } from '@/utils/DeepLinks';
 
 import NativeOptions from './providers/nativeOptions';
@@ -28,7 +29,9 @@ export default function AdvancedModelPreferences({
   goToPage,
 }: AdvancedModelPreferencesProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const {
     llmPreferences,
     LLMProvider,
@@ -122,27 +125,27 @@ export default function AdvancedModelPreferences({
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{
+        style={[{
           paddingTop: insets.top,
           paddingBottom: 20,
-        }}
+        }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity
           onPress={() => goToPage('main')}
           style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">
           {t('settings.advanced_model_preferences.title')}
         </Text>
       </View>
 
       {/* Provider Selection */}
-      <View style={{ gap: 16, marginBottom: 31 }} className="flex flex-col">
-        <Text className="text-white font-semibold text-lg">
+      <View style={[{ gap: 16, marginBottom: 31 }, column]} className="flex flex-col">
+        <Text className="text-white light:text-[#0E0F0F] font-semibold text-lg">
           {t('settings.advanced_model_preferences.choose_provider')}
         </Text>
         <ProviderSelection
@@ -156,17 +159,17 @@ export default function AdvancedModelPreferences({
       </View>
 
       <View style={{ gap: 16 }} className="flex flex-col flex-1">
-        <Text className="text-white font-semibold text-lg">
+        <Text style={column} className="text-white light:text-[#0E0F0F] font-semibold text-lg">
           {llmPreferences.provider === 'native' ? t('settings.advanced_model_preferences.llm_model') : t('settings.advanced_model_preferences.provider_settings')}
         </Text>
         <ScrollView
           className="flex-1"
           automaticallyAdjustKeyboardInsets
-          contentContainerStyle={{
+          contentContainerStyle={[{
             paddingHorizontal: 8,
             paddingBottom: insets.bottom + 20,
             gap: 16,
-          }}
+          }, column]}
           showsVerticalScrollIndicator={true}
         >
           {renderProviderOptions()}

@@ -1,5 +1,5 @@
 import { ActivityIndicator, ScrollView, Text, View, RefreshControl } from "react-native";
-import SafeView from "@/components/SafeView";
+import SafeView, { usePageColumn } from "@/components/SafeView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Cloud, Laptop, SquaresFour } from "phosphor-react-native";
 import useHighjackBackButtonPress from "@/hooks/useHighjackBackButtonPress";
@@ -13,7 +13,7 @@ import uiStore from "@/store/UIStore";
 import { showToast } from "@/utils/Notification";
 import { unregisterConnection } from "../index";
 import { useTranslation } from "react-i18next";
-import { ActionButton, Card, JOB_COLORS, ScreenHeader, SectionLabel } from "@/screens/ScheduledJobs/components";
+import { ActionButton, Card, ScreenHeader, SectionLabel, useJobColors } from "@/screens/ScheduledJobs/components";
 
 interface ImportViewProps {
     params: { connectionUrl: string, deviceToken: string };
@@ -30,6 +30,8 @@ function hostnameOf(connectionUrl?: string): string {
 export function ImportView({ params }: ImportViewProps) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     const navigation = useNavigation();
 
     const [module, setModule] = useState<AnythingLLMExternal | null>(null);
@@ -113,13 +115,13 @@ export function ImportView({ params }: ImportViewProps) {
             <ScrollView
                 style={{ flex: 1 }}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 20, gap: 24, flexGrow: 1 }}
+                contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: 20, gap: 24, flexGrow: 1 }, column]}
                 refreshControl={
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        tintColor="#FFF"
-                        colors={["#FFF"]}
+                        tintColor={JOB_COLORS.text}
+                        colors={[JOB_COLORS.text]}
                     />
                 }
             >
@@ -129,7 +131,7 @@ export function ImportView({ params }: ImportViewProps) {
                         <PlatformIcon size={22} color={JOB_COLORS.accent} weight="bold" />
                     </View>
                     <View className="flex-1 flex flex-col" style={{ gap: 2 }}>
-                        <Text numberOfLines={1} ellipsizeMode="middle" className="text-white text-lg font-medium">{hostnameOf(params?.connectionUrl)}</Text>
+                        <Text numberOfLines={1} ellipsizeMode="middle" className="text-white light:text-[#0E0F0F] text-lg font-medium">{hostnameOf(params?.connectionUrl)}</Text>
                         {!!platform && (
                             <Text numberOfLines={1} style={{ color: JOB_COLORS.muted }} className="text-sm">
                                 {platform === 'server' ? t('connect.import.platform_server') : t('connect.import.platform_desktop')}
@@ -143,15 +145,15 @@ export function ImportView({ params }: ImportViewProps) {
                     <SectionLabel>{t('connect.import.workspaces')}</SectionLabel>
                     {loading ? (
                         <View className="w-full items-center" style={{ paddingVertical: 40 }}>
-                            <ActivityIndicator size="large" color="#FFF" />
+                            <ActivityIndicator size="large" color={JOB_COLORS.text} />
                         </View>
                     ) : workspaces.length === 0 ? (
                         <Card style={{ alignItems: 'center', paddingVertical: 32, gap: 16 }}>
                             <View style={{ backgroundColor: JOB_COLORS.chip, width: 64, height: 64 }} className="flex items-center justify-center rounded-full">
-                                <SquaresFour size={32} color="#FFF" />
+                                <SquaresFour size={32} color={JOB_COLORS.text} />
                             </View>
                             <View className="flex flex-col items-center" style={{ gap: 6 }}>
-                                <Text className="text-white text-lg font-medium">{t('connect.import.empty_title')}</Text>
+                                <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('connect.import.empty_title')}</Text>
                                 <Text style={{ color: JOB_COLORS.muted, textAlign: 'center', paddingHorizontal: 12 }} className="text-sm">
                                     {t('connect.import.empty_body')}
                                 </Text>
@@ -172,7 +174,7 @@ export function ImportView({ params }: ImportViewProps) {
                     <Text style={{ color: JOB_COLORS.muted }} className="text-sm">{t('connect.import.sync_explainer')}</Text>
                 </View>
             </ScrollView>
-            <View style={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }}>
+            <View style={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }, column]}>
                 <ActionButton title={t('connect.import.go_home')} tone="secondary" onPress={goHome} />
             </View>
         </SafeView>

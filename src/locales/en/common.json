@@ -61,11 +61,34 @@
     "upload": "Upload",
     "yes": "Yes"
   },
+  "appearance": {
+    "title": "Theme",
+    "system": "System",
+    "system_description": "Match your device's theme",
+    "light": "Light",
+    "light_description": "Always use the light theme",
+    "dark": "Dark",
+    "dark_description": "Always use the dark theme"
+  },
   "language": {
     "title": "Language",
     "search_placeholder": "Search languages",
     "no_results": "No languages match \"{{query}}\"",
     "changed": "Language changed to {{language}}"
+  },
+  "voice_input_language": {
+    "title": "Voice input language",
+    "description": "The language you speak when dictating a prompt. It can be different from the app language.",
+    "device_default": "Device language",
+    "changed": "Voice input set to {{language}}"
+  },
+  "voice_input_engine": {
+    "title": "Voice input engine",
+    "description": "The speech recognizer that turns your voice into text. Automatic uses Google's whenever it is installed.",
+    "automatic": "Automatic",
+    "system_default": "System default",
+    "none_installed": "No speech recognizer is installed on this device.",
+    "changed": "Voice input engine set to {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -73,7 +96,9 @@
       "description": "This is the LLM preference that will be used for all workspaces. You can change it to use a different LLM provider or on-device model."
     },
     "language": {
-      "app_language": "App language"
+      "app_language": "App language",
+      "voice_input_language": "Voice input language",
+      "voice_input_engine": "Voice input engine"
     },
     "special_tools": {
       "title": "Special Tools",
@@ -96,8 +121,10 @@
       "set_up": "Set up",
       "change": "Change",
       "setup_steps": "In the Android settings that open, tap \"Default digital assistant app\" and choose AnythingLLM. The page is sometimes under Apps > Default apps. Come back here when you are done.",
-      "description": "Open AnythingLLM over any app with your phone's assistant gesture - usually a long press on the home button or navigation bar - and ask with whichever model you have selected, on-device or on your own server. It takes the place of Gemini; you can switch back at any time in the same Android setting.",
-      "description_unavailable": "On Android, AnythingLLM can be your phone's assistant in place of Gemini, opened over any app with the assistant gesture. iOS does not let apps replace Siri.",
+      "description": "Open AnythingLLM over any app with your device's assistant gesture - usually a long press on the home button or navigation bar - and ask with whichever model you have selected, on-device or on your own server. It takes the place of Gemini; you can switch back at any time in the same Android setting.",
+      "description_unavailable": "On Android, AnythingLLM can be your device's assistant in place of Gemini, opened over any app with the assistant gesture. iOS does not let apps replace Siri.",
+      "description_no_role": "This device keeps its own built-in assistant and does not let other apps take its place, so AnythingLLM cannot be opened with the assistant gesture here.",
+      "not_supported": "Not supported on this device",
       "need_help": "Need help setting up?",
       "circle_to_search_note": "If a long press on the home button opens Circle to Search instead, turn off Circle to Search in Android Settings > Display > Navigation bar. While it is on, Android always gives that gesture to Google, whichever assistant you choose.",
       "open_settings_failed": "Could not open Android settings",
@@ -109,7 +136,7 @@
       "theme_title": "Theme",
       "theme_description": "The animated background behind the assistant while it is open.",
       "animated": "Animate background",
-      "animated_description": "Turn off to show the background as a still picture. This uses less battery and keeps your phone cooler.",
+      "animated_description": "Turn off to show the background as a still picture. This uses less battery and keeps your device cooler.",
       "themes": {
         "rainbow": "Rainbow",
         "halftone": "Halftone",
@@ -122,12 +149,27 @@
       "star_github": "Star on GitHub",
       "join_community": "Join the discussion"
     },
+    "voice": {
+      "title": "Voice Settings"
+    },
+    "tool_calling": {
+      "title": "Tool Calling"
+    },
     "utility": {
       "title": "Utility",
       "anonymous_telemetry": "Anonymous telemetry",
+      "tool_limits": "Tool limits",
       "tool_auto_approvals": "Tool auto-approvals",
       "clear_temp_files": "Clear temporary files",
       "temp_files_cleared": "Temporary files cleared"
+    },
+    "tool_limits": {
+      "description": "The most tools the model is offered in a single reply. When you have more tools turned on than the limit, only the most relevant ones for your message are offered. Applies to every workspace.",
+      "cloud_label": "Cloud providers",
+      "cloud_hint": "Used with external and cloud providers. Raise it to offer more of your tools at once if your model has a large context window. Default: {{limit}}.",
+      "on_device_label": "On-device models",
+      "on_device_hint": "Used with models running on this device. A higher limit uses more of the model's context and slows replies. Default: {{limit}}.",
+      "min_error": "Enter a whole number of 1 or more."
     },
     "tool_auto_approvals": {
       "description": "These tools run without asking for your approval. Swipe one away or tap the trash button to be asked again next time.",
@@ -391,7 +433,9 @@
       "stop_generating": "Stop generating",
       "stop_recording": "Stop recording",
       "voice_input": "Voice input",
-      "send_prompt": "Send prompt"
+      "send_prompt": "Send prompt",
+      "replying_elsewhere": "Another chat is still replying. Tap to view it.",
+      "approval_elsewhere": "Another chat is waiting for your approval. Tap to view it."
     },
     "files": {
       "title": "Files",
@@ -424,12 +468,34 @@
     },
     "errors": {
       "processing": "Error processing chat",
+      "model_busy": "The model is busy replying in another chat. Try again when it finishes.",
       "timed_out": "The request timed out before a response was received. Connection may be lost.",
       "show_more": "Show more",
       "show_less": "Show less"
     },
     "status": {
       "recalling_notes": "Recalling workspace notes"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Directions",
+        "find_place": "Maps",
+        "play_music": "Music",
+        "call": "Phone call",
+        "watch_video": "Video search",
+        "open_app": "App"
+      },
+      "cta": {
+        "navigate": "Navigate",
+        "find_place": "View",
+        "play_music": "Play",
+        "call": "Call",
+        "watch_video": "Watch",
+        "open_app": "Open"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Could not open the app",
+      "unavailable": "No app on this device can open this"
     }
   },
   "quick_context": {
@@ -510,7 +576,7 @@
     "tour_title": "What AnythingLLM can do",
     "device_assistant": {
       "title": "Replace Gemini with your own AI",
-      "body": "Make AnythingLLM your phone's assistant and open it from any app with the same gesture you use for Gemini. Ask about what's on screen - answered by the model you picked.",
+      "body": "Make AnythingLLM your device's assistant and open it from any app with the same gesture you use for Gemini. Ask about what's on screen - answered by the model you picked.",
       "cta": "Set up Device Assistant"
     },
     "quick_actions": {
@@ -627,7 +693,7 @@
     "calendar_event_reading": {
       "name": "Read Calendar",
       "description": "Let the assistant look up the events on your calendar.",
-      "permission_denied": "Calendar access was not allowed. Turn it on for AnythingLLM in your phone settings to read your calendar.",
+      "permission_denied": "Calendar access was not allowed. Turn it on for AnythingLLM in your device settings to read your calendar.",
       "status_date": "Reading your calendar for {{date}}",
       "status_today": "Reading your calendar for today",
       "status_tomorrow": "Reading your calendar for tomorrow",
@@ -756,6 +822,18 @@
     },
     "approval": {
       "auto_approved_status": "Approved {{tool}} automatically"
+    },
+    "open_in_app": {
+      "name": "Open in Apps",
+      "description": "Get a card to open directions, music, a phone number, a YouTube search or any app on your device.",
+      "status": {
+        "navigate": "Getting directions to {{query}} ready",
+        "find_place": "Getting {{query}} ready in maps",
+        "play_music": "Getting {{query}} ready to play",
+        "call": "Getting {{query}} ready to call",
+        "watch_video": "Getting a video search for {{query}} ready",
+        "open_app": "Finding {{query}} on this device"
+      }
     }
   },
   "top_bar": {
@@ -831,7 +909,13 @@
     "delete_workspace_message": "Are you sure you want to delete this workspace? All threads will be lost.",
     "delete_workspace_message_remote": "Are you sure you want to delete this workspace? All threads will be lost.\n\nThis will not delete the workspace in your remote instance.",
     "rename_thread": "Rename Thread",
-    "rename_thread_placeholder": "Enter new thread name"
+    "rename_thread_placeholder": "Enter new thread name",
+    "open": "Open workspaces",
+    "open_unread": "Open workspaces, a reply is waiting",
+    "open_needs_approval": "Open workspaces, a chat is waiting for your approval",
+    "thread_replying": "{{name}}, replying",
+    "thread_unread": "{{name}}, new reply",
+    "thread_needs_approval": "{{name}}, waiting for your approval"
   },
   "hf_import": {
     "title": "Add a model from Hugging Face",
@@ -881,7 +965,9 @@
       "permission_title": "Microphone access",
       "permission_message": "AnythingLLM needs microphone access to transcribe your speech into a prompt.",
       "permission_required_title": "Microphone access required",
-      "permission_required_message": "Enable microphone access in your device settings to use speech-to-text."
+      "permission_required_message": "Enable microphone access in your device settings to use speech-to-text.",
+      "language_unavailable": "Voice input is not available in {{language}} on this device. Pick another language in Settings > Voice input language.",
+      "recognizer_failed": "Voice input didn't work. Pick another voice input engine in Settings."
     },
     "attachments": {
       "vectors_cleared": "Workspace vectors cleared",
@@ -920,7 +1006,7 @@
     },
     "low_memory": {
       "title": "Low memory",
-      "advice": "When memory runs out your phone may close AnythingLLM mid-reply to reclaim it, which looks like a crash. Close other apps, or switch to a remote model connection for more reliable responses.",
+      "advice": "When memory runs out your device may close AnythingLLM mid-reply to reclaim it, which looks like a crash. Close other apps, or switch to a remote model connection for more reliable responses.",
       "free": "Free",
       "total": "Total",
       "model_loaded": "Model (loaded)",
@@ -979,7 +1065,7 @@
   },
   "providers": {
     "descriptions": {
-      "native": "Install and run models on your phone.",
+      "native": "Install and run models on your device.",
       "ollama": "Run LLMs locally on your own machine with Ollama.",
       "lmstudio": "Discover, download, and run thousands of cutting edge LLMs in a few clicks.",
       "chatgpt": "Use your ChatGPT Plus or Pro plan",
@@ -1062,7 +1148,7 @@
     "download_model_message": "This will download the model to your device. It is {{size}} in size.",
     "notification_downloading_title": "Downloading model",
     "notification_downloading_body": "Downloading {{model}}",
-    "keep_app_open": "Stay on this screen and keep your phone unlocked until the download finishes.",
+    "keep_app_open": "Stay on this screen and keep your device unlocked until the download finishes.",
     "cancel_download_title": "Cancel download?",
     "cancel_download_message": "{{model}} will stop downloading and the partial download will be deleted.",
     "keep_downloading": "Keep downloading",
@@ -1081,7 +1167,7 @@
   "onboarding": {
     "welcome": {
       "title": "Welcome",
-      "description": "An AI agent that lives on your phone. Chat with documents, search the web, and integrate into your apps.",
+      "description": "An AI agent that lives on your device. Chat with documents, search the web, and integrate into your apps.",
       "get_started": "Get Started",
       "back_blocked": "Please proceed through the onboarding flow to continue."
     },
@@ -1092,7 +1178,7 @@
     },
     "external": {
       "title": "Connect an external provider",
-      "description": "Use a model hosted somewhere else instead of downloading one to your phone. You can change this later.",
+      "description": "Use a model hosted somewhere else instead of downloading one to your device. You can change this later.",
       "choose_provider": "Choose an LLM Provider",
       "provider_settings": "Provider Settings",
       "incomplete_setup": "Incomplete provider setup"
@@ -1219,6 +1305,7 @@
       "synced": "Synced",
       "sync_failed": "Failed",
       "sync_workspace_failed": "Failed to sync workspace {{name}}",
+      "sync_workspace_too_large": "Workspace {{name}} has too many chats to sync to this device",
       "workspaces": "Workspaces",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1257,7 +1344,7 @@
       "empty_title": "No scheduled jobs yet",
       "empty_body": "Have the assistant check a website every morning, draft a weekly summary, or build a report on the first of the month - all without opening a chat.",
       "create_first": "Create your first job",
-      "battery_optimized_title": "Jobs may fail while your phone is locked",
+      "battery_optimized_title": "Jobs may fail while your device is locked",
       "battery_optimized_body": "Battery optimization can cut off the network while a job is running in the background. For reliable runs, open App info, tap Battery and choose Unrestricted.",
       "open_battery_settings": "Open battery settings",
       "open_battery_settings_failed": "Could not open settings"
@@ -1329,7 +1416,7 @@
       "days_skipped": "Months without a day {{day}} are skipped.",
       "at_time": "At {{time}}",
       "custom_minute": "Minute :{{minute}} was set with a cron expression - pick a step above to change it.",
-      "cron_help": "Five fields: minute, hour, day of month, month, day of week (0 = Sunday). Times are in your phone's time zone.",
+      "cron_help": "Five fields: minute, hour, day of month, month, day of week (0 = Sunday). Times are in your device's time zone.",
       "invalid_cron": "This is not a valid cron expression"
     },
     "run_detail": {
@@ -1426,7 +1513,7 @@
     },
     "blocked_nudge": {
       "title": "Get notified when replies finish",
-      "message": "Notifications are turned off for AnythingLLM. Turn them on to get a buzz when a reply finishes while your phone is locked.",
+      "message": "Notifications are turned off for AnythingLLM. Turn them on to get a buzz when a reply finishes while your device is locked.",
       "not_now": "Not now",
       "open_settings": "Open settings"
     },
@@ -1434,7 +1521,9 @@
       "ready_title": "Reply ready",
       "failed_title": "Reply failed",
       "ready_body": "Your reply is ready.",
-      "failed_body": "Your reply could not be completed. Tap to see what happened."
+      "failed_body": "Your reply could not be completed. Tap to see what happened.",
+      "approval_title": "Approval needed",
+      "approval_body": "A chat is waiting for your approval before it can continue. Tap to review it."
     },
     "scheduled_job": {
       "finished_title": "{{name}} finished",

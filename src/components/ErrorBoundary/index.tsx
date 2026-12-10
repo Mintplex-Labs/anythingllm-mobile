@@ -8,6 +8,7 @@ import telemetry from '@/utils/Telemetry';
 import { PATHS } from '@/utils/paths';
 import { showToast } from '@/utils/Notification';
 import { useTranslation } from 'react-i18next';
+import usePalette from '@/hooks/usePalette';
 
 export type ErrorFallbackProps = { error: Error; reset: () => void };
 
@@ -98,8 +99,9 @@ function useTelemetryEnabled() {
 /** Scrollable, copyable error trace. Shown only when telemetry is off - otherwise the report already reached us. */
 function ErrorDetailsBox({ error }: { error: Error }) {
   const { t } = useTranslation();
+  const palette = usePalette();
   return (
-    <View className="bg-[--hex-gray-10] border border-white/10 rounded-xl">
+    <View className="bg-[--hex-gray-10] border border-white/10 light:border-black/10 rounded-xl">
       <View className="flex-row items-center justify-between px-3 pt-2">
         <Text className="text-[--hex-gray-4] text-xs font-semibold">{t('errors.boundary.details')}</Text>
         <TouchableOpacity
@@ -109,7 +111,7 @@ function ErrorDetailsBox({ error }: { error: Error }) {
           }}
           hitSlop={8}
           className="flex-row items-center gap-x-1 py-1">
-          <Copy size={14} color="#FFF" />
+          <Copy size={14} color={palette.icon} />
           <Text className="text-[--primary-text] text-xs font-semibold">{t('common.copy')}</Text>
         </TouchableOpacity>
       </View>
@@ -125,11 +127,12 @@ function ErrorDetailsBox({ error }: { error: Error }) {
 
 function ReportOnGitHubButton({ error }: { error: Error }) {
   const { t } = useTranslation();
+  const palette = usePalette();
   return (
     <TouchableOpacity
       onPress={() => Linking.openURL(githubIssueUrl(error))}
-      className="flex-row items-center justify-center gap-x-2 bg-[--bg-white-5] border border-white/10 rounded-xl py-3">
-      <GithubLogo size={18} color="#FFF" />
+      className="flex-row items-center justify-center gap-x-2 bg-[--bg-white-5] border border-white/10 light:border-black/10 rounded-xl py-3">
+      <GithubLogo size={18} color={palette.icon} />
       <Text className="text-[--primary-text] text-base font-semibold">{t('errors.boundary.report_github')}</Text>
     </TouchableOpacity>
   );
@@ -139,12 +142,13 @@ function ReportOnGitHubButton({ error }: { error: Error }) {
 export function RootErrorFallback({ error, reset }: ErrorFallbackProps) {
   const { t } = useTranslation();
   const telemetryEnabled = useTelemetryEnabled();
+  const palette = usePalette();
 
   return (
     <SafeAreaView className="flex-1 bg-[--primary-bg]" edges={['top', 'bottom']}>
       <View className="flex-1 justify-center px-6 gap-y-6">
         <View className="items-center gap-y-3">
-          <WarningCircle size={48} color="#F97066" />
+          <WarningCircle size={48} color={palette.danger} />
           <Text className="text-[--primary-text] text-xl font-semibold text-center">
             {t('errors.boundary.something_went_wrong')}
           </Text>
@@ -179,11 +183,12 @@ export function MessageErrorFallback({ error }: { error: Error }) {
   const telemetryEnabled = useTelemetryEnabled();
   const [expanded, setExpanded] = useState(false);
   const Caret = expanded ? CaretDown : CaretRight;
+  const palette = usePalette();
 
   return (
-    <View className="w-full bg-[--bg-white-5] border border-white/10 rounded-xl px-4 py-3 gap-y-2">
+    <View className="w-full bg-[--bg-white-5] border border-white/10 light:border-black/10 rounded-xl px-4 py-3 gap-y-2">
       <View className="flex-row items-center gap-x-2">
-        <WarningCircle size={16} color="#F97066" />
+        <WarningCircle size={16} color={palette.danger} />
         <Text className="flex-1 text-[--hex-gray-4] text-sm">
           {t('errors.boundary.message_failed')}
         </Text>
@@ -201,7 +206,7 @@ export function MessageErrorFallback({ error }: { error: Error }) {
             onPress={() => setExpanded((open) => !open)}
             hitSlop={8}
             className="flex-row items-center gap-x-1">
-            <Caret size={12} color="#9F9FA0" />
+            <Caret size={12} color={palette.iconSecondary} />
             <Text className="text-[--hex-gray-4] text-xs font-semibold">
               {expanded ? t('errors.boundary.hide_details') : t('errors.boundary.show_details')}
             </Text>

@@ -1,16 +1,29 @@
 import React, { useRef, useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { useTranslation } from 'react-i18next';
+import UnreadDot from '@/components/UnreadDot';
+import { ATTENTION_YELLOW, CTA_BLUE } from '@/utils/theme';
+import { HandPalm } from 'phosphor-react-native';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import useWideLayout, { useSheetFrame } from '@/hooks/useWideLayout';
 
 export default function ThreadItem({
   isActive,
   thread,
+  isUnread = false,
+  isReplying = false,
+  needsApproval = false,
   onPress,
   onDelete,
   onRename,
 }) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const sheetFrame = useSheetFrame();
+  // The wide layout's sidebar gives the name the whole row; the slide-over drawer keeps its fixed width.
+  const { isWide } = useWideLayout();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const renderBackdrop = useCallback(
     (props) => (
@@ -43,24 +56,41 @@ export default function ThreadItem({
       <TouchableOpacity
         onPress={onPress}
         onLongPress={handleLongPress}
+        accessibilityLabel={needsApproval ? t('drawer.thread_needs_approval', { name: thread.name }) : isReplying ? t('drawer.thread_replying', { name: thread.name }) : isUnread ? t('drawer.thread_unread', { name: thread.name }) : thread.name}
         className="w-full pl-2 py-1"
       >
+        {/*
+          Replies keep generating after the thread is left - say which one is still going, which is stopped
+          until the user answers a tool approval, and which finished unseen. Sits in the indent to the left of the name so names stay aligned whether or not it shows.
+        */}
+        {(isReplying || isUnread) && (
+          <View style={{ position: 'absolute', left: -14, top: 0, bottom: 0, width: 16, alignItems: 'center', justifyContent: 'center' }}>
+            {needsApproval ? (
+              <HandPalm size={14} color={isLight ? palette.warning : ATTENTION_YELLOW} weight="bold" />
+            ) : isReplying ? (
+              <ActivityIndicator size="small" color={isLight ? palette.accent : CTA_BLUE} style={{ transform: [{ scale: 0.7 }] }} />
+            ) : (
+              <UnreadDot />
+            )}
+          </View>
+        )}
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
-          className={`text-left text-lg w-[150px] ${isActive ? "font-medium text-[--primary-text]" : "text-[--secondary-text]"}`}
+          className={`text-left text-lg ${isWide ? 'w-full pr-2' : 'w-[150px]'} ${isActive || isUnread || needsApproval ? "font-medium text-[--primary-text]" : "text-[--secondary-text]"}`}
         >
           {thread.name}
         </Text>
       </TouchableOpacity>
       <BottomSheetModal
         ref={bottomSheetRef}
+        style={sheetFrame}
         index={0}
         snapPoints={['25%']}
         enableDynamicSizing={false}
         backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: '#1B1B1E' }}
-        handleIndicatorStyle={{ backgroundColor: '#9F9FA0', width: 45, margin: 10 }}
+        backgroundStyle={{ backgroundColor: palette.surface }}
+        handleIndicatorStyle={{ backgroundColor: palette.iconSecondary, width: 45, margin: 10 }}
       >
         <View className="flex-1 p-4">
           <TouchableOpacity
@@ -73,7 +103,7 @@ export default function ThreadItem({
             onPress={handleDelete}
             className="flex-row items-center py-3 px-2"
           >
-            <Text className="text-red-500 text-lg">{t('common.delete')}</Text>
+            <Text className="text-red-500 light:text-[#D92D20] text-lg">{t('common.delete')}</Text>
           </TouchableOpacity>
         </View>
       </BottomSheetModal >

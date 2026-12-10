@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useCallback, useEffect } from "react";
 import { FlatList, Keyboard, KeyboardEvent, LayoutAnimation, RefreshControl, View, NativeSyntheticEvent, NativeScrollEvent, LayoutChangeEvent, TouchableOpacity, ListRenderItem } from "react-native";
-import { screenDimensions } from "@/utils/constants";
+import useWideLayout, { CHAT_MAX_WIDTH } from "@/hooks/useWideLayout";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { snapPointsDefault } from "../PromptInput";
 import UserAssistantPair from "./Messages";
@@ -11,6 +11,7 @@ import uiStore from "@/store/UIStore";
 import useKeyboardHeight from "@/hooks/useKeyboardHeight";
 import { ArrowDown } from "phosphor-react-native";
 import { ActivityExpansionProvider } from "./Messages/Assistant/ActivityChain/ExpansionContext";
+import usePalette from "@/hooks/usePalette";
 
 export interface DynamicChatMessage extends Partial<WorkspaceChatType> {
     type?: 'message' | 'error'
@@ -38,17 +39,19 @@ export default function ChatHistory() {
     const keyboardMovingRef = useRef(false);
     const hasChatsRef = useRef(false);
     const insets = useSafeAreaInsets();
+    const palette = usePalette();
     // Only the history slice of the handler - typing in the prompt must not re-render the list.
     const { chats, isLoadingChats, canScrollChatHistory, isWorking, fetchChats } = useChatHistoryContext();
     hasChatsRef.current = chats.length > 0;
     const [refreshing, setRefreshing] = useState(false);
     const [isAtBottom, setIsAtBottom] = useState(true);
     const keyboardHeight = useKeyboardHeight();
-    const promptInputHeight = useMemo(() => (screenDimensions.height * (100 - parseFloat(snapPointsDefault[0])) / 100), []);
-    const chatHistoryHeight = useMemo(() => promptInputHeight - (65 + insets.top + 13), [insets.top]);
+    const { isWide, windowHeight } = useWideLayout();
+    const promptInputHeight = useMemo(() => (windowHeight * (100 - parseFloat(snapPointsDefault[0])) / 100), [windowHeight]);
+    const chatHistoryHeight = useMemo(() => promptInputHeight - (65 + insets.top + 13), [promptInputHeight, insets.top]);
     // Space left above the prompt input once it opens to its keyboard snap point
-    const emptyListFocusedHeight = useMemo(() => chatHistoryHeight - (screenDimensions.height * (parseFloat(snapPointsDefault[1]) - parseFloat(snapPointsDefault[0])) / 100), [chatHistoryHeight]);
-    const promptInputContainerHeight = useMemo(() => screenDimensions.height - promptInputHeight, [promptInputHeight]);
+    const emptyListFocusedHeight = useMemo(() => chatHistoryHeight - (windowHeight * (parseFloat(snapPointsDefault[1]) - parseFloat(snapPointsDefault[0])) / 100), [chatHistoryHeight, windowHeight]);
+    const promptInputContainerHeight = useMemo(() => windowHeight - promptInputHeight, [windowHeight, promptInputHeight]);
     const footerHeight = useMemo(() => {
         return promptInputContainerHeight + 20;
     }, [promptInputContainerHeight]);
@@ -56,14 +59,17 @@ export default function ChatHistory() {
     // Padding lives on the content container (not the list's own style) so the scroll viewport
     // reported by scroll events matches the view height we measure - otherwise the "at bottom"
     // math is off by the padding and the jump-to-bottom button never dismisses.
+    // In the wide layout the messages narrow to a centered column above the composer; the list
+    // itself stays full width so it scrolls from anywhere beside the column too.
     const contentContainerStyle = useMemo(() => {
         return {
             paddingTop: 20,
             paddingHorizontal: 10,
             // An empty thread has nothing to keep above the keyboard, and the extra padding would scroll its suggestions off screen.
             paddingBottom: keyboardHeight > 0 && chats.length > 0 ? keyboardHeight + insets.bottom : insets.bottom,
+            ...(isWide ? { width: '100%', maxWidth: CHAT_MAX_WIDTH, alignSelf: 'center' } as const : null),
         }
-    }, [keyboardHeight, insets.bottom, chats.length]);
+    }, [keyboardHeight, insets.bottom, chats.length, isWide]);
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
@@ -193,7 +199,7 @@ export default function ChatHistory() {
                         enabled={!isWorking}
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        tintColor="#FFF"
+                        tintColor={palette.icon}
                         colors={["#000"]}
                     />
                 }
@@ -203,9 +209,9 @@ export default function ChatHistory() {
                 <TouchableOpacity
                     onPress={jumpToBottom}
                     style={{ bottom: promptInputContainerHeight + 15 }}
-                    className="absolute self-center border border-white/20 bg-black/50 w-10 h-10 rounded-full justify-center items-center z-10"
+                    className="absolute self-center border border-white/20 bg-black/50 light:border-black/10 light:bg-[#EDF2FA] w-10 h-10 rounded-full justify-center items-center z-10"
                 >
-                    <ArrowDown size={22} color="white" />
+                    <ArrowDown size={22} color={palette.icon} />
                 </TouchableOpacity>
             )}
         </ActivityExpansionProvider>

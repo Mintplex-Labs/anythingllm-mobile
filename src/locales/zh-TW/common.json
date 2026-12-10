@@ -61,11 +61,34 @@
     "upload": "上傳",
     "yes": "是"
   },
+  "appearance": {
+    "title": "主題",
+    "system": "系統",
+    "system_description": "配合裝置的主題",
+    "light": "淺色",
+    "light_description": "一律使用淺色主題",
+    "dark": "深色",
+    "dark_description": "一律使用深色主題"
+  },
   "language": {
     "title": "語言",
     "search_placeholder": "搜尋語言",
     "no_results": "「{{query}}」沒有相符的語言",
     "changed": "語言已變更為 {{language}}"
+  },
+  "voice_input_language": {
+    "title": "語音輸入語言",
+    "description": "您輸入提示詞時使用的語言。此語言可能與應用程式的語言不同。",
+    "device_default": "裝置語言",
+    "changed": "語音輸入已設定為 {{language}}"
+  },
+  "voice_input_engine": {
+    "title": "語音輸入引擎",
+    "description": "將您的語音轉換為文字的語音辨識器。自動模式會在已安裝時使用 Google 的辨識器。",
+    "automatic": "自動",
+    "system_default": "系統預設",
+    "none_installed": "此裝置未安裝任何語音辨識功能。",
+    "changed": "語音輸入引擎設定為 {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -73,7 +96,9 @@
       "description": "這是將用於所有工作區的 LLM 偏好設定。您可以變更為使用其他 LLM 提供者或裝置上的模型。"
     },
     "language": {
-      "app_language": "應用程式語言"
+      "app_language": "應用程式語言",
+      "voice_input_language": "語音輸入語言",
+      "voice_input_engine": "語音輸入引擎"
     },
     "special_tools": {
       "title": "特殊工具",
@@ -98,6 +123,8 @@
       "setup_steps": "在開啟的 Android 設定中，輕觸「預設數位助理應用程式」並選擇 AnythingLLM。此頁面有時位於「應用程式」>「預設應用程式」中。完成後請返回此處。",
       "description": "透過手機助理手勢（通常是長按主畫面或導航欄）在任何應用程式中開啟 AnythingLLM，然後使用您選擇的模型（無論是裝置內或您自己的伺服器），詢問。這取代了 Gemini 功能；您可以在相同的 Android 設定中隨時切換回。",
       "description_unavailable": "在 Android 上，AnythingLLM 可以取代 Gemini，作為手機上的助理，透過任何應用程式的動作即可開啟。iOS 不允許應用程式取代 Siri。",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "需要協助設定？",
       "circle_to_search_note": "如果長按主畫面按鈕開啟的是「圈選即搜」，請在 Android 設定 > 螢幕 > 導覽列中關閉「圈選即搜」。只要此功能處於開啟狀態，無論您選擇哪個助理，Android 都會將該手勢交給 Google。",
       "open_settings_failed": "無法開啟 Android 設定",
@@ -122,12 +149,27 @@
       "star_github": "在 GitHub 加星",
       "join_community": "加入討論"
     },
+    "voice": {
+      "title": "語音設定"
+    },
+    "tool_calling": {
+      "title": "工具呼叫"
+    },
     "utility": {
       "title": "實用程式",
       "anonymous_telemetry": "匿名遙測",
+      "tool_limits": "工具上限",
       "tool_auto_approvals": "工具自動核准",
       "clear_temp_files": "清除暫存檔案",
       "temp_files_cleared": "暫存檔案已清除"
+    },
+    "tool_limits": {
+      "description": "每次回覆中向模型提供的工具數量上限。如果開啟的工具多於上限，只會提供與您的訊息最相關的工具。適用於所有工作區。",
+      "cloud_label": "雲端服務供應商",
+      "cloud_hint": "用於外部和雲端服務供應商。如果您的模型上下文視窗較大，可以調高此值，一次提供更多工具。預設值：{{limit}}。",
+      "on_device_label": "裝置端模型",
+      "on_device_hint": "適用於此裝置上執行的模型。 較高的限制會使用更多模型的上下文，並導致回覆速度變慢。 預設值：{{limit}}。",
+      "min_error": "請輸入一個 1 或以上的整數。"
     },
     "tool_auto_approvals": {
       "description": "這些工具執行時不會請求你的核准。滑動移除或點選垃圾桶按鈕，下次將再次詢問。",
@@ -379,7 +421,9 @@
       "stop_generating": "停止產生",
       "stop_recording": "停止錄音",
       "voice_input": "語音輸入",
-      "send_prompt": "傳送提示"
+      "send_prompt": "傳送提示",
+      "replying_elsewhere": "另一個聊天仍在回覆中。點擊查看。",
+      "approval_elsewhere": "另一個聊天正在等待您的審核。點擊查看。"
     },
     "files": {
       "title": "檔案",
@@ -411,12 +455,34 @@
     },
     "errors": {
       "processing": "處理聊天時出錯",
+      "model_busy": "模型正在回覆其他聊天。請稍後再試。",
       "timed_out": "要求在收到回應前逾時。連線可能已中斷。",
       "show_more": "顯示更多",
       "show_less": "顯示更少"
     },
     "status": {
       "recalling_notes": "正在回想工作區附註"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "路線",
+        "find_place": "地圖",
+        "play_music": "音樂",
+        "call": "電話",
+        "watch_video": "影片搜尋",
+        "open_app": "應用程式"
+      },
+      "cta": {
+        "navigate": "導航",
+        "find_place": "檢視",
+        "play_music": "播放",
+        "call": "撥打",
+        "watch_video": "觀看",
+        "open_app": "開啟"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "無法開啟應用程式",
+      "unavailable": "此手機上沒有可以開啟它的應用程式"
     }
   },
   "quick_context": {
@@ -725,6 +791,18 @@
     },
     "approval": {
       "auto_approved_status": "自動批准 {{tool}}"
+    },
+    "open_in_app": {
+      "name": "在應用程式中開啟",
+      "description": "取得一張卡片，用來開啟路線、音樂、電話號碼、YouTube 搜尋或手機上的任何應用程式。",
+      "status": {
+        "navigate": "正在準備前往 {{query}} 的路線",
+        "find_place": "正在地圖中準備 {{query}}",
+        "play_music": "正在準備播放 {{query}}",
+        "call": "正在準備撥打 {{query}}",
+        "watch_video": "正在準備搜尋 {{query}} 的影片",
+        "open_app": "正在手機上尋找 {{query}}"
+      }
     }
   },
   "top_bar": {
@@ -798,7 +876,13 @@
     "delete_workspace_message": "您確定要刪除此工作區嗎？所有執行緒將丟失。",
     "delete_workspace_message_remote": "您確定要刪除此工作區嗎？所有執行緒將丟失。\n\n這不會刪除遠端執行個體中的工作區。",
     "rename_thread": "重新命名執行緒",
-    "rename_thread_placeholder": "輸入新執行緒名稱"
+    "rename_thread_placeholder": "輸入新執行緒名稱",
+    "open": "開啟工作區",
+    "open_unread": "開啟工作區，有一則回覆在等待",
+    "open_needs_approval": "開啟工作區，有聊天在等待您的批准",
+    "thread_replying": "{{name}}，正在回覆",
+    "thread_unread": "{{name}}，新回覆",
+    "thread_needs_approval": "{{name}}，等待您的批准"
   },
   "hf_import": {
     "title": "從 Hugging Face 新增模型",
@@ -847,7 +931,9 @@
       "permission_title": "麥克風存取",
       "permission_message": "AnythingLLM 需要麥克風存取權限以將您的語音轉錄為提示。",
       "permission_required_title": "需要麥克風存取",
-      "permission_required_message": "在您的裝置設定中啟用麥克風存取以使用語音轉文字。"
+      "permission_required_message": "在您的裝置設定中啟用麥克風存取以使用語音轉文字。",
+      "language_unavailable": "此裝置不支援 {{language}} 語音輸入。請在 設定 > 語音輸入語言 中選擇其他語言。",
+      "recognizer_failed": "語音輸入功能失效。請在「設定」中選擇其他語音輸入引擎。"
     },
     "attachments": {
       "vectors_cleared": "工作區向量已清除",
@@ -1176,6 +1262,7 @@
       "synced": "已同步",
       "sync_failed": "失敗",
       "sync_workspace_failed": "無法同步工作區 {{name}}",
+      "sync_workspace_too_large": "工作空間 {{name}} 的對話訊息太多，無法同步到此裝置",
       "workspaces": "工作空間",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1388,7 +1475,9 @@
       "ready_title": "回覆準備好",
       "failed_title": "回覆失敗",
       "ready_body": "您的回覆準備好了。",
-      "failed_body": "您的回覆無法完成。點按以查看發生了什麼。"
+      "failed_body": "您的回覆無法完成。點按以查看發生了什麼。",
+      "approval_title": "需要審核",
+      "approval_body": "有聊天在等待您的批准才能繼續。點擊查看。"
     },
     "scheduled_job": {
       "finished_title": "{{name}} 已完成",

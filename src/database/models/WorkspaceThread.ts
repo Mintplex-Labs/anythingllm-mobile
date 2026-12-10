@@ -11,6 +11,7 @@ import truncate from 'truncate';
 import WorkspaceChat from './WorkspaceChat';
 import Document from './Document';
 import i18n from '@/i18n';
+import ActiveChatTurns from '@/utils/chat/activeTurns';
 
 /** Name threads were created with before the UI was translated - still counts as "not named yet" */
 const ENGLISH_DEFAULT_NAME = 'New Thread';
@@ -84,6 +85,7 @@ export default class WorkspaceThread extends Model {
   @field('is_remote') isRemote!: boolean;
   @json('remote_config', (json: any) => json) remoteConfig!: WorkspaceThreadType['remoteConfig'];
   @json('context_summary', (json: any) => json) contextSummary!: ThreadContextSummary | null;
+  @field('unread_at') unreadAt!: number | null;
   @field('created_at') createdAt!: number;
 
   static log(message: any, ...args: any[]) {
@@ -288,6 +290,35 @@ export default class WorkspaceThread extends Model {
     }
   }
 
+  /** Query for every thread with a reply the user has not opened yet - observe it for the unread dots */
+  static unreadQuery() {
+    return database.get(WorkspaceThread.table).query(Q.where('unread_at', Q.notEq(null)));
+  }
+
+  /** Flag a thread whose reply finished while it was not open. Never throws. */
+  static async markUnread(threadSlug: string): Promise<void> {
+    await this.setUnreadAt(threadSlug, Date.now());
+  }
+
+  /** Clear the unread flag once the thread is opened. Never throws. */
+  static async markRead(threadSlug: string): Promise<void> {
+    await this.setUnreadAt(threadSlug, null);
+  }
+
+  private static async setUnreadAt(threadSlug: string, unreadAt: number | null): Promise<void> {
+    try {
+      const thread = (await this.get([{ field: 'slug', value: threadSlug }]))?.[0] as (Model & { unreadAt: number | null }) | undefined;
+      if (!thread || (thread.unreadAt ?? null) === unreadAt) return;
+      await database.write(async () => {
+        await thread.update((record: any) => {
+          record.unreadAt = unreadAt;
+        });
+      });
+    } catch (error) {
+      console.error('Error updating thread unread flag:', error);
+    }
+  }
+
   /**
    * Rename a thread from its first prompt if the user has not named it yet.
    * Mirrors the desktop `autoRenameThread` - only runs for local (non-mirrored) threads that
@@ -345,6 +376,8 @@ export default class WorkspaceThread extends Model {
       });
 
       for (const slug of threadSlugs) {
+        // A reply still generating for this thread would otherwise be saved into a thread that no longer exists.
+        ActiveChatTurns.abort(slug);
         await WorkspaceChat.delete([{ field: 'workspace_thread_slug', value: slug }]);
         // Full-context documents only ever applied to this thread - nothing else can reach them now.
         await Document.delete([{ field: 'thread_slug', value: slug }], true);
@@ -359,6 +392,7 @@ export default class WorkspaceThread extends Model {
   static async deleteAll() {
     const threads = await this.get();
     if (!threads || threads.length === 0) return true;
+    ActiveChatTurns.abortWhere(() => true);
     await database.write(async () => {
       this.log(`deleting ${threads.length} threads`);
       await database.batch(threads.map((thread) => thread.prepareDestroyPermanently()));

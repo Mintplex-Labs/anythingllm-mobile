@@ -16,6 +16,10 @@ import { addAutoApproval, isAutoApproved } from "./toolAutoApprovals";
  *  - the session abort signal firing (the user stopped the reply)
  *  - the timeout elapsing
  *
+ * The timeout only counts while the card is in front of the user (see `attend`). Replies keep
+ * running after their thread is left, so a request can come up with nobody looking - it then waits,
+ * for as long as it takes, and the countdown starts when the user opens the thread.
+ *
  * Tools the user marked "always approve" on the card (see `toolAutoApprovals`) skip the card
  * entirely and resolve approved straight away.
  *
@@ -24,7 +28,7 @@ import { addAutoApproval, isAutoApproved } from "./toolAutoApprovals";
  * back to the model.
  */
 
-/** How long a request stays open before it is treated as rejected */
+/** How long a request stays open, once the user is looking at it, before it is treated as rejected */
 export const TOOL_APPROVAL_TIMEOUT_MS = 60_000;
 
 export type ToolApprovalResult = {
@@ -45,6 +49,13 @@ export const TOOL_APPROVAL_MESSAGES = {
 type PendingApproval = {
     skillName: string;
     settle: (result: ToolApprovalResult) => void;
+    timeoutMs: number;
+    /** Approval cards showing this request right now */
+    viewers: number;
+    /** Running only while `viewers` is above zero */
+    timer: ReturnType<typeof setTimeout> | null;
+    /** When the running countdown started */
+    countingFrom: number | null;
 }
 
 class ToolApprovalManager {
@@ -69,7 +80,7 @@ class ToolApprovalManager {
      * @param payload - optional arguments to show in the expandable details section
      * @param streamEmitter - the tool's stream emitter, so the request lands in the current turn
      * @param signal - session abort signal; aborting settles the request as denied
-     * @param timeoutMs - defaults to TOOL_APPROVAL_TIMEOUT_MS
+     * @param timeoutMs - how long the user gets once the card is in front of them; defaults to TOOL_APPROVAL_TIMEOUT_MS
      * @param autoApprove - resolve approved right away without asking (unattended scheduled jobs - see `ToolExecutionContext.autoApproveTools`)
      */
     async request({
@@ -104,12 +115,11 @@ class ToolApprovalManager {
         if (signal?.aborted) return { approved: false, message: TOOL_APPROVAL_MESSAGES.aborted };
 
         return new Promise<ToolApprovalResult>((resolve) => {
-            let timeoutId: ReturnType<typeof setTimeout> | null = null;
-
             const settle = (result: ToolApprovalResult) => {
-                if (!this.pending.has(requestId)) return; // already settled by another path
+                const entry = this.pending.get(requestId);
+                if (!entry) return; // already settled by another path
                 this.pending.delete(requestId);
-                if (timeoutId) clearTimeout(timeoutId);
+                if (entry.timer) clearTimeout(entry.timer);
                 signal?.removeEventListener('abort', onAbort);
                 this.log(`Request ${requestId} for ${skillName} settled: ${result.message}`);
                 streamEmitter('report_tool_approval_result', { requestId, approved: result.approved, message: result.message });
@@ -120,17 +130,45 @@ class ToolApprovalManager {
                 settle({ approved: false, message: TOOL_APPROVAL_MESSAGES.aborted });
             }
 
-            this.pending.set(requestId, { skillName, settle });
+            this.pending.set(requestId, { skillName, settle, timeoutMs, viewers: 0, timer: null, countingFrom: null });
             signal?.addEventListener('abort', onAbort, { once: true });
 
             const request: IToolApprovalRequest = { requestId, skillName, description, payload, timeoutMs };
             streamEmitter('request_tool_approval', request);
-
-            timeoutId = setTimeout(() => {
-                this.log(`Request ${requestId} for ${skillName} timed out after ${timeoutMs}ms`);
-                settle({ approved: false, message: TOOL_APPROVAL_MESSAGES.timedOut });
-            }, timeoutMs);
         });
+    }
+
+    /**
+     * The approval card for a request is in front of the user - run its timeout. The countdown starts
+     * in full with the first card showing it and is dropped when the last one goes away (thread left,
+     * app backgrounded), so the user always gets the whole time to answer once they look.
+     * Returns when the countdown started, for the card's progress bar, and the function to call
+     * when the card goes away.
+     */
+    attend(requestId: string): { startedAt: number | null; release: () => void } {
+        const pending = this.pending.get(requestId);
+        if (!pending) return { startedAt: null, release: () => {} };
+
+        pending.viewers++;
+        if (pending.viewers === 1 && pending.timeoutMs > 0) {
+            pending.countingFrom = Date.now();
+            pending.timer = setTimeout(() => {
+                this.log(`Request ${requestId} for ${pending.skillName} timed out after ${pending.timeoutMs}ms`);
+                pending.settle({ approved: false, message: TOOL_APPROVAL_MESSAGES.timedOut });
+            }, pending.timeoutMs);
+        }
+
+        let released = false;
+        const release = () => {
+            if (released) return;
+            released = true;
+            pending.viewers--;
+            if (pending.viewers > 0) return;
+            if (pending.timer) clearTimeout(pending.timer);
+            pending.timer = null;
+            pending.countingFrom = null;
+        };
+        return { startedAt: pending.countingFrom, release };
     }
 
     /**

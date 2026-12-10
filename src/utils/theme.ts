@@ -15,8 +15,27 @@ const md3BaseColors: Partial<MD3BaseColors> = {
   error: '#FF653F',
 };
 
-const AnythingLLMColors = (_isDark: boolean = false) => {
-  // TODO: add light theme colors
+/** Accent for calls to action and for the dots and spinners that flag something new */
+export const CTA_BLUE = '#84CAFF';
+/** Accent for something stopped until the user steps in, like a reply waiting on a tool approval */
+export const ATTENTION_YELLOW = '#FACC15';
+
+const AnythingLLMColors = (isDark: boolean = false) => {
+  if (!isDark)
+    return {
+      text: {
+        primary: '#0E0F0F',
+        secondary: '#6F6F71',
+      },
+      background: {
+        primary: '#FFFFFF',
+        secondary: '#EDF2FA',
+        ctaBlue: '#0284C7',
+        ctaBlueProgressBar: '#0BA5EC',
+        ctaLightBlue: '#36bffa',
+      },
+    };
+
   const darkThemeColors = {
     text: {
       primary: '#FFFFFF',
@@ -25,7 +44,7 @@ const AnythingLLMColors = (_isDark: boolean = false) => {
     background: {
       primary: '#000000',
       secondary: '#111111',
-      ctaBlue: '#84CAFF',
+      ctaBlue: CTA_BLUE,
       ctaBlueProgressBar: '#7cd4fd',
       ctaLightBlue: '#36bffa',
     },

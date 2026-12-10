@@ -79,6 +79,16 @@ export function isAssistantAvailable(): boolean {
     return Platform.OS === 'android' && !!AssistantModule;
 }
 
+/**
+ * Whether this device offers its assistant slot to apps. Android on a phone, tablet or laptop does;
+ * ChromeOS keeps its own assistant, so there the setup steps would lead nowhere.
+ */
+export async function isAssistantRoleAvailable(): Promise<boolean> {
+    if (!isAssistantAvailable()) return false;
+    if (!AssistantModule.isRoleAvailable) return true;
+    return (await AssistantModule.isRoleAvailable().catch(() => true)) !== false;
+}
+
 /** Whether the user has picked AnythingLLM as the device's digital assistant app. */
 export async function isDefaultAssistant(): Promise<boolean> {
     if (!isAssistantAvailable()) return false;

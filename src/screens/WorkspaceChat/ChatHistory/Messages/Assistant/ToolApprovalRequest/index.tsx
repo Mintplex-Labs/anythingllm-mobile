@@ -1,11 +1,13 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { Animated, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Animated, AppState, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { CaretDown, Check, ShieldCheck } from "phosphor-react-native";
 import { type DynamicChatMessage } from "@/screens/WorkspaceChat/ChatHistory";
 import { type IToolApprovalActivity } from "@/database/models/WorkspaceChat";
 import ToolApproval from "@/utils/ToolsManager/toolApproval";
 import ToolsManager from "@/utils/ToolsManager";
+import { activateKeepAwake, deactivateKeepAwake } from "@/utils/keepAwake";
 import { useTranslation } from "react-i18next";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * Native port of the desktop `ToolApprovalRequest` card
@@ -13,11 +15,13 @@ import { useTranslation } from "react-i18next";
  *
  * Shows while a tool in the current turn is waiting on the user's consent: what the model
  * wants to run, why, the (expandable) arguments, approve / reject buttons, an "always approve"
- * checkbox and a bar that drains toward the timeout. Answering hands the decision to
+ * checkbox and a bar that drains toward the timeout. The timeout only runs while this card is on
+ * screen with the app open - a request raised while the user is elsewhere waits for them, and the
+ * countdown starts in full when they get here. Answering hands the decision to
  * `ToolApprovalManager`, which settles the tool's promise and reports the result back into the
  * turn - at which point the node stops being pending and this card gives way to the step in the
  * activity chain. Ticking "always approve" makes later requests for the tool skip this card
- * (removable from Settings > Utility > Tool auto-approvals).
+ * (removable from Settings > Tool calling > Tool auto-approvals).
  *
  * Only pending requests on a live turn render. A node left pending on a reloaded chat
  * (the app was closed mid-request) has nobody waiting on it, so nothing is shown.
@@ -33,7 +37,7 @@ export default memo(function ToolApprovalRequest({ chat }: { chat: DynamicChatMe
     );
 });
 
-const COLORS = {
+const DARK_COLORS = {
     /** zinc-800 - same surface as the other chat cards */
     card: '#27272A',
     iconChip: '#3F3F46',
@@ -47,18 +51,65 @@ const COLORS = {
     muted: '#A1A1AA',
     /** Same blue as the other chat cards */
     accent: '#84CAFF',
+    /** Same blue as a fill: the ticked checkbox and the countdown bar */
+    accentFill: '#84CAFF',
     /** zinc-500 */
     checkboxBorder: '#71717A',
+    /** High-contrast approve button */
+    approve: '#FFFFFF',
+    onApprove: '#000000',
 } as const;
+
+const LIGHT_COLORS: Record<keyof typeof DARK_COLORS, string> = {
+    card: '#EDF2FA',
+    iconChip: '#E2E7EE',
+    track: '#D3D9E2',
+    payload: '#E2E7EE',
+    payloadText: '#27272A',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    accent: '#0284C7',
+    accentFill: '#84CAFF',
+    checkboxBorder: '#9CA3AF',
+    approve: '#0E0F0F',
+    onApprove: '#FFFFFF',
+};
+
+function useCardColors() {
+    return useIsLightMode() ? LIGHT_COLORS : DARK_COLORS;
+}
 
 function ToolApprovalCard({ node }: { node: IToolApprovalActivity }) {
     const { t } = useTranslation();
+    const COLORS = useCardColors();
     const [isExpanded, setIsExpanded] = useState(false);
     const [alwaysApprove, setAlwaysApprove] = useState(false);
     // Guard against a double tap landing before the settled snapshot arrives.
     const [responded, setResponded] = useState(false);
     const hasPayload = !!node.payload && Object.keys(node.payload).length > 0;
     const toolName = ToolsManager.displayNameFor(node.skillName);
+
+    // The countdown belongs to the user's attention: it runs while this card is showing with the app
+    // open, and the screen stays on for it. The reply itself lets the screen sleep while it waits.
+    const appActive = useAppActive();
+    const [countingFrom, setCountingFrom] = useState<number | null>(null);
+    useEffect(() => {
+        if (!appActive) return;
+        const { startedAt, release } = ToolApproval.attend(node.requestId);
+        setCountingFrom(startedAt);
+        let keepingAwake = false;
+        try {
+            activateKeepAwake();
+            keepingAwake = true;
+        } catch { /* the countdown still runs */ }
+        return () => {
+            release();
+            setCountingFrom(null);
+            try {
+                if (keepingAwake) deactivateKeepAwake();
+            } catch { /* nothing left to release */ }
+        };
+    }, [node.requestId, appActive]);
 
     const respond = (approved: boolean) => {
         if (responded) return;
@@ -124,7 +175,7 @@ function ToolApprovalCard({ node }: { node: IToolApprovalActivity }) {
                         borderRadius: 5,
                         borderWidth: alwaysApprove ? 0 : 1.5,
                         borderColor: COLORS.checkboxBorder,
-                        backgroundColor: alwaysApprove ? COLORS.accent : 'transparent',
+                        backgroundColor: alwaysApprove ? COLORS.accentFill : 'transparent',
                     }}
                     className="flex items-center justify-center"
                 >
@@ -147,25 +198,35 @@ function ToolApprovalCard({ node }: { node: IToolApprovalActivity }) {
                     activeOpacity={0.7}
                     disabled={responded}
                     onPress={() => respond(true)}
-                    style={{ flex: 1, height: 40, borderRadius: 8, backgroundColor: '#FFFFFF', opacity: responded ? 0.5 : 1 }}
+                    style={{ flex: 1, height: 40, borderRadius: 8, backgroundColor: COLORS.approve, opacity: responded ? 0.5 : 1 }}
                     className="flex items-center justify-center"
                 >
-                    <Text style={{ color: '#000000' }} className="text-sm font-medium">{t('chat.tool_approval.approve')}</Text>
+                    <Text style={{ color: COLORS.onApprove }} className="text-sm font-medium">{t('chat.tool_approval.approve')}</Text>
                 </TouchableOpacity>
             </View>
 
-            {!responded && <TimeoutBar timeoutMs={node.timeoutMs} startedAt={node.startedAt} />}
+            {!responded && countingFrom !== null && <TimeoutBar timeoutMs={node.timeoutMs} startedAt={countingFrom} />}
         </View>
     );
 }
 
+/** Whether the app is in the foreground */
+function useAppActive(): boolean {
+    const [active, setActive] = useState(AppState.currentState === 'active');
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (state) => setActive(state === 'active'));
+        return () => subscription.remove();
+    }, []);
+    return active;
+}
+
 /**
- * Drains from full to empty over the request's lifetime - the desktop `useTimeoutProgress`
- * bar. Anchored to the node's own start stamp so a re-mount (list recycling, tab switch)
- * picks up mid-way instead of restarting. The timeout itself is owned by the approval
- * manager; this is display only.
+ * Drains from full to empty over the countdown - the desktop `useTimeoutProgress` bar.
+ * Anchored to when the approval manager started counting, so it matches the real timeout,
+ * which the manager owns; this is display only.
  */
 function TimeoutBar({ timeoutMs, startedAt }: { timeoutMs: number; startedAt?: number }) {
+    const COLORS = useCardColors();
     const [trackWidth, setTrackWidth] = useState(0);
     const progress = useRef(new Animated.Value(1)).current;
 
@@ -190,7 +251,7 @@ function TimeoutBar({ timeoutMs, startedAt }: { timeoutMs: number; startedAt?: n
                 style={{
                     height: '100%',
                     width: '100%',
-                    backgroundColor: COLORS.accent,
+                    backgroundColor: COLORS.accentFill,
                     transform: [
                         { translateX: Animated.multiply(Animated.subtract(progress, 1), trackWidth / 2) },
                         { scaleX: progress },

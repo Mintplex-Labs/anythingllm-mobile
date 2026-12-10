@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { ClockCountdown, CaretRight, Plus } from 'phosphor-react-native';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
 import useTableChanges from '@/hooks/useTableChanges';
@@ -15,7 +15,7 @@ import { syncNativeSchedule, supportsBackgroundRuns, openBatterySettings } from 
 import { showToast } from '@/utils/Notification';
 import uiStore from '@/store/UIStore';
 import { PATHS } from '@/utils/paths';
-import { ActionButton, Card, JOB_COLORS, NoticeBanner, RunStatusLabel, ScreenHeader, SectionLabel, UnreadDot, formatRelativeTime } from '../components';
+import { ActionButton, Card, NoticeBanner, RunStatusLabel, ScreenHeader, SectionLabel, UnreadDot, formatRelativeTime, useJobColors } from '../components';
 import useJobsBlockedReason, { BLOCKED_COPY } from '../useJobsBlockedReason';
 import useBatteryOptimized from '../useBatteryOptimized';
 
@@ -24,6 +24,8 @@ type JobRow = ScheduledJobType & { latestRun: ScheduledJobRunType | null; unread
 export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () => void; onCreate: () => void; onOpenJob: (jobUuid: string) => void }) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
+    const JOB_COLORS = useJobColors();
+    const column = usePageColumn();
     const navigation = useNavigation();
     const { blocked } = useJobsBlockedReason();
     const batteryOptimized = useBatteryOptimized();
@@ -80,7 +82,7 @@ export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () =>
             <ScreenHeader title={t('scheduled_jobs.title')} onBack={onBack} />
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24, flexGrow: 1 }}>
+                contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20, gap: 24, flexGrow: 1 }, column]}>
                 {blocked && (
                     <NoticeBanner
                         title={t(BLOCKED_COPY[blocked].title)}
@@ -102,7 +104,7 @@ export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () =>
                     </SectionLabel>
                     {loading ? (
                         <View className="w-full items-center" style={{ paddingVertical: 40 }}>
-                            <ActivityIndicator size="large" color="#FFF" />
+                            <ActivityIndicator size="large" color={JOB_COLORS.text} />
                         </View>
                     ) : jobs.length === 0 ? (
                         <EmptyState blocked={!!blocked} onCreate={onCreate} />
@@ -127,8 +129,8 @@ export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () =>
             </ScrollView>
 
             {(jobs.length > 0 || loading) && (
-                <View style={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }}>
-                    <ActionButton title={t('scheduled_jobs.list.new_job')} icon={<Plus size={20} color="#0E0F0F" weight="bold" />} onPress={onCreate} disabled={!!blocked} />
+                <View style={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 12, paddingTop: 8 }, column]}>
+                    <ActionButton title={t('scheduled_jobs.list.new_job')} icon={<Plus size={20} color={JOB_COLORS.onInverse} weight="bold" />} onPress={onCreate} disabled={!!blocked} />
                 </View>
             )}
         </SafeView>
@@ -137,6 +139,7 @@ export default function JobList({ onBack, onCreate, onOpenJob }: { onBack: () =>
 
 function JobListRow({ job, last, paused, onPress, onToggle }: { job: JobRow; last: boolean; paused: boolean; onPress: () => void; onToggle: () => void }) {
     const { t } = useTranslation();
+    const JOB_COLORS = useJobColors();
     const inFlight = job.latestRun?.status === 'running' || job.latestRun?.status === 'queued';
     let statusLine: string;
     if (inFlight) statusLine = t('scheduled_jobs.running_now');
@@ -150,7 +153,7 @@ function JobListRow({ job, last, paused, onPress, onToggle }: { job: JobRow; las
             onPress={onPress}
             activeOpacity={0.7}
             className="flex flex-row items-center"
-            style={{ gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: JOB_COLORS.row }}>
+            style={{ gap: 12, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: JOB_COLORS.divider }}>
             <View className="flex-1 flex flex-col" style={{ gap: 2 }}>
                 <View className="flex flex-row items-center" style={{ gap: 8 }}>
                     {job.unread > 0 && <UnreadDot />}
@@ -170,20 +173,21 @@ function JobListRow({ job, last, paused, onPress, onToggle }: { job: JobRow; las
 }
 
 function EmptyState({ blocked, onCreate }: { blocked: boolean; onCreate: () => void }) {
+    const JOB_COLORS = useJobColors();
     const { t } = useTranslation();
     return (
         <Card style={{ alignItems: 'center', paddingVertical: 32, gap: 16 }}>
             <View style={{ backgroundColor: JOB_COLORS.chip, width: 64, height: 64 }} className="flex items-center justify-center rounded-full">
-                <ClockCountdown size={32} color="#FFF" />
+                <ClockCountdown size={32} color={JOB_COLORS.text} />
             </View>
             <View className="flex flex-col items-center" style={{ gap: 6 }}>
-                <Text className="text-white text-lg font-medium">{t('scheduled_jobs.list.empty_title')}</Text>
+                <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('scheduled_jobs.list.empty_title')}</Text>
                 <Text style={{ color: JOB_COLORS.muted, textAlign: 'center', paddingHorizontal: 12 }} className="text-sm">
                     {t('scheduled_jobs.list.empty_body')}
                 </Text>
             </View>
             <View style={{ width: '100%' }}>
-                <ActionButton title={t('scheduled_jobs.list.create_first')} icon={<Plus size={20} color="#0E0F0F" weight="bold" />} onPress={onCreate} disabled={blocked} />
+                <ActionButton title={t('scheduled_jobs.list.create_first')} icon={<Plus size={20} color={JOB_COLORS.onInverse} weight="bold" />} onPress={onCreate} disabled={blocked} />
             </View>
         </Card>
     );

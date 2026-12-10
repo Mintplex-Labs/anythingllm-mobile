@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Text, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetBackdropProps, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Clipboard from '@react-native-clipboard/clipboard';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import { CalendarBlank, ChatCircleText, Check, Copy, DownloadSimple, EnvelopeSimple, ShareNetwork } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
-import { MenuRow, MUTED_TEXT, SHEET_BACKGROUND, SheetHeader } from '@/components/SheetMenu';
+import { MenuRow, SheetHeader } from '@/components/SheetMenu';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import uiStore from '@/store/UIStore';
 import { hapticOptions } from '@/utils/clipboard';
 import { showToast } from '@/utils/Notification';
@@ -77,6 +79,9 @@ export function focusCalendarEvent(draft: CalendarEvent) {
 export default function DraftSheet() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const sheetFrame = useSheetFrame();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
   const [focused, setFocused] = useState<FocusedDraft | null>(null);
@@ -167,12 +172,13 @@ export default function DraftSheet() {
   return (
     <BottomSheetModal
       ref={sheetRef}
+      style={sheetFrame}
       index={0}
       enableDynamicSizing
       enablePanDownToClose
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: SHEET_BACKGROUND }}
-      handleIndicatorStyle={{ backgroundColor: MUTED_TEXT, width: 45, margin: 10 }}
+      backgroundStyle={{ backgroundColor: palette.surface }}
+      handleIndicatorStyle={{ backgroundColor: palette.textSecondary, width: 45, margin: 10 }}
       onDismiss={dismiss}>
       <BottomSheetView style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
         <SheetHeader
@@ -207,27 +213,27 @@ export default function DraftSheet() {
         )}
 
         {apps === null ? (
-          <ActivityIndicator color="#FFF" style={{ paddingVertical: 16 }} />
+          <ActivityIndicator color={palette.icon} style={{ paddingVertical: 16 }} />
         ) : (
           apps.map(app => (
             <MenuRow
               key={app.packageName}
               icon={app.icon
                 ? <Image source={{ uri: app.icon }} style={{ width: 44, height: 44, borderRadius: 22 }} />
-                : isEmail ? <EnvelopeSimple size={22} color="#FFF" />
-                  : isCalendar ? <CalendarBlank size={22} color="#FFF" /> : <ChatCircleText size={22} color="#FFF" />}
+                : isEmail ? <EnvelopeSimple size={22} color={palette.icon} />
+                  : isCalendar ? <CalendarBlank size={22} color={palette.icon} /> : <ChatCircleText size={22} color={palette.icon} />}
               title={app.label}
               onPress={() => pick(app)}
-              trailing={app.packageName === preferredPackage ? <Check size={20} color="#84CAFF" weight="bold" /> : null}
+              trailing={app.packageName === preferredPackage ? <Check size={20} color={isLight ? palette.accent : '#84CAFF'} weight="bold" /> : null}
             />
           ))
         )}
-        <MenuRow icon={<ShareNetwork size={22} color="#FFF" />} title={t('chat.draft.more_apps')} onPress={share} trailing={null} />
+        <MenuRow icon={<ShareNetwork size={22} color={palette.icon} />} title={t('chat.draft.more_apps')} onPress={share} trailing={null} />
         {isCalendar ? (
-          <MenuRow icon={<DownloadSimple size={22} color="#FFF" />} title={t('chat.calendar_event.save_ics')} onPress={saveIcs} trailing={null} />
+          <MenuRow icon={<DownloadSimple size={22} color={palette.icon} />} title={t('chat.calendar_event.save_ics')} onPress={saveIcs} trailing={null} />
         ) : (
           <MenuRow
-            icon={<Copy size={22} color="#FFF" />}
+            icon={<Copy size={22} color={palette.icon} />}
             title={isEmail ? t('chat.email_draft.copy') : t('chat.text_draft.copy')}
             onPress={copy}
             trailing={null}
@@ -264,12 +270,13 @@ function eventDetails(event: CalendarEvent, t: (key: string, options?: Record<st
 
 function PreviewBox({ subject, meta, body, hint }: { subject?: string; meta?: string | string[] | null; body: string; hint: string | null }) {
   const metaLines = (Array.isArray(meta) ? meta : [meta]).filter((line): line is string => !!line);
+  const palette = usePalette();
   return (
-    <View style={{ backgroundColor: '#27272A', borderRadius: 12, padding: 12, marginBottom: 8, gap: 6 }}>
-      {!!subject && <Text numberOfLines={2} style={{ color: '#FFF', fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{subject}</Text>}
-      {metaLines.map(line => <Text key={line} numberOfLines={1} style={{ color: MUTED_TEXT, fontSize: 12, lineHeight: 17 }}>{line}</Text>)}
-      {!!body && <Text numberOfLines={PREVIEW_LINES} style={{ color: '#FFF', fontSize: 14, lineHeight: 20 }}>{body}</Text>}
-      {!!hint && <Text style={{ color: MUTED_TEXT, fontSize: 12, lineHeight: 17 }}>{hint}</Text>}
+    <View style={{ borderRadius: 12, padding: 12, marginBottom: 8, gap: 6 }} className="bg-[#27272A] light:bg-[#E2E7EE]">
+      {!!subject && <Text numberOfLines={2} style={{ color: palette.text, fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{subject}</Text>}
+      {metaLines.map(line => <Text key={line} numberOfLines={1} style={{ color: palette.textSecondary, fontSize: 12, lineHeight: 17 }}>{line}</Text>)}
+      {!!body && <Text numberOfLines={PREVIEW_LINES} style={{ color: palette.text, fontSize: 14, lineHeight: 20 }}>{body}</Text>}
+      {!!hint && <Text style={{ color: palette.textSecondary, fontSize: 12, lineHeight: 17 }}>{hint}</Text>}
     </View>
   );
 }

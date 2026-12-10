@@ -4,6 +4,7 @@ import ImageView from 'react-native-image-viewing';
 import { X } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { type IAttachment } from '@/utils/AiProviders/baseOpenAILikeProvider';
+import { useIsLightMode } from '@/hooks/usePalette';
 
 /** Edge of the square container every layout fills - the same footprint whether 1 or 4+ images. */
 export const IMAGE_GRID_SIZE = 220;
@@ -30,6 +31,7 @@ export default function ImageAttachmentGrid({ images, size = IMAGE_GRID_SIZE, al
 }) {
     const { t } = useTranslation();
     const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+    const isLight = useIsLightMode();
     if (!images.length) return null;
 
     const half = (size - GAP) / 2;
@@ -45,7 +47,7 @@ export default function ImageAttachmentGrid({ images, size = IMAGE_GRID_SIZE, al
                 onPress={() => setLightboxIndex(index)}
                 activeOpacity={0.8}
                 accessibilityLabel={isOverflowTile ? t('attachments.more_images', { count: overflow }) : (image.name || t('attachments.attached_image'))}
-                style={{ width, height, borderRadius: RADIUS, overflow: 'hidden', backgroundColor: '#2a2a2d' }}
+                style={{ width, height, borderRadius: RADIUS, overflow: 'hidden', backgroundColor: isLight ? '#E2E7EE' : '#2a2a2d' }}
             >
                 <Image source={{ uri: image.contentString }} style={{ width, height }} resizeMode="cover" />
                 {isOverflowTile && (

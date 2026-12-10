@@ -6,12 +6,14 @@ import { CalendarBlank, FileText } from "phosphor-react-native";
 import Favicon from "@/screens/WorkspaceChat/ChatHistory/CitationsActionSheet/Favicon";
 import uiStore from "@/store/UIStore";
 import { useTranslation } from "react-i18next";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 const CIRCLE_SIZE = 22;
 const ICON_SIZE = CIRCLE_SIZE - 2;
 const OVERLAP_OFFSET = 17;
 const MAX_VISIBLE = 3;
 const RING_COLOR = "rgba(255,255,255,0.6)";
+const LIGHT_RING_COLOR = "rgba(0,0,0,0.15)";
 
 /**
  * Collapses citations that point at the same document or URL so the chip
@@ -60,6 +62,7 @@ function GlyphCircle({ children }: { children: ReactNode }) {
 
 export default memo(function CitationsContainer({ citations, isLoading }: { citations?: IChatCitation[]; isLoading?: boolean }) {
     const { t } = useTranslation();
+    const isLight = useIsLightMode();
     if (!citations?.length || isLoading) return null;
 
     const combined = combineLikeCitations(citations);
@@ -70,10 +73,10 @@ export default memo(function CitationsContainer({ citations, isLoading }: { cita
         <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => uiStore.emitter.emit(uiStore.globalEvents.CITATIONS_FOCUSED, citations)}
-            className="flex flex-row items-center justify-start rounded-full"
-            style={{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 5, gap: 6 }}
+            className="flex flex-row items-center justify-start rounded-full border-white/20 light:border-black/10"
+            style={{ borderWidth: 1, paddingHorizontal: 12, paddingVertical: 5, gap: 6 }}
         >
-            <Text style={{ color: '#FFF' }} className="text-xs">{t('chat.citations.sources')}</Text>
+            <Text className="text-xs text-white light:text-[#0E0F0F]">{t('chat.citations.sources')}</Text>
             <View style={{ position: 'relative', height: CIRCLE_SIZE, width: (visible.length - 1) * OVERLAP_OFFSET + CIRCLE_SIZE }}>
                 {visible.map((citation, idx) => (
                     <View
@@ -87,7 +90,7 @@ export default memo(function CitationsContainer({ citations, isLoading }: { cita
                             height: CIRCLE_SIZE,
                             borderRadius: CIRCLE_SIZE / 2,
                             borderWidth: 1,
-                            borderColor: RING_COLOR,
+                            borderColor: isLight ? LIGHT_RING_COLOR : RING_COLOR,
                             backgroundColor: "#FFF",
                             overflow: 'hidden',
                         }}
@@ -97,7 +100,7 @@ export default memo(function CitationsContainer({ citations, isLoading }: { cita
                     </View>
                 ))}
             </View>
-            {remaining > 0 && <Text style={{ color: '#FFF' }} className="text-xs">+ {remaining}</Text>}
+            {remaining > 0 && <Text className="text-xs text-white light:text-[#0E0F0F]">+ {remaining}</Text>}
         </TouchableOpacity>
     )
 });

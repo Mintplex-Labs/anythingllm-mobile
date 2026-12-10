@@ -22,6 +22,8 @@ import { ArrowSquareOut, Copy, Microphone, PaperPlaneRight, Quotes, Stop, X } fr
 import '../../global.css';
 import '@/utils/polyfills';
 import useTheme from '@/hooks/useTheme';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import { SHEET_MAX_WIDTH } from '@/hooks/useWideLayout';
 import { LLMPreferenceProvider } from '@/contexts/LLMPreferenceContext';
 import useLlmPreference from '@/hooks/useLLMPreference';
 import { BottomSheetProvider } from '@/contexts/BottomSheetContext';
@@ -73,9 +75,8 @@ import {
  * the card mid-reply aborts the model so no tokens are wasted.
  */
 
-/** Same surface as the prompt input sheet in the chat screen */
+/** Same surface as the prompt input sheet in the chat screen; white in light mode so message bubbles stand out on it */
 const CARD_BACKGROUND = '#1B1B1E';
-const MUTED_TEXT = '#9F9FA0';
 const SELECTION_TEXT = '#E2E2E2';
 /** Fraction of the screen the card may grow to before its history scrolls */
 const CARD_MAX_HEIGHT_RATIO = 0.88;
@@ -113,7 +114,8 @@ export default QuickContextApp;
 function QuickContextCard({ selectedText }: Required<QuickContextProps>) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
-    const { height } = useWindowDimensions();
+    const { width, height } = useWindowDimensions();
+    const isLight = useIsLightMode();
     // The window is translucent, which makes Android ignore adjustResize (the manifest asks for
     // adjustNothing), so the card lifts itself: its bottom padding grows to the keyboard's height.
     const { keyboardHeight } = useKeyboardDimensions(true);
@@ -187,9 +189,11 @@ function QuickContextCard({ selectedText }: Required<QuickContextProps>) {
             <Pressable style={{ flex: 1 }} accessibilityLabel={t('quick_context.dismiss')} onPress={() => dismissRef.current()} />
             <View
                 style={{
-                    backgroundColor: CARD_BACKGROUND,
+                    backgroundColor: isLight ? '#FFFFFF' : CARD_BACKGROUND,
                     borderTopLeftRadius: 30,
                     borderTopRightRadius: 30,
+                    // A tablet or desktop window is wider than the card needs: there it is centered at a fixed width.
+                    ...(width > SHEET_MAX_WIDTH ? { width: SHEET_MAX_WIDTH, alignSelf: 'center' as const } : null),
                     maxHeight: (height - keyboardHeight) * CARD_MAX_HEIGHT_RATIO,
                     // The keyboard already clears the system bar, so the inset only applies while it is closed.
                     paddingBottom: (keyboardHeight > 0 ? keyboardHeight : insets.bottom) + CARD_BOTTOM_PADDING,
@@ -233,14 +237,16 @@ function QuickContextCard({ selectedText }: Required<QuickContextProps>) {
 /** Logo, the model chip (with its selection sheet) and close - the card's take on the TopBar. */
 function CardHeader({ workspace, onClose }: { workspace: WorkspaceType | null; onClose: () => void }) {
     const { t } = useTranslation();
+    const palette = usePalette();
+    const isLight = useIsLightMode();
     return (
         <View className="flex flex-row items-center justify-between" style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 }}>
-            <Image source={require('@/assets/logo/anything-llm.png')} style={{ width: 110, height: 36 }} resizeMode="contain" />
+            <Image source={isLight ? require('@/assets/logo/anything-llm-dark.png') : require('@/assets/logo/anything-llm.png')} style={{ width: 110, height: 36 }} resizeMode="contain" />
             <View style={{ flex: 1, alignItems: 'center', paddingTop: 5 }}>
                 {workspace && <ModelChip workspace={workspace} />}
             </View>
             <TouchableOpacity onPress={onClose} hitSlop={12} accessibilityLabel={t('common.close')}>
-                <X size={22} color="#FFF" />
+                <X size={22} color={palette.icon} />
             </TouchableOpacity>
         </View>
     );
@@ -255,20 +261,21 @@ function CardPlaceholder({ session, error, setupNeeded, needsModel, selectedText
     selectedText: string;
 }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     let content: React.ReactNode;
     if (setupNeeded) {
         content = (
             <>
-                <Text className="text-white text-base text-center">{t('quick_context.setup_needed')}</Text>
-                <Pill label={t('quick_context.open_anythingllm')} icon={<ArrowSquareOut size={16} color="#000" />} primary onPress={openMainApp} />
+                <Text className="text-white light:text-[#0E0F0F] text-base text-center">{t('quick_context.setup_needed')}</Text>
+                <Pill label={t('quick_context.open_anythingllm')} icon={<ArrowSquareOut size={16} color={palette.onInverse} />} primary onPress={openMainApp} />
             </>
         );
     } else if (error) {
-        content = <Text className="text-red-500 text-base text-center">{error}</Text>;
+        content = <Text className="text-red-500 light:text-[#D92D20] text-base text-center">{error}</Text>;
     } else if (needsModel) {
-        content = <Text className="text-base text-center" style={{ color: MUTED_TEXT }}>{t('quick_context.select_model')}</Text>;
+        content = <Text className="text-base text-center" style={{ color: palette.textSecondary }}>{t('quick_context.select_model')}</Text>;
     } else {
-        content = <ActivityIndicator size="large" color="#FFF" />;
+        content = <ActivityIndicator size="large" color={palette.icon} />;
     }
 
     return (
@@ -295,6 +302,7 @@ function CardBody({ session, mode, onModeChange, switching, selectedText, dismis
     onClose: (savedInSession: number) => void;
 }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     const chatHandler = useChatHandlerContext();
     const { chats, isWorking } = useChatHistoryContext();
     const [expanded, setExpanded] = useState(false);
@@ -308,7 +316,7 @@ function CardBody({ session, mode, onModeChange, switching, selectedText, dismis
     const savedCount = chats.filter((chat) => !chat.isLoading).length;
     const lastChat = chats[chats.length - 1];
     const lastReply = lastChat && !lastChat.isLoading && lastChat.type !== 'error' ? (lastChat.response?.textResponse || '').trim() : '';
-    const actionsDisabled = chatHandler.promptDisabled || switching;
+    const actionsDisabled = chatHandler.promptDisabled || !!chatHandler.replyingElsewhere || switching;
 
     // Leaving mid-reply stops the model first - an aborted turn is never saved, so every further token
     // would be wasted. (The chat handler aborts on unmount as well, as a backstop.)
@@ -393,12 +401,12 @@ function CardBody({ session, mode, onModeChange, switching, selectedText, dismis
 
             {!!lastReply && !isWorking && (
                 <View className="flex flex-row items-center" style={{ gap: 8, paddingHorizontal: 20, marginTop: 8 }}>
-                    <Pill label={t('quick_context.copy_and_close')} icon={<Copy size={16} color="#000" />} primary onPress={copyAndClose} />
+                    <Pill label={t('quick_context.copy_and_close')} icon={<Copy size={16} color={palette.onInverse} />} primary onPress={copyAndClose} />
                     <View style={{ flex: 1 }} />
                     {!session.ephemeral && (
                         <TouchableOpacity onPress={() => openQuickContextInApp(session)} hitSlop={8} accessibilityLabel={t('quick_context.open_in_app')} className="flex flex-row items-center" style={{ gap: 4 }}>
-                            <ArrowSquareOut size={16} color={MUTED_TEXT} />
-                            <Text className="text-sm" style={{ color: MUTED_TEXT }}>{t('quick_context.open_in_app')}</Text>
+                            <ArrowSquareOut size={16} color={palette.textSecondary} />
+                            <Text className="text-sm" style={{ color: palette.textSecondary }}>{t('quick_context.open_in_app')}</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -425,12 +433,14 @@ function inputPlaceholder(mode: QuickMode, started: boolean): string {
 }
 
 function SelectionPreview({ text, expanded, onToggle, lines = 3 }: { text: string; expanded: boolean; onToggle: () => void; lines?: number }) {
+    const palette = usePalette();
+    const isLight = useIsLightMode();
     if (!text) return null;
     return (
-        <TouchableOpacity onPress={onToggle} activeOpacity={0.8} className="rounded-2xl bg-white/5" style={{ paddingHorizontal: 14, paddingVertical: 10 }}>
+        <TouchableOpacity onPress={onToggle} activeOpacity={0.8} className="rounded-2xl bg-white/5 light:bg-black/5" style={{ paddingHorizontal: 14, paddingVertical: 10 }}>
             <View className="flex flex-row items-start" style={{ gap: 8 }}>
-                <Quotes size={16} color={MUTED_TEXT} weight="fill" style={{ marginTop: 2 }} />
-                <Text style={{ color: SELECTION_TEXT, flex: 1, fontSize: 14, lineHeight: 20 }} numberOfLines={expanded ? undefined : lines}>
+                <Quotes size={16} color={palette.textSecondary} weight="fill" style={{ marginTop: 2 }} />
+                <Text style={{ color: isLight ? palette.text : SELECTION_TEXT, flex: 1, fontSize: 14, lineHeight: 20 }} numberOfLines={expanded ? undefined : lines}>
                     {text.trim()}
                 </Text>
             </View>
@@ -453,6 +463,7 @@ function InputRow({ value, onChange, disabled, working, placeholder, onSend, onS
     speechToText: SpeechToTextInterface;
 }) {
     const { t } = useTranslation();
+    const palette = usePalette();
     const hasDraft = !!value.trim();
     const canSend = !disabled && !working && hasDraft;
 
@@ -460,7 +471,7 @@ function InputRow({ value, onChange, disabled, working, placeholder, onSend, onS
     if (working) {
         control = (
             <TouchableOpacity onPress={onStop} accessibilityLabel={t('chat.prompt_input.stop_generating')}>
-                <Stop size={25} color="#FFF" weight="fill" />
+                <Stop size={25} color={palette.icon} weight="fill" />
             </TouchableOpacity>
         );
     } else if (speechToText.isListening) {
@@ -472,13 +483,13 @@ function InputRow({ value, onChange, disabled, working, placeholder, onSend, onS
     } else if (!hasDraft) {
         control = (
             <TouchableOpacity onPress={speechToText.startListening} disabled={disabled} accessibilityLabel={t('chat.prompt_input.voice_input')} style={{ opacity: disabled ? 0.4 : 1 }}>
-                <Microphone size={25} color="#FFF" weight="fill" />
+                <Microphone size={25} color={palette.icon} weight="fill" />
             </TouchableOpacity>
         );
     } else {
         control = (
             <TouchableOpacity onPress={onSend} disabled={!canSend} accessibilityLabel={t('chat.prompt_input.send_prompt')} style={{ opacity: canSend ? 1 : 0.4 }}>
-                <PaperPlaneRight size={25} color="#FFF" weight="fill" />
+                <PaperPlaneRight size={25} color={palette.icon} weight="fill" />
             </TouchableOpacity>
         );
     }
@@ -491,8 +502,8 @@ function InputRow({ value, onChange, disabled, working, placeholder, onSend, onS
                 editable={!disabled}
                 multiline
                 placeholder={placeholder}
-                placeholderTextColor={MUTED_TEXT}
-                className="flex-1 text-white text-base bg-white/10 rounded-2xl"
+                placeholderTextColor={palette.placeholder}
+                className="flex-1 text-white light:text-[#0E0F0F] text-base bg-white/10 light:bg-black/10 rounded-2xl"
                 // Italic while dictating so the user can tell the text is still being transcribed, like the main input.
                 style={{ paddingHorizontal: 16, paddingVertical: 10, minHeight: 44, maxHeight: 120, opacity: disabled ? 0.5 : 1, fontStyle: speechToText.isListening ? 'italic' : 'normal' }}
             />
@@ -505,7 +516,7 @@ function InputRow({ value, onChange, disabled, working, placeholder, onSend, onS
 function ModeToggle({ mode, onChange }: { mode: QuickMode; onChange: (mode: QuickMode) => void }) {
     const { t } = useTranslation();
     return (
-        <View className="flex flex-row rounded-full bg-white/10" style={{ padding: 3 }} accessibilityRole="tablist">
+        <View className="flex flex-row rounded-full bg-white/10 light:bg-black/10" style={{ padding: 3 }} accessibilityRole="tablist">
             {QUICK_MODES.map(({ key, label }) => {
                 const selected = key === mode;
                 return (
@@ -515,9 +526,9 @@ function ModeToggle({ mode, onChange }: { mode: QuickMode; onChange: (mode: Quic
                         activeOpacity={0.7}
                         accessibilityRole="tab"
                         accessibilityState={{ selected }}
-                        className={`rounded-full ${selected ? 'bg-white' : ''}`}
+                        className={`rounded-full ${selected ? 'bg-white light:bg-[#0E0F0F]' : ''}`}
                         style={{ paddingHorizontal: 12, paddingVertical: 5 }}>
-                        <Text className={`text-sm font-medium ${selected ? 'text-black' : 'text-white'}`}>{t(label)}</Text>
+                        <Text className={`text-sm font-medium ${selected ? 'text-black light:text-white' : 'text-white light:text-[#0E0F0F]'}`}>{t(label)}</Text>
                     </TouchableOpacity>
                 );
             })}
@@ -538,10 +549,10 @@ function Pill({ label, icon, onPress, disabled = false, primary = false }: {
             onPress={onPress}
             disabled={disabled}
             activeOpacity={0.7}
-            className={`flex flex-row items-center rounded-full ${primary ? 'bg-white' : 'bg-white/10'}`}
+            className={`flex flex-row items-center rounded-full ${primary ? 'bg-white light:bg-[#0E0F0F]' : 'bg-white/10 light:bg-black/10'}`}
             style={{ gap: 6, paddingHorizontal: 14, paddingVertical: 8, opacity: disabled ? 0.5 : 1 }}>
             {icon}
-            <Text className={`text-sm font-medium ${primary ? 'text-black' : 'text-white'}`}>{label}</Text>
+            <Text className={`text-sm font-medium ${primary ? 'text-black light:text-white' : 'text-white light:text-[#0E0F0F]'}`}>{label}</Text>
         </TouchableOpacity>
     );
 }

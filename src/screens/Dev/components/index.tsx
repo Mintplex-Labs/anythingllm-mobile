@@ -1,18 +1,32 @@
+import { useMemo } from 'react';
 import { Text, TouchableOpacity, View, StyleProp, ViewStyle } from 'react-native';
 import { ArrowLeft, CaretRight } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import { usePageColumn } from '@/components/SafeView';
 
 // Palette lifted from the Settings screens so the developer tools feel like the rest of the app.
-export const DEV_COLORS = {
-  background: '#0E0F0F',
-  card: '#1B1B1E',
-  divider: '#27282A',
-  muted: '#9F9FA0',
-  danger: '#F97066',
-  dangerBg: 'rgba(122,39,26,0.2)',
-  cta: '#84CAFF',
-  input: '#000',
-};
+export function useDevColors() {
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  return useMemo(
+    () => ({
+      background: palette.bgElevated,
+      card: palette.surface,
+      divider: isLight ? '#D3D4D4' : '#27282A',
+      chip: palette.surfaceRaised,
+      text: palette.text,
+      icon: palette.icon,
+      muted: palette.textSecondary,
+      danger: palette.danger,
+      dangerBg: palette.dangerSurface,
+      cta: '#84CAFF',
+      onCta: palette.onAccentFill,
+      input: isLight ? '#E2E7EE' : '#000',
+    }),
+    [palette, isLight],
+  );
+}
 
 export function DevHeader({
   title,
@@ -24,21 +38,23 @@ export function DevHeader({
   right?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const colors = useDevColors();
+  const column = usePageColumn();
   return (
     <View
-      style={{ paddingTop: insets.top, paddingBottom: 20 }}
+      style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
       className="w-full flex flex-row items-center justify-center relative">
       <TouchableOpacity
         onPress={onBack}
         hitSlop={12}
         style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
-        <ArrowLeft size={24} color="#FFF" weight="bold" />
+        <ArrowLeft size={24} color={colors.icon} weight="bold" />
       </TouchableOpacity>
       <Text
         style={{ maxWidth: '70%' }}
         numberOfLines={1}
         ellipsizeMode="middle"
-        className="text-white text-lg font-medium">
+        className="text-white light:text-[#0E0F0F] text-lg font-medium">
         {title}
       </Text>
       {right && <View className="absolute right-0">{right}</View>}
@@ -59,11 +75,12 @@ export function Section({
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
+  const colors = useDevColors();
   return (
     <View className="w-full flex flex-col" style={[{ gap: 12 }, style]}>
       {(title || right) && (
         <View className="flex flex-row items-end justify-between">
-          <Text style={{ color: DEV_COLORS.muted }} className="text-sm uppercase">
+          <Text style={{ color: colors.muted }} className="text-sm uppercase">
             {title}
           </Text>
           {right}
@@ -71,7 +88,7 @@ export function Section({
       )}
       {children}
       {description && (
-        <Text style={{ color: DEV_COLORS.muted }} className="text-sm">
+        <Text style={{ color: colors.muted }} className="text-sm">
           {description}
         </Text>
       )}
@@ -86,11 +103,12 @@ export function Card({
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
+  const colors = useDevColors();
   return (
     <View
       className="flex flex-col"
       style={[
-        { backgroundColor: DEV_COLORS.card, padding: 14, gap: 12, borderRadius: 8 },
+        { backgroundColor: colors.card, padding: 14, gap: 12, borderRadius: 8 },
         style,
       ]}>
       {children}
@@ -117,7 +135,8 @@ export function Row({
   borderBottom?: boolean;
   onPress?: () => void;
 }) {
-  const color = danger ? DEV_COLORS.danger : '#FFF';
+  const colors = useDevColors();
+  const color = danger ? colors.danger : colors.text;
   return (
     <TouchableOpacity
       disabled={!onPress}
@@ -126,7 +145,7 @@ export function Row({
       style={{
         gap: 12,
         borderBottomWidth: borderBottom ? 1 : 0,
-        borderBottomColor: DEV_COLORS.divider,
+        borderBottomColor: colors.divider,
         paddingBottom: borderBottom ? 12 : 0,
       }}>
       {icon}
@@ -135,23 +154,24 @@ export function Row({
           {title}
         </Text>
         {subtitle && (
-          <Text numberOfLines={2} style={{ color: DEV_COLORS.muted }} className="text-sm">
+          <Text numberOfLines={2} style={{ color: colors.muted }} className="text-sm">
             {subtitle}
           </Text>
         )}
       </View>
       {right}
-      {caret && onPress && <CaretRight size={18} color={danger ? DEV_COLORS.danger : '#FFF'} />}
+      {caret && onPress && <CaretRight size={18} color={danger ? colors.danger : colors.icon} />}
     </TouchableOpacity>
   );
 }
 
 export function Pill({ label }: { label: string | number }) {
+  const colors = useDevColors();
   return (
     <View
-      style={{ backgroundColor: DEV_COLORS.divider, paddingHorizontal: 10, paddingVertical: 3 }}
+      style={{ backgroundColor: colors.chip, paddingHorizontal: 10, paddingVertical: 3 }}
       className="rounded-full">
-      <Text style={{ color: DEV_COLORS.muted }} className="text-sm font-medium">
+      <Text style={{ color: colors.muted }} className="text-sm font-medium">
         {label}
       </Text>
     </View>
@@ -173,6 +193,7 @@ export function Button({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const colors = useDevColors();
   const primary = variant === 'primary';
   return (
     <TouchableOpacity
@@ -181,7 +202,7 @@ export function Button({
       className="flex flex-row items-center justify-center rounded-lg"
       style={[
         {
-          backgroundColor: primary ? DEV_COLORS.cta : DEV_COLORS.divider,
+          backgroundColor: primary ? colors.cta : colors.chip,
           padding: 14,
           gap: 8,
           opacity: disabled ? 0.4 : 1,
@@ -190,7 +211,7 @@ export function Button({
       ]}>
       {icon}
       <Text
-        style={{ color: primary ? DEV_COLORS.background : '#FFF' }}
+        style={{ color: primary ? colors.onCta : colors.text }}
         className="text-base font-medium">
         {label}
       </Text>

@@ -1,33 +1,37 @@
+import { useMemo } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Markdown, { MarkdownIt } from 'react-native-markdown-display';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
+import type { Palette } from '@/utils/palette';
+import useWideLayout from '@/hooks/useWideLayout';
 
 const markdownIt = MarkdownIt({ typographer: true });
 
-const mdStyles = StyleSheet.create({
-  body: { color: '#FFFFFF', fontSize: 15, lineHeight: 22 },
+const createMdStyles = (palette: Palette, isLight: boolean) => StyleSheet.create({
+  body: { color: palette.text, fontSize: 15, lineHeight: 22 },
   heading1: {
-    color: '#FFFFFF',
+    color: palette.text,
     fontSize: 20,
     fontWeight: '700',
     marginBottom: 12,
   },
   heading2: {
-    color: '#FFFFFF',
+    color: palette.text,
     fontSize: 17,
     fontWeight: '600',
     marginBottom: 8,
   },
-  bullet_list_icon: { color: '#9F9FA0', fontSize: 14, marginTop: 2 },
+  bullet_list_icon: { color: palette.textSecondary, fontSize: 14, marginTop: 2 },
   list_item: { marginVertical: 3 },
-  strong: { color: '#FFFFFF', fontWeight: '600' },
+  strong: { color: palette.text, fontWeight: '600' },
   code_inline: {
-    color: '#FFFFFF',
-    backgroundColor: 'rgba(178,221,255,0.2)',
+    color: palette.text,
+    backgroundColor: isLight ? palette.accentSurface : 'rgba(178,221,255,0.2)',
     borderRadius: 4,
     paddingHorizontal: 4,
     fontFamily: 'monospace',
   },
-  link: { color: '#7cd4fd', textDecorationLine: 'underline' },
+  link: { color: palette.accent, textDecorationLine: 'underline' },
 });
 
 export default function ChangelogModal({
@@ -39,6 +43,10 @@ export default function ChangelogModal({
   content: string;
   onClose: () => void;
 }) {
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const mdStyles = useMemo(() => createMdStyles(palette, isLight), [palette, isLight]);
+  const { isWide } = useWideLayout();
   return (
     <Modal
       visible={visible}
@@ -46,7 +54,7 @@ export default function ChangelogModal({
       animationType="fade"
       onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: palette.surface }, isWide && styles.wideCard]}>
           <ScrollView
             showsVerticalScrollIndicator
             contentContainerStyle={{ paddingBottom: 8 }}>
@@ -71,10 +79,11 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   card: {
-    backgroundColor: '#1B1B1E',
     borderRadius: 12,
     padding: 20,
     maxHeight: '70%',
     width: '100%',
   },
+  // Readable line length on a tablet or desktop window instead of spanning it
+  wideCard: { maxWidth: 560 },
 });

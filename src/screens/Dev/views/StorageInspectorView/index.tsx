@@ -4,8 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowsClockwise, CaretDown, CaretUp, Trash } from 'phosphor-react-native';
 import uiStore, { UIStore, type StorageKeys } from '@/store/UIStore';
 import AwaitableAlert from '@/components/AwaitableAlert';
+import { usePageColumn } from '@/components/SafeView';
 import { showToast } from '@/utils/Notification';
-import { Card, DEV_COLORS, DevHeader, Pill, Section } from '../../components';
+import { Card, DevHeader, Pill, Section, useDevColors } from '../../components';
 
 type StoredValues = Partial<Record<StorageKeys, string | null>>;
 
@@ -36,6 +37,8 @@ function pretty(raw: string | null): string {
 /** Read-only browser for every key the UI store persists, with a per-key clear. */
 export default function StorageInspectorView({ onExit }: { onExit: () => void }) {
   const insets = useSafeAreaInsets();
+  const colors = useDevColors();
+  const column = usePageColumn();
   const [values, setValues] = useState<StoredValues>({});
   const [expanded, setExpanded] = useState<StorageKeys | null>(null);
 
@@ -74,18 +77,18 @@ export default function StorageInspectorView({ onExit }: { onExit: () => void })
         onBack={onExit}
         right={
           <TouchableOpacity hitSlop={12} onPress={loadAll}>
-            <ArrowsClockwise size={22} color="#FFF" />
+            <ArrowsClockwise size={22} color={colors.icon} />
           </TouchableOpacity>
         }
       />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
+        contentContainerStyle={[{
           paddingHorizontal: 8,
           paddingBottom: insets.bottom + 20,
           gap: 24,
           flexGrow: 1,
-        }}>
+        }, column]}>
         <Section
           title="Stored keys"
           description="Everything the UI store persists between launches. Tap a key to view its raw value. Clearing a key removes it and the app uses its default.">
@@ -100,7 +103,7 @@ export default function StorageInspectorView({ onExit }: { onExit: () => void })
                   style={{
                     gap: 10,
                     borderBottomWidth: last ? 0 : 1,
-                    borderBottomColor: DEV_COLORS.divider,
+                    borderBottomColor: colors.divider,
                     paddingBottom: last ? 0 : 12,
                   }}>
                   <TouchableOpacity
@@ -108,10 +111,10 @@ export default function StorageInspectorView({ onExit }: { onExit: () => void })
                     style={{ gap: 12 }}
                     onPress={() => setExpanded(isOpen ? null : key)}>
                     <View className="flex-1 flex flex-col" style={{ gap: 2 }}>
-                      <Text numberOfLines={1} className="text-white text-base font-mono">
+                      <Text numberOfLines={1} className="text-white light:text-[#0E0F0F] text-base font-mono">
                         {key}
                       </Text>
-                      <Text style={{ color: DEV_COLORS.muted }} className="text-sm">
+                      <Text style={{ color: colors.muted }} className="text-sm">
                         {summarize(raw)}
                       </Text>
                     </View>
@@ -119,19 +122,19 @@ export default function StorageInspectorView({ onExit }: { onExit: () => void })
                       <Pill label="unset" />
                     ) : (
                       <TouchableOpacity hitSlop={10} onPress={() => clearKey(key)}>
-                        <Trash size={18} color={DEV_COLORS.danger} />
+                        <Trash size={18} color={colors.danger} />
                       </TouchableOpacity>
                     )}
                     {isOpen ? (
-                      <CaretUp size={16} color="#FFF" />
+                      <CaretUp size={16} color={colors.icon} />
                     ) : (
-                      <CaretDown size={16} color="#FFF" />
+                      <CaretDown size={16} color={colors.icon} />
                     )}
                   </TouchableOpacity>
                   {isOpen && (
                     <View
-                      style={{ backgroundColor: DEV_COLORS.input, padding: 12, borderRadius: 8 }}>
-                      <Text selectable className="text-white text-sm font-mono">
+                      style={{ backgroundColor: colors.input, padding: 12, borderRadius: 8 }}>
+                      <Text selectable className="text-white light:text-[#0E0F0F] text-sm font-mono">
                         {pretty(raw)}
                       </Text>
                     </View>

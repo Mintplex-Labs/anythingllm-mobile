@@ -1,5 +1,4 @@
 import { Animated } from "react-native";
-import { screenDimensions } from "@/utils/constants";
 import { ACTION_MENU_HEIGHT } from "./Actions";
 
 /**
@@ -9,6 +8,8 @@ import { ACTION_MENU_HEIGHT } from "./Actions";
  */
 
 const defaultPadding = [0, 0, 32]; // top padding for snap points
+/** Wide layout: space kept under the action row where the system reserves none (a desktop window has no gesture bar). */
+const WIDE_MIN_BOTTOM_GAP = 5;
 
 /** Lay out once a snap has settled */
 export const layoutOnSnapStart = false;
@@ -27,29 +28,42 @@ export function applyTopPadding(paddingAnim: Animated.Value, value: number) {
 }
 
 export function promptInputHeight({
+  windowHeight,
   snapPoint,
   isFullScreen,
+  isWide,
   keyboardHeight,
   insetBottom,
+  noticeHeight,
 }: {
+  windowHeight: number;
   snapPoint: number;
   topPadding: number;
   isFullScreen: boolean;
+  isWide: boolean;
   keyboardHeight: number;
   insetBottom: number;
+  /** Height of anything shown between the input and the action menu */
+  noticeHeight: number;
 }): number {
   const actionMenuHeight = isFullScreen
     ? ACTION_MENU_HEIGHT * 2
     : ACTION_MENU_HEIGHT;
   return (
-    screenDimensions.height * snapPoint -
-    insetBottom -
+    windowHeight * snapPoint -
+    (isWide ? Math.max(insetBottom, WIDE_MIN_BOTTOM_GAP) : insetBottom) -
     actionMenuHeight -
-    keyboardHeight
+    noticeHeight -
+    // The wide layout's sheet rides above the keyboard at its own size; only a sheet that grew
+    // into the keyboard's space (phones, or full screen) gives that space up.
+    (isWide && !isFullScreen ? 0 : keyboardHeight)
   );
 }
 
-/** The text stays uncontrolled - the native input owns it and reports changes */
-export function promptTextProps(prompt: string) {
-  return { defaultValue: prompt };
+/**
+ * The text stays uncontrolled - the native input owns it and reports changes. `inputText` only
+ * changes when the prompt is set from outside the keyboard.
+ */
+export function promptTextProps(_prompt: string, inputText: string) {
+  return { defaultValue: inputText };
 }

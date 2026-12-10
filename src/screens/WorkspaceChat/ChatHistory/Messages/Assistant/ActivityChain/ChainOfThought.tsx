@@ -2,6 +2,7 @@ import { createContext, memo, ReactNode, useContext, useEffect, useMemo, useRef,
 import { Animated, Pressable, StyleProp, Text, TextStyle, View, ViewStyle } from "react-native";
 import { Brain, CaretRight } from "phosphor-react-native";
 import ShimmerText from "./ShimmerText";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * Native port of the desktop `ChainOfThought` primitives
@@ -24,10 +25,25 @@ export const CHAIN_COLORS = {
     shimmerBright: '#F4F4F5',
 } as const;
 
-const STEP_STATUS_COLORS = {
-    complete: CHAIN_COLORS.muted,
-    active: CHAIN_COLORS.active,
-    pending: CHAIN_COLORS.pending,
+const LIGHT_CHAIN_COLORS: Record<keyof typeof CHAIN_COLORS, string> = {
+    muted: '#6F6F71',
+    active: '#0E0F0F',
+    pending: '#9CA3AF',
+    rail: '#D3D4D4',
+    // On white the shine is a dark band sweeping across grey text.
+    shimmerDim: '#9CA3AF',
+    shimmerBright: '#0E0F0F',
+};
+
+/** CHAIN_COLORS for the color scheme on screen */
+export function useChainColors(): Record<keyof typeof CHAIN_COLORS, string> {
+    return useIsLightMode() ? LIGHT_CHAIN_COLORS : CHAIN_COLORS;
+}
+
+const STEP_STATUS_KEYS = {
+    complete: 'muted',
+    active: 'active',
+    pending: 'pending',
 } as const;
 
 /** text-sm / leading-5 */
@@ -105,6 +121,7 @@ export function ChainOfThoughtHeader({
     label: string;
 }) {
     const { isOpen, setIsOpen, disabled } = useChainOfThought();
+    const colors = useChainColors();
     const rotation = useRef(new Animated.Value(isOpen ? 1 : 0)).current;
     const [pressed, setPressed] = useState(false);
 
@@ -112,7 +129,7 @@ export function ChainOfThoughtHeader({
         Animated.timing(rotation, { toValue: isOpen ? 1 : 0, duration: 150, useNativeDriver: true }).start();
     }, [isOpen, rotation]);
 
-    const color = pressed ? CHAIN_COLORS.active : CHAIN_COLORS.muted;
+    const color = pressed ? colors.active : colors.muted;
     const rotate = rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] });
 
     return (
@@ -136,8 +153,8 @@ export function ChainOfThoughtHeader({
             <ShimmerText
                 active={pending}
                 style={[CHAIN_TEXT, { flexShrink: 1 }]}
-                dimColor={pending ? CHAIN_COLORS.shimmerDim : color}
-                brightColor={CHAIN_COLORS.shimmerBright}
+                dimColor={pending ? colors.shimmerDim : color}
+                brightColor={colors.shimmerBright}
             >
                 {label}
             </ShimmerText>
@@ -162,7 +179,7 @@ function StepEnter({ children, style }: { children: ReactNode; style?: StyleProp
     return <Animated.View style={[style, { opacity: progress, transform: [{ translateY }] }]}>{children}</Animated.View>;
 }
 
-export type ChainStepStatus = keyof typeof STEP_STATUS_COLORS;
+export type ChainStepStatus = keyof typeof STEP_STATUS_KEYS;
 
 /**
  * One row on the rail.
@@ -186,7 +203,8 @@ export const ChainOfThoughtStep = memo(function ChainOfThoughtStep({
     isLast?: boolean;
     children?: ReactNode;
 }) {
-    const color = STEP_STATUS_COLORS[status];
+    const colors = useChainColors();
+    const color = colors[STEP_STATUS_KEYS[status]];
     return (
         <StepEnter style={{ flexDirection: 'row', gap: 8, position: 'relative' }}>
             {/*
@@ -197,7 +215,7 @@ export const ChainOfThoughtStep = memo(function ChainOfThoughtStep({
             {!isLast && (
                 <View
                     pointerEvents="none"
-                    style={{ position: 'absolute', left: MARKER_SIZE / 2 - 0.5, top: 15, bottom: -(STEP_GAP + 6.5), width: 1, backgroundColor: CHAIN_COLORS.rail }}
+                    style={{ position: 'absolute', left: MARKER_SIZE / 2 - 0.5, top: 15, bottom: -(STEP_GAP + 6.5), width: 1, backgroundColor: colors.rail }}
                 />
             )}
             {/* 20px tall to match the text line height so the marker centers on the first line */}
@@ -212,7 +230,7 @@ export const ChainOfThoughtStep = memo(function ChainOfThoughtStep({
                 {typeof label === 'string' ? <Text style={[CHAIN_TEXT, { color }]}>{label}</Text> : label}
                 {description ? (
                     typeof description === 'string'
-                        ? <Text style={[CHAIN_SMALL_TEXT, { color: CHAIN_COLORS.muted }]}>{description}</Text>
+                        ? <Text style={[CHAIN_SMALL_TEXT, { color: colors.muted }]}>{description}</Text>
                         : description
                 ) : null}
                 {children}

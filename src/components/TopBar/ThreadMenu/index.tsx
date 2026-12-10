@@ -3,12 +3,13 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetBackdropProps, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brain, CheckCircle, DotsThreeVertical, Export, FileCode, FileMd, FilePdf, FileText, FolderOpen, ShareNetwork } from 'phosphor-react-native';
-import { screenDimensions } from '@/utils/constants';
 import useKeyboardHeight from '@/hooks/useKeyboardHeight';
+import useWideLayout, { useSheetFrame } from '@/hooks/useWideLayout';
 import MemoriesPage from './MemoriesPage';
-import { MenuRow, SheetHeader, MUTED_TEXT, ROW_ICON_BACKGROUND, SHEET_BACKGROUND, SUCCESS } from '@/components/SheetMenu';
+import { MenuRow, SheetHeader, useSheetColors } from '@/components/SheetMenu';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
 import useLlmPreference from '@/hooks/useLLMPreference';
+import usePalette from '@/hooks/usePalette';
 import { type WorkspaceType } from '@/database/models/Workspace';
 import { type WorkspaceThreadType } from '@/database/models/WorkspaceThread';
 import { showToast } from '@/utils/Notification';
@@ -28,23 +29,24 @@ import {
 
 type MenuPage = 'menu' | 'memories' | 'export' | 'saved';
 
-const EXPORT_ICONS: Record<ExportFormat, React.ReactNode> = {
-  txt: <FileText size={22} color="#FFF" />,
-  md: <FileMd size={22} color="#FFF" />,
-  json: <FileCode size={22} color="#FFF" />,
-  pdf: <FilePdf size={22} color="#FFF" />,
+const EXPORT_ICONS: Record<ExportFormat, typeof FileText> = {
+  txt: FileText,
+  md: FileMd,
+  json: FileCode,
+  pdf: FilePdf,
 };
 
 /** The 3-dot trigger shown to the right of the "new thread" button */
 export function ThreadMenuIcon() {
   const { t } = useTranslation();
   const { presentSheet } = useBottomSheet();
+  const palette = usePalette();
   return (
     <TouchableOpacity
       onPress={() => presentSheet(BOTTOM_SHEET_NAMES.THREAD_MENU)}
       hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
       accessibilityLabel={t('top_bar.thread_menu.options')}>
-      <DotsThreeVertical size={30} color="white" weight="bold" />
+      <DotsThreeVertical size={30} color={palette.icon} weight="bold" />
     </TouchableOpacity>
   );
 }
@@ -61,6 +63,8 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
   // Dynamic-sized sheets do not grow for the keyboard on their own: pad the content by its height so
   // the sheet extends and the memory input stays above it (see PromptInput for the same trick).
   const keyboardHeight = useKeyboardHeight();
+  const { windowHeight } = useWideLayout();
+  const sheetFrame = useSheetFrame();
   const sheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, dismissSheet, dismissAllSheets } = useBottomSheet();
   const { llmPreferences } = useLlmPreference();
@@ -68,6 +72,7 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [saved, setSaved] = useState<SavedThreadExport | null>(null);
   const [sharing, setSharing] = useState(false);
+  const { sheetBackground, mutedText } = useSheetColors();
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} opacity={0.7} />,
@@ -136,16 +141,17 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
   return (
     <BottomSheetModal
       ref={sheetRef}
+      style={sheetFrame}
       index={0}
       enableDynamicSizing
-      maxDynamicContentSize={screenDimensions.height * 0.85}
+      maxDynamicContentSize={windowHeight * 0.85}
       enablePanDownToClose
       keyboardBehavior="extend"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
       backdropComponent={renderBackdrop}
-      backgroundStyle={{ backgroundColor: SHEET_BACKGROUND }}
-      handleIndicatorStyle={{ backgroundColor: MUTED_TEXT, width: 45, margin: 10 }}
+      backgroundStyle={{ backgroundColor: sheetBackground }}
+      handleIndicatorStyle={{ backgroundColor: mutedText, width: 45, margin: 10 }}
       onDismiss={handleDismiss}>
       <BottomSheetScrollView
         keyboardShouldPersistTaps="handled"
@@ -165,15 +171,16 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
 
 function MenuPageContent({ onMemories, onExport }: { onMemories: () => void; onExport: () => void }) {
   const { t } = useTranslation();
+  const palette = usePalette();
   return (
     <View style={{ paddingTop: 8 }}>
       <MenuRow
-        icon={<Brain size={22} color="#FFF" />}
+        icon={<Brain size={22} color={palette.icon} />}
         title={t('top_bar.thread_menu.memories')}
         description={t('top_bar.thread_menu.memories_description')}
         onPress={onMemories}
       />
-      <MenuRow icon={<Export size={22} color="#FFF" />} title={t('top_bar.thread_menu.export_thread')} onPress={onExport} />
+      <MenuRow icon={<Export size={22} color={palette.icon} />} title={t('top_bar.thread_menu.export_thread')} onPress={onExport} />
     </View>
   );
 }
@@ -188,20 +195,24 @@ function ExportPageContent({
   onSelect: (format: ExportFormat) => void;
 }) {
   const { t } = useTranslation();
+  const palette = usePalette();
   return (
     <View>
       <SheetHeader title={t('top_bar.thread_menu.export_thread')} onBack={onBack} />
-      {Object.values(EXPORT_FORMATS).map(definition => (
-        <MenuRow
-          key={definition.format}
-          icon={EXPORT_ICONS[definition.format]}
-          title={`${definition.label} (.${definition.extension})`}
-          description={definition.description}
-          disabled={!!exporting && exporting !== definition.format}
-          onPress={() => onSelect(definition.format)}
-          trailing={exporting === definition.format ? <ActivityIndicator color="#FFF" /> : undefined}
-        />
-      ))}
+      {Object.values(EXPORT_FORMATS).map(definition => {
+        const Icon = EXPORT_ICONS[definition.format];
+        return (
+          <MenuRow
+            key={definition.format}
+            icon={<Icon size={22} color={palette.icon} />}
+            title={`${definition.label} (.${definition.extension})`}
+            description={definition.description}
+            disabled={!!exporting && exporting !== definition.format}
+            onPress={() => onSelect(definition.format)}
+            trailing={exporting === definition.format ? <ActivityIndicator color={palette.icon} /> : undefined}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -220,15 +231,17 @@ function SavedPageContent({
   onDone: () => void;
 }) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const { rowIconBackground, mutedText, success } = useSheetColors();
   return (
     <View>
       <View style={{ gap: 10, marginBottom: 22 }} className="flex flex-col items-center">
-        <CheckCircle size={48} color={SUCCESS} weight="fill" />
-        <Text className="text-white text-lg font-medium">{t('top_bar.thread_menu.saved_to_device')}</Text>
-        <Text numberOfLines={1} ellipsizeMode="middle" className="text-white text-base" style={{ maxWidth: '90%' }}>
+        <CheckCircle size={48} color={success} weight="fill" />
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('top_bar.thread_menu.saved_to_device')}</Text>
+        <Text numberOfLines={1} ellipsizeMode="middle" className="text-white light:text-[#0E0F0F] text-base" style={{ maxWidth: '90%' }}>
           {saved.filename}
         </Text>
-        <Text style={{ color: MUTED_TEXT, textAlign: 'center' }} className="text-sm">
+        <Text style={{ color: mutedText, textAlign: 'center' }} className="text-sm">
           {saved.locationLabel}
         </Text>
       </View>
@@ -237,20 +250,20 @@ function SavedPageContent({
         <TouchableOpacity
           onPress={onShare}
           disabled={sharing}
-          style={{ gap: 8, paddingVertical: 14, backgroundColor: '#FFF', opacity: sharing ? 0.6 : 1 }}
+          style={{ gap: 8, paddingVertical: 14, backgroundColor: palette.inverse, opacity: sharing ? 0.6 : 1 }}
           className="flex flex-row items-center justify-center rounded-xl">
-          {sharing ? <ActivityIndicator color="#000" /> : <ShareNetwork size={20} color="#000" />}
-          <Text className="text-black text-base font-semibold">{t('common.share')}</Text>
+          {sharing ? <ActivityIndicator color={palette.onInverse} /> : <ShareNetwork size={20} color={palette.onInverse} />}
+          <Text className="text-black light:text-white text-base font-semibold">{t('common.share')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onOpenLocation}
-          style={{ gap: 8, paddingVertical: 14, backgroundColor: ROW_ICON_BACKGROUND }}
+          style={{ gap: 8, paddingVertical: 14, backgroundColor: rowIconBackground }}
           className="flex flex-row items-center justify-center rounded-xl">
-          <FolderOpen size={20} color="#FFF" />
-          <Text className="text-white text-base font-semibold">{openLocationLabel()}</Text>
+          <FolderOpen size={20} color={palette.icon} />
+          <Text className="text-white light:text-[#0E0F0F] text-base font-semibold">{openLocationLabel()}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={onDone} style={{ paddingVertical: 8 }} className="flex flex-row items-center justify-center">
-          <Text style={{ color: MUTED_TEXT }} className="text-base">{t('common.done')}</Text>
+          <Text style={{ color: mutedText }} className="text-base">{t('common.done')}</Text>
         </TouchableOpacity>
       </View>
     </View>

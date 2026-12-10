@@ -24,6 +24,7 @@ import {
   BottomSheetFlatList,
   useBottomSheetInternal,
 } from '@gorhom/bottom-sheet';
+import { useSheetFrame } from '@/hooks/useWideLayout';
 import { ArrowsClockwise, Check, MagnifyingGlass, Tag, Warning, WarningCircle, X } from 'phosphor-react-native';
 import { findIconByModelName, findIconByProvider } from '@/components/MonoProviderIcon';
 import useLlmPreference from '@/hooks/useLLMPreference';
@@ -52,8 +53,9 @@ import useModelFit from '@/hooks/useModelFit';
 import ImportedModels, { ImportedModel } from '@/utils/models/imported';
 import { IAvailableModel } from '@/utils/AiProviders/baseOpenAILikeProvider';
 import useLowMemoryStatus from '@/hooks/useLowMemoryStatus';
-import LowMemoryModal, { LOW_MEMORY_COLOR } from '@/components/LowMemoryModal';
+import LowMemoryModal, { useLowMemoryColor } from '@/components/LowMemoryModal';
 import { useTranslation } from 'react-i18next';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import useProviderSwitcher from '@/hooks/useProviderSwitcher';
 import ProviderPicker, { ProviderBar } from './ProviderPicker';
 import ProviderConnectForm from './ProviderConnectForm';
@@ -96,6 +98,8 @@ export default function ModelChip({ workspace }: { workspace: WorkspaceType }) {
   const { registerSheet, presentSheet, dismissSheet } = useBottomSheet();
   const { llmPreferences, LLMProvider } = useLlmPreference();
   const [modelName, setModelName] = useState<string | null>(null);
+  const palette = usePalette();
+  const sheetFrame = useSheetFrame();
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -152,7 +156,7 @@ export default function ModelChip({ workspace }: { workspace: WorkspaceType }) {
             presentSheet(BOTTOM_SHEET_NAMES.MODEL_CHIP_SELECTION)
           }}
           style={{ marginTop: -5, maxWidth: 200 }}
-          className={`rounded-full ${!modelName ? 'bg-red-500/20' : 'bg-white/10'
+          className={`rounded-full ${!modelName ? 'bg-red-500/20' : 'bg-white/10 light:bg-black/10'
             }`}>
           <View className="flex flex-row items-center justify-center" style={{ gap: 4, paddingVertical: 4, paddingHorizontal: 12 }}>
             <ProviderIcon
@@ -162,7 +166,7 @@ export default function ModelChip({ workspace }: { workspace: WorkspaceType }) {
             />
             <Text
               style={{ fontSize: 14 }}
-              className={`${!modelName ? 'text-red-500' : 'text-white'}`}
+              className={`${!modelName ? 'text-red-500 light:text-[#D92D20]' :'text-white light:text-[#0E0F0F]'}`}
               numberOfLines={1}
               ellipsizeMode="middle">
               {modelNameToDisplayName(modelName) || t('top_bar.model_chip.no_model_loaded')}
@@ -172,13 +176,14 @@ export default function ModelChip({ workspace }: { workspace: WorkspaceType }) {
       </View>
       <BottomSheetModal
         ref={bottomSheetRef}
+        style={sheetFrame}
         index={0}
         snapPoints={['50%', '95%']}
         enableDynamicSizing={false}
         backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: '#1B1B1E' }}
+        backgroundStyle={{ backgroundColor: palette.surface }}
         handleIndicatorStyle={{
-          backgroundColor: '#9F9FA0',
+          backgroundColor: palette.iconSecondary,
           width: 45,
           margin: 10,
         }}
@@ -298,6 +303,7 @@ function AvailableModels({
   const [importQuery, setImportQuery] = useState('');
   const searchInputRef = useRef(null);
   const isNative = llmPreferences.provider === 'native';
+  const palette = usePalette();
 
   const {
     modelDownloadUrl,
@@ -375,7 +381,7 @@ function AvailableModels({
   const presets = useMemo(() => availableModels.filter(m => m.isPreset), [availableModels]);
   const { fitFor, recommendedId } = useModelFit(presets);
 
-  if (isLoading) return <ActivityIndicator size="large" color="white" />;
+  if (isLoading) return <ActivityIndicator size="large" color={palette.icon} />;
 
   if (view === 'import') {
     return (
@@ -397,17 +403,17 @@ function AvailableModels({
     <View className="flex flex-col items-center justify-center gap-y-4 w-full h-full">
       {header}
       {availableModels.length >= MIN_MODELS_FOR_SEARCH && (
-        <View className="flex flex-row items-center mx-6 bg-[#27282A] rounded-lg px-4">
-          <MagnifyingGlass size={20} weight="bold" color="white" />
+        <View className="flex flex-row items-center mx-6 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
+          <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
           <TextInput
             ref={searchInputRef}
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t('common.search')}
-            placeholderTextColor="#9F9FA0"
             autoCapitalize="none"
             autoCorrect={false}
-            className="flex-1 h-[38px] ml-2 text-white"
+            placeholderTextColor={palette.placeholder}
+            className="flex-1 h-[38px] ml-2 text-white light:text-[#0E0F0F]"
             scrollEnabled={false}
             onFocus={() => {
               bottomSheetRef.current?.snapToIndex(1);
@@ -425,14 +431,14 @@ function AvailableModels({
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <X size={20} color="white" />
+              <X size={20} color={palette.icon} />
             </TouchableOpacity>
           )}
         </View>
       )}
       {!filteredModels.length && (
         <View className="w-full px-5" style={{ gap: 12 }}>
-          <Text className="text-white text-sm text-center pt-4">
+          <Text className="text-white light:text-[#0E0F0F] text-sm text-center pt-4">
             {t('top_bar.model_chip.no_models_found', { query: searchQuery })}
           </Text>
           {isNative && (
@@ -505,6 +511,8 @@ function ExternalProviderModels({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [searchQuery, setSearchQuery] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   const providerName = providerToName(llmPreferences.provider);
   const currentModelId: string | undefined = llmPreferences.config?.model;
   const { baseUrl, apiKey } = llmPreferences.config || {};
@@ -567,8 +575,8 @@ function ExternalProviderModels({
       <View className="w-full" style={{ gap: HEADER_GAP }}>
         {header}
         <VisibleSheetCenter inset={HEADER_HEIGHT + HEADER_GAP} style={{ gap: 12 }}>
-          <ActivityIndicator size="large" color="white" />
-          <Text className="text-[#9F9FA0] text-sm">{t('top_bar.model_chip.loading_models', { provider: providerName })}</Text>
+          <ActivityIndicator size="large" color={palette.icon} />
+          <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-sm">{t('top_bar.model_chip.loading_models', { provider: providerName })}</Text>
         </VisibleSheetCenter>
       </View>
     );
@@ -579,22 +587,22 @@ function ExternalProviderModels({
       <View className="w-full" style={{ gap: HEADER_GAP }}>
         {header}
         <VisibleSheetCenter inset={HEADER_HEIGHT + HEADER_GAP} style={{ gap: 12, paddingHorizontal: 32 }}>
-          <WarningCircle size={40} color="#f87171" weight="bold" />
-          <Text className="text-white text-base font-semibold text-center">
+          <WarningCircle size={40} color={isLight ? palette.danger : '#f87171'} weight="bold" />
+          <Text className="text-white light:text-[#0E0F0F] text-base font-semibold text-center">
             {t('top_bar.model_chip.list_failed_title', { provider: providerName })}
           </Text>
-          <Text className="text-[#9F9FA0] text-sm text-center">
+          <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-sm text-center">
             {t('top_bar.model_chip.list_failed_description')}
           </Text>
           <TouchableOpacity
             onPress={fetchModels}
-            className="flex flex-row items-center bg-white/10 rounded-lg px-4 py-2 mt-2"
+            className="flex flex-row items-center bg-white/10 light:bg-black/10 rounded-lg px-4 py-2 mt-2"
             style={{ gap: 6 }}>
-            <ArrowsClockwise size={16} color="white" weight="bold" />
-            <Text className="text-white text-sm font-medium">{t('top_bar.model_chip.try_again')}</Text>
+            <ArrowsClockwise size={16} color={palette.icon} weight="bold" />
+            <Text className="text-white light:text-[#0E0F0F] text-sm font-medium">{t('top_bar.model_chip.try_again')}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onEditConnection} className="px-4 py-2">
-            <Text className="text-[#7cd4fd] text-sm font-medium">{t('top_bar.model_chip.edit_connection')}</Text>
+            <Text className="text-[#7cd4fd] light:text-[#0284C7] text-sm font-medium">{t('top_bar.model_chip.edit_connection')}</Text>
           </TouchableOpacity>
         </VisibleSheetCenter>
       </View>
@@ -605,28 +613,28 @@ function ExternalProviderModels({
     <View className="flex flex-col items-center justify-center gap-y-4 w-full h-full">
       {header}
       {models.length >= MIN_MODELS_FOR_SEARCH && (
-        <View className="flex flex-row items-center mx-6 bg-[#27282A] rounded-lg px-4">
-          <MagnifyingGlass size={20} weight="bold" color="white" />
+        <View className="flex flex-row items-center mx-6 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
+          <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t('top_bar.model_chip.search_provider_models', { provider: providerName })}
-            placeholderTextColor="#9F9FA0"
             autoCapitalize="none"
             autoCorrect={false}
-            className="flex-1 h-[38px] ml-2 text-white"
+            placeholderTextColor={palette.placeholder}
+            className="flex-1 h-[38px] ml-2 text-white light:text-[#0E0F0F]"
             scrollEnabled={false}
             onFocus={() => bottomSheetRef.current?.snapToIndex(1)}
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <X size={20} color="white" />
+              <X size={20} color={palette.icon} />
             </TouchableOpacity>
           )}
         </View>
       )}
       {!filteredModels.length && (
-        <Text className="text-white text-sm text-center pt-4 px-5">
+        <Text className="text-white light:text-[#0E0F0F] text-sm text-center pt-4 px-5">
           {t('top_bar.model_chip.no_models_found', { query: searchQuery })}
         </Text>
       )}
@@ -646,20 +654,20 @@ function ExternalProviderModels({
                 disabled={isSaving}
                 onPress={() => selectModel(model.id)}
                 style={{
-                  backgroundColor: isSelected ? '#2e404b' : '#2A2A2E',
+                  backgroundColor: isSelected ? palette.accentSurface : isLight ? palette.surfaceRaised : '#2A2A2E',
                   borderWidth: isSelected ? 2 : 0,
-                  borderColor: isSelected ? '#7cd4fd' : 'transparent',
+                  borderColor: isSelected ? palette.accent : 'transparent',
                 }}
                 className="w-full p-4 rounded-xl flex-row items-center justify-between">
                 <View className="flex-1" style={{ gap: 2 }}>
-                  <Text className="text-white text-base font-medium" numberOfLines={1}>
+                  <Text className="text-white light:text-[#0E0F0F] text-base font-medium" numberOfLines={1}>
                     {displayName || model.id}
                   </Text>
                   {!!displayName && displayName !== model.id && (
-                    <Text className="text-[#9F9FA0] text-xs" numberOfLines={1}>{model.id}</Text>
+                    <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs" numberOfLines={1}>{model.id}</Text>
                   )}
                 </View>
-                {isSelected && <Check size={20} color="#7cd4fd" weight="bold" style={{ marginLeft: 12 }} />}
+                {isSelected && <Check size={20} color={palette.accent} weight="bold" style={{ marginLeft: 12 }} />}
               </TouchableOpacity>
             );
           }}
@@ -697,6 +705,7 @@ function LowMemoryIndicator({ provider, enabled }: { provider: unknown; enabled:
   const { t } = useTranslation();
   const status = useLowMemoryStatus(provider, enabled);
   const [open, setOpen] = useState(false);
+  const lowMemoryColor = useLowMemoryColor();
   if (!status) return null;
 
   return (
@@ -706,7 +715,7 @@ function LowMemoryIndicator({ provider, enabled }: { provider: unknown; enabled:
         style={{ marginTop: -5, padding: 2 }}
         hitSlop={10}
         accessibilityLabel={t('models.low_memory.indicator_label')}>
-        <Warning size={18} color={LOW_MEMORY_COLOR} weight="bold" />
+        <Warning size={18} color={lowMemoryColor} weight="bold" />
       </TouchableOpacity>
       <LowMemoryModal status={status} visible={open} onClose={() => setOpen(false)} />
     </Fragment>
@@ -723,18 +732,19 @@ const CHIP_ICON_STYLE = { marginRight: 4 };
  *    for the provider we try the model name instead, then the legacy png logo, then a generic tag.
  */
 function ProviderIcon({ provider, modelName }: { provider: string; modelName?: string | null }) {
+  const palette = usePalette();
   if (!modelName) return null; // Nothing loaded - the chip already reads "No model loaded".
 
   const MonoIcon =
     provider === 'native'
       ? findIconByModelName(modelName)
       : findIconByProvider(provider) || findIconByModelName(modelName);
-  if (MonoIcon) return <MonoIcon width={CHIP_ICON_SIZE} height={CHIP_ICON_SIZE} color="#ffffff" style={CHIP_ICON_STYLE} />;
+  if (MonoIcon) return <MonoIcon width={CHIP_ICON_SIZE} height={CHIP_ICON_SIZE} color={palette.icon} style={CHIP_ICON_STYLE} />;
 
   const legacyLogo = AVAILABLE_LLM_PROVIDERS.find(p => p.value === provider)?.logo;
   if (provider !== 'native' && legacyLogo) {
     return <Image source={legacyLogo} style={{ width: CHIP_ICON_SIZE, height: CHIP_ICON_SIZE, ...CHIP_ICON_STYLE }} />;
   }
 
-  return <Tag size={CHIP_ICON_SIZE} color="#ffffff" weight="bold" style={CHIP_ICON_STYLE} />;
+  return <Tag size={CHIP_ICON_SIZE} color={palette.icon} weight="bold" style={CHIP_ICON_STYLE} />;
 }

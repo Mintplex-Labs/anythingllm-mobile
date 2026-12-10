@@ -10,6 +10,7 @@ import useProviderConfigCache from '@/hooks/useProviderConfigCache';
 import Telemetry from '@/utils/Telemetry';
 import ChatGPTSignIn from '@/components/ChatGPTSignIn';
 import chatgptAuth from '@/utils/chatgpt/auth';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import {
   baseUrlCandidates,
   findProviderDefinition,
@@ -39,7 +40,7 @@ async function discoverModels(provider: string, config: ProviderConfig, requires
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 6 }}>
-      <Text className="text-[#9F9FA0] text-xs uppercase font-semibold">{label}</Text>
+      <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs uppercase font-semibold">{label}</Text>
       {children}
     </View>
   );
@@ -49,8 +50,6 @@ const INPUT_STYLE = {
   height: 44,
   paddingHorizontal: 14,
   borderRadius: 8,
-  backgroundColor: '#27282A',
-  color: 'white',
 } as const;
 
 /**
@@ -76,6 +75,10 @@ export default function ProviderConnectForm({
   const [config, setConfig] = useState<ProviderConfig | null>(null);
   const [status, setStatus] = useState<'idle' | 'connecting' | 'failed'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const inputStyle = { ...INPUT_STYLE, backgroundColor: palette.surfaceRaised, color: palette.text };
+  const placeholderColor = isLight ? palette.placeholder : '#6B6B6E';
 
   // Start from whatever was saved for this provider so editing only needs the changed field.
   useEffect(() => {
@@ -87,7 +90,7 @@ export default function ProviderConnectForm({
     })();
   }, [provider]);
 
-  if (!definition || !config) return <ActivityIndicator size="large" color="white" />;
+  if (!definition || !config) return <ActivityIndicator size="large" color={palette.icon} />;
 
   const update = (field: keyof ProviderConfig, value: string) => {
     setConfig(prev => ({ ...(prev ?? {}), [field]: value }));
@@ -141,10 +144,10 @@ export default function ProviderConnectForm({
     <View className="flex-1 w-full">
       <View className="flex flex-row items-center px-5 pb-3" style={{ gap: 12 }}>
         <TouchableOpacity onPress={onBack} hitSlop={10} accessibilityLabel={t('common.back')}>
-          <ArrowLeft size={22} color="white" weight="bold" />
+          <ArrowLeft size={22} color={palette.icon} weight="bold" />
         </TouchableOpacity>
         <Image source={definition.logo} style={{ width: 28, height: 28 }} className="rounded-md" resizeMode="contain" />
-        <Text className="text-white text-lg font-semibold flex-1" numberOfLines={1}>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-semibold flex-1" numberOfLines={1}>
           {t('top_bar.model_chip.connect_title', { provider: providerName })}
         </Text>
       </View>
@@ -160,8 +163,8 @@ export default function ProviderConnectForm({
               autoCapitalize="none"
               autoCorrect={false}
               placeholder={definition.baseUrlPlaceholder}
-              placeholderTextColor="#6B6B6E"
-              style={INPUT_STYLE}
+              placeholderTextColor={placeholderColor}
+              style={inputStyle}
             />
           </Field>
         )}
@@ -174,8 +177,8 @@ export default function ProviderConnectForm({
               autoCorrect={false}
               secureTextEntry
               placeholder={t('settings.provider_options.api_key_placeholder')}
-              placeholderTextColor="#6B6B6E"
-              style={INPUT_STYLE}
+              placeholderTextColor={placeholderColor}
+              style={inputStyle}
             />
           </Field>
         )}
@@ -201,14 +204,14 @@ export default function ProviderConnectForm({
               autoCapitalize="none"
               autoCorrect={false}
               placeholder={definition.defaultConfig.region}
-              placeholderTextColor="#6B6B6E"
-              style={INPUT_STYLE}
+              placeholderTextColor={placeholderColor}
+              style={inputStyle}
             />
           </Field>
         )}
         {status === 'failed' && (
           <View style={{ gap: 12 }}>
-            <Text className="text-[#f87171] text-sm">
+            <Text className="text-[#f87171] light:text-[#D92D20] text-sm">
               {t('top_bar.model_chip.connect_failed', { provider: providerName })}
             </Text>
             <Field label={t('top_bar.model_chip.model')}>
@@ -218,20 +221,20 @@ export default function ProviderConnectForm({
                 autoCapitalize="none"
                 autoCorrect={false}
                 placeholder={definition.modelPlaceholder}
-                placeholderTextColor="#6B6B6E"
-                style={INPUT_STYLE}
+                placeholderTextColor={placeholderColor}
+                style={inputStyle}
               />
             </Field>
           </View>
         )}
-        {!!error && <Text className="text-[#f87171] text-sm">{error}</Text>}
+        {!!error && <Text className="text-[#f87171] light:text-[#D92D20] text-sm">{error}</Text>}
         {showConnectButton && <TouchableOpacity
           disabled={isConnecting}
           onPress={() => connect()}
-          className="flex flex-row items-center justify-center rounded-lg bg-white"
+          className="flex flex-row items-center justify-center rounded-lg bg-white light:bg-[#0E0F0F]"
           style={{ height: 44, gap: 8, opacity: isConnecting ? 0.7 : 1 }}>
-          {isConnecting && <ActivityIndicator size="small" color="#0E0F0F" />}
-          <Text className="text-[#0E0F0F] text-base font-semibold">
+          {isConnecting && <ActivityIndicator size="small" color={isLight ? '#FFFFFF' : '#0E0F0F'} />}
+          <Text className="text-[#0E0F0F] light:text-white text-base font-semibold">
             {isConnecting ? t('top_bar.model_chip.connecting') : buttonLabel}
           </Text>
         </TouchableOpacity>}

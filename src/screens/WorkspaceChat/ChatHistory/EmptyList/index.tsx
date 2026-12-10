@@ -1,6 +1,6 @@
-import { screenDimensions } from "@/utils/constants";
+import useWideLayout from "@/hooks/useWideLayout";
 import { View, Text, TouchableOpacity, ActivityIndicator, Animated, StyleSheet } from "react-native";
-import { CHAT_HANDLER_EVENTS, useChatHandlerContext } from "@/hooks/useChatHandler";
+import { useChatHandlerContext } from "@/hooks/useChatHandler";
 import { type IAttachment } from "@/utils/AiProviders/baseOpenAILikeProvider";
 import LocationAgentTool from "@/utils/ToolsManager/tools/getLocation";
 import ToolsManager from "@/utils/ToolsManager";
@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import i18n, { tKey } from "@/i18n";
 import { fontStyles } from "@/utils/theme";
 import { CalendarBlank, ChatCircleDots, EnvelopeSimple, FileText, Globe, Image as ImageIcon, type IconProps } from "phosphor-react-native";
+import usePalette, { useAppColorScheme } from "@/hooks/usePalette";
 
 const noop = () => { };
 
@@ -110,11 +111,20 @@ const GREETINGS = [
 
 const SUGGESTION_LIMIT = 3;
 const ROW_MIN_HEIGHT = 48;
-const CONTENT_WIDTH = Math.min(screenDimensions.width - 48, 420);
+const MAX_CONTENT_WIDTH = 420;
 const COLORS = {
-    divider: 'rgba(255,255,255,0.1)',
-    icon: 'rgba(255,255,255,0.45)',
-    text: 'rgba(255,255,255,0.8)',
+    dark: {
+        divider: 'rgba(255,255,255,0.1)',
+        icon: 'rgba(255,255,255,0.45)',
+        text: 'rgba(255,255,255,0.8)',
+        spinner: '#888',
+    },
+    light: {
+        divider: 'rgba(0,0,0,0.1)',
+        icon: '#9CA3AF',
+        text: '#6F6F71',
+        spinner: '#6F6F71',
+    },
 };
 
 type Suggestion = { text: string; icon: ComponentType<IconProps>; onPress: () => void };
@@ -141,11 +151,13 @@ export default function EmptyList({ height, compact = false }: { height: number;
     // Picked once so the greeting doesn't change as attachments come and go.
     const [greetingKey] = useState(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
     const hasAttachments = !!attachmentHandler && attachmentHandler.attachments.length > 0;
+    const palette = usePalette();
+    const { contentWidth } = useWideLayout();
 
     return (
         <View style={{ height }} className='items-center justify-center'>
-            <View style={{ width: CONTENT_WIDTH }}>
-                {!compact && <Text style={[fontStyles.display, styles.greeting]}>{t(greetingKey)}</Text>}
+            <View style={{ width: Math.min(contentWidth - 48, MAX_CONTENT_WIDTH) }}>
+                {!compact && <Text style={[fontStyles.display, styles.greeting, { color: palette.text }]}>{t(greetingKey)}</Text>}
                 {/* Something was shared or attached before the first message: suggest what to do with it
                     instead of the generic starters. */}
                 {hasAttachments
@@ -158,6 +170,7 @@ export default function EmptyList({ height, compact = false }: { height: number;
 
 function AttachedSuggestions({ attachments, imageAttachments }: { attachments: Attachment[]; imageAttachments: IAttachment[] }) {
     const chatHandler = useChatHandlerContext();
+    const colors = COLORS[useAppColorScheme()];
     // Documents are still being parsed (and embedded) - sending now would leave them out of the answer.
     const processing = attachments.some((a) => a.processing);
     const suggestions: Suggestion[] = suggestionsForAttachments(attachments).map((s) => ({
@@ -166,8 +179,8 @@ function AttachedSuggestions({ attachments, imageAttachments }: { attachments: A
     }));
     return (
         <View>
-            <SuggestionList suggestions={suggestions} disabled={processing || chatHandler.promptDisabled} />
-            {processing && <ActivityIndicator style={{ marginTop: 12 }} size="small" color="#888" />}
+            <SuggestionList suggestions={suggestions} disabled={processing || chatHandler.promptDisabled || !!chatHandler.replyingElsewhere} />
+            {processing && <ActivityIndicator style={{ marginTop: 12 }} size="small" color={colors.spinner} />}
         </View>
     );
 }
@@ -198,14 +211,12 @@ function RandomSuggestions() {
     }, [wsSlug]);
 
     async function onPress(item: NonNullable<typeof messages>[number]) {
-        // The tools must be on before the prompt auto-submits and the model's tool list is built
+        // The tools must be on before the prompt is sent and the model's tool list is built
         await item.onClick.before();
-        chatHandler.setPrompt(item.text, true);
-        const listener = uiStore.emitter.addListener(CHAT_HANDLER_EVENTS.ASSISTANT_RESPONSE_COMPLETE, () => {
-            console.log("Assistant response complete - running default message after hook.");
-            item.onClick.after();
-            listener.remove();
-        });
+        chatHandler.setPrompt(item.text);
+        // Undo the suggestion's tool toggles once this send settles - reply finished, stopped, or never
+        // sent. Replies in other threads can be running too and must not switch the tool off here.
+        chatHandler.submitPrompt(item.text).finally(() => item.onClick.after());
     }
 
     // Reserve the rows' space while suggestions resolve (location lookup can be slow) so the
@@ -221,6 +232,7 @@ function RandomSuggestions() {
 
 function SuggestionList({ suggestions, disabled = false }: { suggestions: Suggestion[]; disabled?: boolean }) {
     const opacity = useRef(new Animated.Value(0)).current;
+    const colors = COLORS[useAppColorScheme()];
     useEffect(() => {
         Animated.timing(opacity, { toValue: 1, duration: 250, useNativeDriver: true }).start();
     }, [opacity]);
@@ -236,9 +248,9 @@ function SuggestionList({ suggestions, disabled = false }: { suggestions: Sugges
                         disabled={disabled}
                         onPress={suggestion.onPress}
                         activeOpacity={0.6}
-                        style={[styles.row, index > 0 && styles.rowDivider, disabled && styles.rowDisabled]}>
-                        <Icon size={18} color={COLORS.icon} />
-                        <Text style={styles.rowText} numberOfLines={2}>{suggestion.text}</Text>
+                        style={[styles.row, index > 0 && [styles.rowDivider, { borderTopColor: colors.divider }], disabled && styles.rowDisabled]}>
+                        <Icon size={18} color={colors.icon} />
+                        <Text style={[styles.rowText, { color: colors.text }]} numberOfLines={2}>{suggestion.text}</Text>
                     </TouchableOpacity>
                 );
             })}
@@ -248,19 +260,20 @@ function SuggestionList({ suggestions, disabled = false }: { suggestions: Sugges
 
 export function EmptyListLoading({ height }: { height: number }) {
     const { t } = useTranslation();
+    const colors = COLORS[useAppColorScheme()];
     return (
         <View style={{ height, gap: 14 }} className='flex flex-col items-center justify-center'>
-            <ActivityIndicator size="large" color="#888" />
-            <Text style={{ color: '#888' }} className='text-center'>{t('chat.loading_history')}</Text>
+            <ActivityIndicator size="large" color={colors.spinner} />
+            <Text style={{ color: colors.spinner }} className='text-center'>{t('chat.loading_history')}</Text>
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-    greeting: { color: 'white', fontSize: 30, lineHeight: 38, textAlign: 'center', marginBottom: 28 },
+    greeting: { fontSize: 30, lineHeight: 38, textAlign: 'center', marginBottom: 28 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: ROW_MIN_HEIGHT, paddingVertical: 12, paddingHorizontal: 6 },
-    rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: COLORS.divider },
+    rowDivider: { borderTopWidth: StyleSheet.hairlineWidth },
     rowDisabled: { opacity: 0.5 },
-    rowText: { flex: 1, color: COLORS.text, fontSize: 15, lineHeight: 20 },
+    rowText: { flex: 1, fontSize: 15, lineHeight: 20 },
 });
 

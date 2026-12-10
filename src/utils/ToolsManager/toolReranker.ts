@@ -33,7 +33,7 @@ type RerankerOptions = {
     /** Tools to rerank */
     tools: ToolDefinition[];
     /** Max tools to return after reranking */
-    topN?: number;
+    topN: number;
     /** Callback for UI status updates */
     onStatus?: (message: string) => void;
 };
@@ -52,11 +52,6 @@ export default class ToolReranker {
     static instance: ToolReranker;
 
     private modelPath = resolveDestinationPathFromGGUFUrl(RERANKER_MODEL.tag);
-
-    /** On-device: rerank when more than this many tools are available */
-    static ON_DEVICE_THRESHOLD = 4;
-    /** Cloud/external: rerank when more than this many tools are available */
-    static CLOUD_THRESHOLD = 10;
 
     constructor() {
         if (ToolReranker.instance) return ToolReranker.instance;
@@ -148,7 +143,7 @@ export default class ToolReranker {
      * Returns the top-N tools sorted by relevance, or all tools on failure.
      */
     async rerank({ prompt, tools, topN, onStatus }: RerankerOptions): Promise<ToolDefinition[]> {
-        const effectiveTopN = topN ?? ToolReranker.ON_DEVICE_THRESHOLD;
+        const effectiveTopN = topN;
         if (tools.length <= effectiveTopN) return tools;
 
         let context: LlamaContext | null = null;

@@ -10,11 +10,12 @@ import {
   Animated,
   BackHandler,
   Keyboard,
+  Text,
   View,
 } from "react-native";
 import { BottomSheetModal, BottomSheetTextInput, useBottomSheetTimingConfigs } from "@gorhom/bottom-sheet";
 import { ArrowsInSimple, ArrowsOutSimple } from "phosphor-react-native";
-import { screenDimensions } from "@/utils/constants";
+import useWideLayout, { CHAT_MAX_WIDTH, useSheetFrame } from "@/hooks/useWideLayout";
 import ActionMenu from "./Actions";
 import {
   applyTopPadding,
@@ -40,7 +41,12 @@ import { useChatHandlerContext } from "@/hooks/useChatHandler/index";
 import useLlmPreference from "@/hooks/useLLMPreference";
 import useSpeechToText from "@/hooks/useSpeechToText";
 import { useTranslation } from "react-i18next";
+import { useNavigation } from "@react-navigation/native";
+import { ATTENTION_YELLOW, CTA_BLUE } from "@/utils/theme";
+import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
+/** Height of the "another chat is replying" notice between the input and the action menu */
+const REPLYING_ELSEWHERE_HEIGHT = 28;
 export const snapPointsDefault = ["22%", "60%", "100%"];
 
 interface PromptInputProps {
@@ -54,7 +60,12 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   const insets = useSafeAreaInsets();
   const { currentRoute } = useRouteObserver();
   const keyboardHeight = useKeyboardHeight();
-  const drawerStatus = useDrawerStatus();
+  const { isWide, windowHeight } = useWideLayout();
+  // In the wide layout the sheet is a composer under the chat column, clear of the sidebar.
+  const sheetFrame = useSheetFrame(CHAT_MAX_WIDTH);
+  // The wide layout's sidebar is a permanent drawer that never covers the chat, so it counts as closed.
+  const slideOverStatus = useDrawerStatus();
+  const drawerStatus = isWide ? "closed" : slideOverStatus;
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, activeSheet } = useBottomSheet();
   const paddingAnim = useRef(new Animated.Value(snapTopPadding(0, snapPointsDefault.length - 1, 0))).current;
@@ -62,10 +73,34 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   // The input comes back every time another sheet closes - the library's default iOS spring makes that wait feel long.
   const animationConfigs = useBottomSheetTimingConfigs({ duration: 200 });
   const inputRef = useRef<View>(null);
+  const navigation = useNavigation();
+  const replyingElsewhere = chatHandler.replyingElsewhere;
+  const isReplyingElsewhere = !!replyingElsewhere;
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const replyingElsewhereColor = replyingElsewhere?.awaitingApproval
+    ? (isLight ? palette.warning : ATTENTION_YELLOW)
+    : (isLight ? palette.accent : CTA_BLUE);
+
+  /** Open the thread whose reply is holding the send button, the way the drawer switches threads */
+  const goToReplyingThread = useCallback(() => {
+    if (!replyingElsewhere) return;
+    navigation.reset({
+      index: 0,
+      // @ts-ignore
+      routes: [{ name: PATHS.workspace_chat, params: { wsSlug: replyingElsewhere.workspaceSlug, threadSlug: replyingElsewhere.threadSlug } }],
+    });
+  }, [navigation, replyingElsewhere]);
 
   const [sheetIndex, setSheetIndex] = useState(0);
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  // The wide layout's composer keeps its size while typing and sits on top of a docked keyboard instead.
+  // A hardware or floating keyboard reports no height, which leaves it at the bottom of the window.
+  const sheetStyle = useMemo(
+    () => (sheetFrame && keyboardHeight > 0 && !isFullScreen ? { ...sheetFrame, marginTop: -keyboardHeight } : sheetFrame),
+    [sheetFrame, keyboardHeight, isFullScreen],
+  );
 
   const speechToText = useSpeechToText(
     useCallback((text: string) => chatHandler.setPrompt(text), [chatHandler]),
@@ -128,9 +163,9 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
     }
 
     const icon = !isFullScreen ? (
-      <ArrowsOutSimple size={20} color="white" />
+      <ArrowsOutSimple size={20} color={palette.icon} />
     ) : (
-      <ArrowsInSimple size={20} color="white" />
+      <ArrowsInSimple size={20} color={palette.icon} />
     );
     return (
       <Animated.View
@@ -138,7 +173,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
           top: paddingAnim,
           width: 40,
           position: "absolute",
-          left: screenDimensions.width - 50,
+          right: 10,
         }}
         className="p-4">
         <TouchableOpacity onPress={handleExpand}>{icon}</TouchableOpacity>
@@ -152,24 +187,60 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
       currentSnapPoint = parseInt(snapPoints[0]) / 100;
 
     return promptInputHeight({
+      windowHeight,
       snapPoint: currentSnapPoint,
       topPadding: snapTopPadding(sheetIndex, snapPoints.length - 1, insets.top),
       isFullScreen,
+      isWide,
       keyboardHeight,
       insetBottom: insets.bottom,
+      noticeHeight: isReplyingElsewhere ? REPLYING_ELSEWHERE_HEIGHT : 0,
     });
-  }, [sheetIndex, keyboardHeight]);
+  }, [sheetIndex, keyboardHeight, isReplyingElsewhere, windowHeight, isWide, isFullScreen, insets.bottom, insets.top]);
 
-  // Do not manage the cursor/selection from JS here. IME-based keyboards
-  // (Japanese, Korean, Chinese, etc.) replace the composing text in place
-  // without changing the string length, so any cursor arithmetic based on
-  // length deltas fights the native IME and drags the caret back to 0.
-  // Leaving the TextInput uncontrolled for selection lets Android/iOS own
-  // composition and the long-press selection handles. See GH issue #30.
+  // Leave the text and cursor to the native input while the user types.
+  // IME keyboards (Japanese, Korean, Chinese, etc.) edit a composing region in
+  // place. JS must not set the selection (GH #30), and it must not hand typed
+  // text back either: on Android every change to the input's text prop
+  // rewrites the whole field, which breaks Hangul composition and throws the
+  // caret left (GH #166). So `inputText` changes only when the prompt changes
+  // from outside the keyboard: sending clears it, dictation fills it.
+  const textInputRef =
+    useRef<React.ComponentRef<typeof BottomSheetTextInput>>(null);
+  const [inputText, setInputText] = useState(chatHandler.prompt);
+  const typedText = useRef(chatHandler.prompt);
+  const pendingInputText = useRef<string | null>(null);
+
   const handleTextInputChange = useCallback(
-    (text: string) => chatHandler.setPrompt(text),
+    (text: string) => {
+      typedText.current = text;
+      chatHandler.setPrompt(text);
+    },
     [chatHandler],
   );
+
+  useEffect(() => {
+    const next = chatHandler.prompt;
+    if (next === typedText.current) return;
+    typedText.current = next;
+    if (next !== inputText) {
+      setInputText(next);
+    } else if (next === "") {
+      // The prop is already "" (the user typed since), so it would not reach
+      // native again. Clear the field directly.
+      textInputRef.current?.clear();
+    } else {
+      // Same, with text: blank the prop for one render, then set it.
+      pendingInputText.current = next;
+      setInputText("");
+    }
+  }, [chatHandler.prompt]);
+
+  useEffect(() => {
+    if (pendingInputText.current === null) return;
+    setInputText(pendingInputText.current);
+    pendingInputText.current = null;
+  }, [inputText]);
 
   useEffect(() => {
     registerSheet(BOTTOM_SHEET_NAMES.PRIMARY_PROMPT_INPUT, bottomSheetRef);
@@ -221,19 +292,26 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
       )}
       <BottomSheetModal
         ref={bottomSheetRef}
+        style={sheetStyle}
         index={0}
         snapPoints={snapPoints}
         animationConfigs={animationConfigs}
-        keyboardBehavior="extend"
+        // Phones grow the sheet to its tallest size while a keyboard is up. The wide layout keeps the composer
+        // as it is: with these two the library leaves the sheet alone, and its style lifts it above the keyboard.
+        keyboardBehavior={isWide ? "interactive" : "extend"}
+        android_keyboardInputMode={isWide ? "adjustResize" : "adjustPan"}
         enableDynamicSizing={false}
         enablePanDownToClose={false}
         onChange={handleSheetChanges}
         onAnimate={layoutOnSnapStart ? handleSheetAnimate : undefined}
         handleComponent={HandleComponent}
         backgroundStyle={{
-          backgroundColor: "#1B1B1E",
+          backgroundColor: palette.surface,
           borderTopLeftRadius: 30,
           borderTopRightRadius: 30,
+          // The light surface is close to the white screen, so it needs an edge
+          borderWidth: isLight ? 1 : 0,
+          borderColor: palette.border,
         }}>
         <Animated.View
           key="primaryPromptInputContainer"
@@ -242,6 +320,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
           className={"flex flex-col justify-between"}>
           <BottomSheetTextInput
             key="primaryPromptInput"
+            ref={textInputRef}
             keyboardType="default"
             multiline={true}
             placeholder={
@@ -249,15 +328,17 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
                 ? t("chat.prompt_input.placeholder")
                 : t("chat.prompt_input.select_model_first")
             }
-            placeholderTextColor="#9F9FA0"
-            className="text-white text-lg"
+            placeholderTextColor={palette.placeholder}
+            className="text-white light:text-[#0E0F0F] text-lg"
             editable={hasModelSelected}
             onFocus={() => {
               if (!hasModelSelected) {
                 presentSheet(BOTTOM_SHEET_NAMES.MODEL_CHIP_SELECTION);
                 return;
               }
-              if (sheetIndex === 0) bottomSheetRef.current?.snapToIndex(1);
+              // Phones grow the sheet for typing. The wide layout keeps a compact composer: a hardware
+              // keyboard needs no room made for it, and a soft one lifts the sheet as it is.
+              if (sheetIndex === 0 && !isWide) bottomSheetRef.current?.snapToIndex(1);
               setIsInputFocused(true);
             }}
             onBlur={() => {
@@ -265,7 +346,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
               bottomSheetRef.current?.snapToIndex(0);
               Keyboard.dismiss();
             }}
-            {...promptTextProps(chatHandler.prompt)}
+            {...promptTextProps(chatHandler.prompt, inputText)}
             onChangeText={handleTextInputChange}
             scrollEnabled={true}
             style={{
@@ -280,6 +361,17 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
               fontStyle: speechToText.isListening ? "italic" : "normal",
             }}
           />
+          {replyingElsewhere && (
+            <TouchableOpacity
+              onPress={goToReplyingThread}
+              accessibilityRole="button"
+              style={{ height: REPLYING_ELSEWHERE_HEIGHT, paddingHorizontal: 20 }}
+              className="flex justify-center">
+              <Text numberOfLines={1} className="text-sm" style={{ color: replyingElsewhereColor }}>
+                {replyingElsewhere.awaitingApproval ? t("chat.prompt_input.approval_elsewhere") : t("chat.prompt_input.replying_elsewhere")}
+              </Text>
+            </TouchableOpacity>
+          )}
           <ActionMenu
             isFullScreen={isFullScreen}
             sheetIndex={sheetIndex}

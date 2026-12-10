@@ -61,11 +61,34 @@
     "upload": "Prześlij",
     "yes": "Tak"
   },
+  "appearance": {
+    "title": "Motyw",
+    "system": "Systemowy",
+    "system_description": "Dopasuj do motywu urządzenia",
+    "light": "Jasny",
+    "light_description": "Zawsze używaj jasnego motywu",
+    "dark": "Ciemny",
+    "dark_description": "Zawsze używaj ciemnego motywu"
+  },
   "language": {
     "title": "Język",
     "search_placeholder": "Szukaj języków",
     "no_results": "Brak pasujących języków do \"{{query}}\"",
     "changed": "Język zmieniony na {{language}}"
+  },
+  "voice_input_language": {
+    "title": "Język rozpoznawania mowy",
+    "description": "Język, którego używasz podczas dyktowania zapytania. Może różnić się od języka aplikacji.",
+    "device_default": "Język urządzenia",
+    "changed": "Rozpoznawanie mowy ustawione na: {{language}}"
+  },
+  "voice_input_engine": {
+    "title": "Silnik rozpoznawania mowy",
+    "description": "Mechanizm rozpoznawania mowy, który zamienia Twój głos na tekst. Tryb automatyczny używa mechanizmu Google, gdy jest zainstalowany.",
+    "automatic": "Automatyczne",
+    "system_default": "Domyślny systemowy",
+    "none_installed": "Na tym urządzeniu nie jest zainstalowany żaden system rozpoznawania mowy.",
+    "changed": "Rozpoznawanie mowy ustawione na: {{engine}}"
   },
   "settings": {
     "llm_preference": {
@@ -73,7 +96,9 @@
       "description": "To jest preferencja LLM, która będzie używana dla wszystkich obszarów roboczych. Możesz zmienić ją, aby używać innego dostawcy LLM lub modelu działającego na urządzeniu."
     },
     "language": {
-      "app_language": "Język aplikacji"
+      "app_language": "Język aplikacji",
+      "voice_input_language": "Język rozpoznawania mowy",
+      "voice_input_engine": "Silnik rozpoznawania mowy"
     },
     "special_tools": {
       "title": "Narzędzia specjalne",
@@ -98,6 +123,8 @@
       "setup_steps": "W otwartych ustawieniach Androida dotknij \"Domyślna aplikacja asystenta cyfrowego\" i wybierz AnythingLLM. Czasami ta strona znajduje się w sekcji Aplikacje > Aplikacje domyślne. Wróć tutaj, gdy skończysz.",
       "description": "Uruchom AnythingLLM z dowolnej aplikacji, używając gestu asystenta w telefonie – zazwyczaj długie naciśnięcie przycisku domowego lub paska nawigacji – i zadaj pytanie, korzystając z wybranego modelu, lokalnie lub na własnym serwerze. Zastępuje Gemini; możesz w dowolnym momencie wrócić do ustawień w tym samym Android.",
       "description_unavailable": "Na Android, AnythingLLM może być Twoim asystentem w telefonie, działającym zamiast Gemini, dostępnym w każdej aplikacji za pomocą gestu. iOS nie pozwala aplikacjom zastąpić Siri.",
+      "description_no_role": null,
+      "not_supported": null,
       "need_help": "Potrzebujesz pomocy w konfiguracji?",
       "circle_to_search_note": "Jeśli długie naciśnięcie przycisku ekranu głównego otwiera zamiast tego funkcję Zaznacz, aby wyszukać, wyłącz ją w Ustawieniach Androida > Wyświetlacz > Pasek nawigacyjny. Dopóki jest włączona, Android zawsze przypisuje ten gest do Google, niezależnie od wybranego asystenta.",
       "open_settings_failed": "Nie udało się otworzyć ustawień Android",
@@ -122,12 +149,27 @@
       "star_github": "Gwiazdka na GitHubie",
       "join_community": "Dołącz do dyskusji"
     },
+    "voice": {
+      "title": "Ustawienia głosu"
+    },
+    "tool_calling": {
+      "title": "Wywoływanie narzędzi"
+    },
     "utility": {
       "title": "Narzędzia",
       "anonymous_telemetry": "Anonimowa telemetria",
+      "tool_limits": "Limity narzędzi",
       "tool_auto_approvals": "Automatyczne zatwierdzanie narzędzi",
       "clear_temp_files": "Wyczyść pliki tymczasowe",
       "temp_files_cleared": "Pliki tymczasowe wyczyszczone"
+    },
+    "tool_limits": {
+      "description": "Maksymalna liczba narzędzi oferowanych modelowi w jednej odpowiedzi. Jeśli masz włączonych więcej narzędzi niż limit, oferowane są tylko te najbardziej pasujące do Twojej wiadomości. Dotyczy wszystkich obszarów roboczych.",
+      "cloud_label": "Dostawcy chmury",
+      "cloud_hint": "Używane z dostawcami zewnętrznymi i chmurowymi. Zwiększ, aby oferować więcej narzędzi naraz, jeśli Twój model ma duże okno kontekstu. Domyślnie: {{limit}}.",
+      "on_device_label": "Modele działające lokalnie",
+      "on_device_hint": "Używane z modelami działającymi na tym urządzeniu. Wyższy limit wykorzystuje więcej kontekstu modelu, co wydłuża czas odpowiedzi. Domyślna wartość: {{limit}}.",
+      "min_error": "Wpisz liczbę całkowitą równą 1 lub większą."
     },
     "tool_auto_approvals": {
       "description": "Te narzędzia działają bez pytania o Twoją zgodę. Przesuń jedno lub dotknij przycisku kosza, aby następnym razem znów pojawiło się pytanie.",
@@ -415,7 +457,9 @@
       "stop_generating": "Zatrzymaj generowanie",
       "stop_recording": "Zatrzymaj nagrywanie",
       "voice_input": "Wejście głosowe",
-      "send_prompt": "Wyślij podpowiedź"
+      "send_prompt": "Wyślij podpowiedź",
+      "replying_elsewhere": "Inna rozmowa nadal odpowiada. Kliknij, aby ją zobaczyć.",
+      "approval_elsewhere": "Inna rozmowa czeka na Twoją akceptację. Dotknij, aby ją zobaczyć."
     },
     "files": {
       "title": "Pliki",
@@ -450,12 +494,34 @@
     },
     "errors": {
       "processing": "Błąd podczas przetwarzania czatu",
+      "model_busy": "Model odpowiada w innym czacie. Spróbuj ponownie, gdy skończy.",
       "timed_out": "Żądanie upłynęło przed otrzymaniem odpowiedzi. Połączenie mogło zostać utracone.",
       "show_more": "Pokaż więcej",
       "show_less": "Pokaż mniej"
     },
     "status": {
       "recalling_notes": "Przywołanie notatek obszaru roboczego"
+    },
+    "app_action": {
+      "kind": {
+        "navigate": "Trasa",
+        "find_place": "Mapy",
+        "play_music": "Muzyka",
+        "call": "Rozmowa telefoniczna",
+        "watch_video": "Wyszukiwanie wideo",
+        "open_app": "Aplikacja"
+      },
+      "cta": {
+        "navigate": "Nawiguj",
+        "find_place": "Wyświetl",
+        "play_music": "Odtwórz",
+        "call": "Zadzwoń",
+        "watch_video": "Oglądaj",
+        "open_app": "Otwórz"
+      },
+      "open_label": "{{cta}}: {{title}}",
+      "open_failed": "Nie udało się uruchomić aplikacji",
+      "unavailable": "Żadna aplikacja na tym telefonie nie może tego otworzyć"
     }
   },
   "quick_context": {
@@ -818,6 +884,18 @@
     },
     "approval": {
       "auto_approved_status": "Zatwierdzone {{tool}} automatycznie"
+    },
+    "open_in_app": {
+      "name": "Otwórz w aplikacjach",
+      "description": "Otrzymaj kartę, która otworzy trasę, muzykę, numer telefonu, wyszukiwanie w YouTube lub dowolną aplikację na telefonie.",
+      "status": {
+        "navigate": "Przygotowywanie trasy do {{query}}",
+        "find_place": "Przygotowywanie {{query}} w mapach",
+        "play_music": "Przygotowywanie {{query}} do odtworzenia",
+        "call": "Przygotowywanie połączenia z {{query}}",
+        "watch_video": "Przygotowywanie wyszukiwania wideo dla {{query}}",
+        "open_app": "Szukanie {{query}} na tym telefonie"
+      }
     }
   },
   "top_bar": {
@@ -897,7 +975,13 @@
     "delete_workspace_message": "Czy na pewno chcesz usunąć ten obszar roboczy? Wszystkie wątki zostaną utracone.",
     "delete_workspace_message_remote": "Czy na pewno chcesz usunąć ten obszar roboczy? Wszystkie wątki zostaną utracone.\n\nTo nie usunie obszaru roboczego w Twojej instancji zdalnej.",
     "rename_thread": "Zmień nazwę wątku",
-    "rename_thread_placeholder": "Wprowadź nową nazwę wątku"
+    "rename_thread_placeholder": "Wprowadź nową nazwę wątku",
+    "open": "Otwórz obszary robocze",
+    "open_unread": "Otwórz obszary robocze, czeka odpowiedź",
+    "open_needs_approval": "Otwórz obszary robocze, czat czeka na Twoją akceptację",
+    "thread_replying": "{{name}}, trwa odpowiadanie",
+    "thread_unread": "{{name}}, Nowa odpowiedź",
+    "thread_needs_approval": "{{name}}, czeka na Twoją akceptację"
   },
   "hf_import": {
     "title": "Dodaj model z Hugging Face",
@@ -949,7 +1033,9 @@
       "permission_title": "Dostęp do mikrofonu",
       "permission_message": "AnythingLLM potrzebuje dostępu do mikrofonu, aby transkrybować Twoją mowę w podpowiedź.",
       "permission_required_title": "Wymagany dostęp do mikrofonu",
-      "permission_required_message": "Włącz dostęp do mikrofonu w ustawieniach urządzenia, aby użyć mowy na tekst."
+      "permission_required_message": "Włącz dostęp do mikrofonu w ustawieniach urządzenia, aby użyć mowy na tekst.",
+      "language_unavailable": "Rozpoznawanie mowy nie jest dostępne na tym urządzeniu w języku {{language}}. Wybierz inny język w Ustawienia > Język rozpoznawania mowy.",
+      "recognizer_failed": "Rozpoznawanie głosu nie działa. Wybierz inną aplikację rozpoznawania głosu w ustawieniach."
     },
     "attachments": {
       "vectors_cleared": "Wektory obszaru roboczego wyczyszczone",
@@ -1305,6 +1391,7 @@
       "synced": "Zsynchronizowano",
       "sync_failed": "Niepowodzenie",
       "sync_workspace_failed": "Nie powiodła się synchronizacja obszaru roboczego {{name}}",
+      "sync_workspace_too_large": "Obszar roboczy {{name}} ma zbyt wiele czatów, aby zsynchronizować go z tym urządzeniem",
       "workspaces": "Przestrzenie robocze",
       "platform_desktop": "AnythingLLM Desktop",
       "platform_server": "AnythingLLM Server",
@@ -1526,7 +1613,9 @@
       "ready_title": "Odpowiedź gotowa",
       "failed_title": "Odpowiedź nie powiodła się",
       "ready_body": "Twoja odpowiedź jest gotowa.",
-      "failed_body": "Twoja odpowiedź nie mogła być ukończona. Dotknij, aby zobaczyć, co się stało."
+      "failed_body": "Twoja odpowiedź nie mogła być ukończona. Dotknij, aby zobaczyć, co się stało.",
+      "approval_title": "Wymagana akceptacja",
+      "approval_body": "Rozmowa czeka na Twoją akceptację, aby kontynuować. Kliknij, aby ją sprawdzić."
     },
     "scheduled_job": {
       "finished_title": "{{name}} gotowe",

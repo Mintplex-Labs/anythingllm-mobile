@@ -259,6 +259,35 @@ class PushNotifications {
     }
 
     /**
+     * Tell the user a reply is paused on a tool approval, if their phone is locked. The request
+     * waits for them indefinitely, so without this a locked phone would never learn about it.
+     * No-op when the phone is unlocked (the drawer flags the thread instead) or notifications are off.
+     * @param workspaceName - Shown as the subtitle so the user knows which chat is waiting
+     * @param route - The workspace/thread to open when the notification is tapped
+     */
+    public async notifyChatNeedsApproval({ workspaceName, route }: { workspaceName?: string; route?: ChatNotificationRoute }) {
+        if (!this.notificationsEnabled) return;
+        if (!(await isScreenLocked())) return;
+
+        try {
+            await this.send('chat', {
+                title: i18n.t('notifications.chat.approval_title'),
+                subtitle: workspaceName || undefined,
+                body: i18n.t('notifications.chat.approval_body'),
+                data: route ? { wsSlug: route.wsSlug, threadSlug: route.threadSlug } : undefined,
+                android: {
+                    pressAction: { id: 'default' }, // tapping brings the app back to the foreground
+                },
+                ios: {
+                    sound: 'default',
+                },
+            });
+        } catch (error) {
+            this.log('Failed to send chat needs approval notification', error);
+        }
+    }
+
+    /**
      * Tell the user a scheduled job finished. Unlike chat replies this fires whether or not the
      * phone is locked - the user opted in per job and is not looking at the result anywhere else.
      * Never throws.

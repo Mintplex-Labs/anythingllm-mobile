@@ -7,6 +7,7 @@ import { type IAgentAction, type IReminderAction } from "@/database/models/Works
 import { formatReminderWhen } from "@/utils/reminders";
 import { canOpenReminder, openReminder, REMINDER_COPY_KEYS } from "@/utils/reminderDelivery";
 import { showToast } from "@/utils/Notification";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * One card per reminder the user approved in this turn (persisted as a `reminder_set` action):
@@ -29,7 +30,7 @@ export default memo(function ReminderCards({ actions = [], isLoading = false }: 
 /** How often a pending card refreshes its countdown */
 const COUNTDOWN_REFRESH_MS = 30_000;
 
-const COLORS = {
+const DARK_COLORS = {
     /** zinc-800 - same surface as the other chat cards */
     card: '#27272A',
     iconChip: '#3F3F46',
@@ -41,9 +42,19 @@ const COLORS = {
     spent: '#71717A',
 } as const;
 
+const LIGHT_COLORS: Record<keyof typeof DARK_COLORS, string> = {
+    card: '#EDF2FA',
+    iconChip: '#E2E7EE',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    accent: '#0284C7',
+    spent: '#9CA3AF',
+};
+
 /** Just the title and when it fires - whether the clock app holds it as an alarm or a timer does not matter to the user. */
 function ReminderCard({ action }: { action: IReminderAction }) {
     const { t } = useTranslation();
+    const COLORS = useIsLightMode() ? LIGHT_COLORS : DARK_COLORS;
     const { kind, label, fireAt } = action.action;
     const Icon = { alarm: Clock, timer: Clock, calendar: CalendarBlank, reminder: ListChecks }[kind];
     const [now, setNow] = useState(Date.now());

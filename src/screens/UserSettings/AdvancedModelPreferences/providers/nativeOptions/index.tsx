@@ -13,6 +13,8 @@ import ImportedModels, { ImportedModel } from '@/utils/models/imported';
 import useModelFit from '@/hooks/useModelFit';
 import { consumePendingHfPull, PendingHfPull } from '@/utils/DeepLinks';
 import { useTranslation } from 'react-i18next';
+import usePalette from '@/hooks/usePalette';
+import { usePageColumn } from '@/components/SafeView';
 
 interface NativeOptionsProps {
   llmPreferences: any;
@@ -26,6 +28,8 @@ export default function NativeOptions({
   LLMProvider,
 }: NativeOptionsProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const importColumn = usePageColumn();
   const [availableModels, setAvailableModels] = useState<any[]>([]);
   const [showAllModels, setShowAllModels] = useState(false);
   const [showImport, setShowImport] = useState(false);
@@ -145,7 +149,7 @@ export default function NativeOptions({
         <TouchableOpacity
           onPress={() => setShowAllModels(!showAllModels)}
           className="flex flex-row items-center justify-center py-2">
-          <Text className="text-[#9F9FA0] text-sm">
+          <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-sm">
             {showAllModels ? t('settings.advanced_model_preferences.show_less') : t('settings.advanced_model_preferences.view_more')}
           </Text>
         </TouchableOpacity>
@@ -157,8 +161,9 @@ export default function NativeOptions({
         animationType="slide"
         presentationStyle="fullScreen"
         onRequestClose={closeImport}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#1B1B1E' }}>
-          <View className="flex-1 pt-3">
+        <SafeAreaView style={{ flex: 1, backgroundColor: palette.surface }}>
+          {/* The picker covers the whole window, sidebar included - keep its list a readable column on wide screens. */}
+          <View className="flex-1 pt-3" style={importColumn}>
             <HuggingFaceImport
               initialQuery={importPull?.repo ?? ''}
               highlightFilename={importPull?.file ?? undefined}

@@ -100,8 +100,8 @@ export default function ExternalProviderSelection({ setMode }: SelectionModeProp
   return (
     <View className="flex flex-col flex-1" style={{ gap: 24 }}>
       <View className="flex flex-col gap-y-4 justify-center items-center">
-        <Text className="text-white text-4xl font-bold text-center">{t('onboarding.external.title')}</Text>
-        <Text className="text-white/60 text-xl text-center">
+        <Text className="text-white light:text-[#0E0F0F] text-4xl font-bold text-center">{t('onboarding.external.title')}</Text>
+        <Text className="text-white/60 light:text-[#6F6F71] text-xl text-center">
           {t('onboarding.external.description')}
         </Text>
       </View>
@@ -114,7 +114,7 @@ export default function ExternalProviderSelection({ setMode }: SelectionModeProp
         showsVerticalScrollIndicator={true}
       >
         <View style={{ gap: 16 }} className="flex flex-col">
-          <Text className="text-white font-semibold text-lg">{t('onboarding.external.choose_provider')}</Text>
+          <Text className="text-white light:text-[#0E0F0F] font-semibold text-lg">{t('onboarding.external.choose_provider')}</Text>
           <ProviderSelection
             selection={{ provider, config }}
             onChange={handleProviderSelection}
@@ -123,7 +123,7 @@ export default function ExternalProviderSelection({ setMode }: SelectionModeProp
         </View>
 
         <View style={{ gap: 16, paddingHorizontal: 8 }} className="flex flex-col">
-          <Text className="text-white font-semibold text-lg">{t('onboarding.external.provider_settings')}</Text>
+          <Text className="text-white light:text-[#0E0F0F] font-semibold text-lg">{t('onboarding.external.provider_settings')}</Text>
           {/* Remount options when the provider changes so their internal state resets */}
           <React.Fragment key={provider}>
             {renderProviderOptions()}

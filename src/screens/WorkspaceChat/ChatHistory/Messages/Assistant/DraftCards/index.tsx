@@ -16,6 +16,7 @@ import {
 } from "@/utils/messaging";
 import { describeRecurrence, formatEventWhen, normalizeCalendarEvent, type CalendarEvent } from "@/utils/calendar";
 import { addCalendarEvent, openEmailDraft, openTextDraft } from "./openDraft";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * Cards for the texts, emails and calendar events the assistant drafted in this turn
@@ -60,7 +61,7 @@ export const CalendarEventCards = memo(function CalendarEventCards({ actions = [
     );
 });
 
-const COLORS = {
+const DARK_COLORS = {
     /** zinc-800 - same surface as the file download and scheduled job cards */
     card: '#27272A',
     iconChip: '#3F3F46',
@@ -68,6 +69,18 @@ const COLORS = {
     muted: '#A1A1AA',
     accent: '#84CAFF',
 } as const;
+
+const LIGHT_COLORS: Record<keyof typeof DARK_COLORS, string> = {
+    card: '#EDF2FA',
+    iconChip: '#E2E7EE',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    accent: '#0284C7',
+};
+
+function useCardColors() {
+    return useIsLightMode() ? LIGHT_COLORS : DARK_COLORS;
+}
 
 /** The last used app for this kind of draft, if it is still installed and listed. Always null off Android. */
 function usePreferredApp(kind: DraftKind): MessagingApp | null {
@@ -89,6 +102,7 @@ function usePreferredApp(kind: DraftKind): MessagingApp | null {
 function TextDraftCard({ draft }: { draft: TextDraft }) {
     const { t } = useTranslation();
     const preferred = usePreferredApp('text');
+    const COLORS = useCardColors();
     const title = draft.recipientName ?? draft.phoneNumber ?? t('chat.text_draft.new_message');
 
     return (
@@ -106,6 +120,7 @@ function TextDraftCard({ draft }: { draft: TextDraft }) {
 function EmailDraftCard({ draft }: { draft: EmailDraft }) {
     const { t } = useTranslation();
     const preferred = usePreferredApp('email');
+    const COLORS = useCardColors();
     const subject = draft.subject || t('chat.email_draft.no_subject');
     const addresses = draft.to.length ? draft.to.join(', ') : null;
     const recipient = draft.recipientName && addresses
@@ -129,6 +144,7 @@ function EmailDraftCard({ draft }: { draft: EmailDraft }) {
 function CalendarEventCard({ event }: { event: CalendarEvent }) {
     const { t } = useTranslation();
     const preferred = usePreferredApp('calendar');
+    const COLORS = useCardColors();
     const detail = event.eventLocation || event.description;
 
     // Title up top, when it is as a hint under it, then where (or what) it is.
@@ -160,6 +176,7 @@ function DraftCard({ icon, title, app, accessibilityLabel, onPress, children }: 
     children: ReactNode;
 }) {
     const { t } = useTranslation();
+    const COLORS = useCardColors();
     return (
         <TouchableOpacity
             onPress={onPress}

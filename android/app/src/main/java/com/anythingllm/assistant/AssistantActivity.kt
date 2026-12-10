@@ -1,5 +1,6 @@
 package com.anythingllm.assistant
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -8,6 +9,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.core.view.WindowCompat
 import com.anythingllm.SharedHostReactActivityDelegate
+import com.anythingllm.ignoreSystemBoldText
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import java.lang.ref.WeakReference
@@ -35,6 +37,11 @@ class AssistantActivity : ReactActivity() {
         private set
 
     override fun getMainComponentName(): String = COMPONENT_NAME
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        ignoreSystemBoldText()
+    }
 
     override fun createReactActivityDelegate(): ReactActivityDelegate =
         object : SharedHostReactActivityDelegate(this, mainComponentName) {

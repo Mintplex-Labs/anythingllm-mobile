@@ -4,7 +4,8 @@ import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { PencilSimple, Trash } from 'phosphor-react-native';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import AwaitableAlert from '@/components/AwaitableAlert';
-import { SheetHeader, DANGER, MUTED_TEXT, ROW_ICON_BACKGROUND } from '@/components/SheetMenu';
+import { SheetHeader, useSheetColors } from '@/components/SheetMenu';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import Memory, { type MemoryScope, type MemoryType } from '@/database/models/Memory';
 import { type WorkspaceType } from '@/database/models/Workspace';
 import useMemories from '@/hooks/useMemories';
@@ -40,6 +41,8 @@ export default function MemoriesPage({ workspace, onBack }: { workspace: Workspa
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<MemoryType | null>(null);
   const [saving, setSaving] = useState(false);
+  const palette = usePalette();
+  const { rowIconBackground, mutedText, danger } = useSheetColors();
 
   // Remote workspaces are answered by the user's AnythingLLM server, which has no access to these
   // memories - so only the global list (used by every local workspace) is offered there.
@@ -104,52 +107,52 @@ export default function MemoriesPage({ workspace, onBack }: { workspace: Workspa
 
       <View className="flex flex-row items-center justify-between" style={{ marginBottom: 6 }}>
         <View style={{ flex: 1, paddingRight: 12 }}>
-          <Text className="text-white text-[15px] font-semibold">{t('top_bar.memories.enable')}</Text>
-          <Text style={{ color: MUTED_TEXT }} className="text-sm">
+          <Text className="text-white light:text-[#0E0F0F] text-[15px] font-semibold">{t('top_bar.memories.enable')}</Text>
+          <Text style={{ color: mutedText }} className="text-sm">
             {t('top_bar.memories.enable_description')}
           </Text>
         </View>
-        {loading ? <ActivityIndicator color="#FFF" /> : <ToggleSwitch isOn={enabled} onToggle={() => setEnabled(!enabled)} />}
+        {loading ? <ActivityIndicator color={palette.icon} /> : <ToggleSwitch isOn={enabled} onToggle={() => setEnabled(!enabled)} />}
       </View>
 
       {enabled && (
         <View style={{ marginTop: 18, gap: 14 }}>
           <ScopeTabs scope={scope} onChange={handleScopeChange} hideWorkspace={isRemote} />
-          <Text style={{ color: MUTED_TEXT }} className="text-sm">{t(copy.hint)}</Text>
+          <Text style={{ color: mutedText }} className="text-sm">{t(copy.hint)}</Text>
           {isRemote && (
-            <Text style={{ color: MUTED_TEXT }} className="text-xs">
+            <Text style={{ color: mutedText }} className="text-xs">
               {t('top_bar.memories.remote_notice')}
             </Text>
           )}
 
-          <View style={{ backgroundColor: ROW_ICON_BACKGROUND, borderRadius: 12, padding: 12, gap: 8 }}>
+          <View style={{ backgroundColor: rowIconBackground, borderRadius: 12, padding: 12, gap: 8 }}>
             <BottomSheetTextInput
               multiline
               value={draft}
               onChangeText={setDraft}
               placeholder={t(copy.placeholder)}
-              placeholderTextColor={MUTED_TEXT}
+              placeholderTextColor={mutedText}
               maxLength={Memory.maxContentLength + 50}
-              style={{ color: '#FFF', fontSize: 15, minHeight: 44, maxHeight: 120, paddingTop: 0, paddingBottom: 0 }}
+              style={{ color: palette.text, fontSize: 15, minHeight: 44, maxHeight: 120, paddingTop: 0, paddingBottom: 0 }}
               accessibilityLabel={editing ? t('top_bar.memories.edit_memory') : t('top_bar.memories.new_memory')}
             />
             <View className="flex flex-row items-center justify-between">
-              <Text style={{ color: trimmed.length > Memory.maxContentLength ? DANGER : MUTED_TEXT }} className="text-xs">
+              <Text style={{ color: trimmed.length > Memory.maxContentLength ? danger : mutedText }} className="text-xs">
                 {trimmed.length}/{Memory.maxContentLength}
               </Text>
               <View className="flex flex-row items-center" style={{ gap: 14 }}>
                 {editing && (
                   <TouchableOpacity onPress={resetInput} hitSlop={8}>
-                    <Text style={{ color: MUTED_TEXT }} className="text-sm">{t('common.cancel')}</Text>
+                    <Text style={{ color: mutedText }} className="text-sm">{t('common.cancel')}</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
                   onPress={handleSave}
                   disabled={!canSave}
-                  style={{ backgroundColor: '#FFF', opacity: canSave ? 1 : 0.4, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 }}
+                  style={{ backgroundColor: palette.inverse, opacity: canSave ? 1 : 0.4, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8 }}
                   accessibilityRole="button">
-                  {saving ? <ActivityIndicator color="#000" size="small" /> : (
-                    <Text className="text-black text-sm font-semibold">{editing ? t('common.update') : t('common.save')}</Text>
+                  {saving ? <ActivityIndicator color={palette.onInverse} size="small" /> : (
+                    <Text className="text-black light:text-white text-sm font-semibold">{editing ? t('common.update') : t('common.save')}</Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -158,7 +161,7 @@ export default function MemoriesPage({ workspace, onBack }: { workspace: Workspa
 
           <View style={{ gap: 4 }}>
             {memories.length === 0 ? (
-              <Text style={{ color: MUTED_TEXT, paddingVertical: 8 }} className="text-sm">{t(copy.empty)}</Text>
+              <Text style={{ color: mutedText, paddingVertical: 8 }} className="text-sm">{t(copy.empty)}</Text>
             ) : (
               memories.map((memory) => (
                 <MemoryRow
@@ -186,19 +189,21 @@ function useMemoriesForPage(workspaceSlug: string) {
 function ScopeTabs({ scope, onChange, hideWorkspace }: { scope: MemoryScope; onChange: (scope: MemoryScope) => void; hideWorkspace: boolean }) {
   const { t } = useTranslation();
   const scopes: MemoryScope[] = hideWorkspace ? ['global'] : ['global', 'workspace'];
+  const palette = usePalette();
+  const { rowIconBackground } = useSheetColors();
   return (
-    <View className="flex flex-row" style={{ backgroundColor: ROW_ICON_BACKGROUND, borderRadius: 10, padding: 3 }}>
+    <View className="flex flex-row" style={{ backgroundColor: rowIconBackground, borderRadius: 10, padding: 3 }}>
       {scopes.map((value) => {
         const selected = value === scope;
         return (
           <TouchableOpacity
             key={value}
             onPress={() => onChange(value)}
-            style={{ flex: 1, paddingVertical: 8, borderRadius: 8, backgroundColor: selected ? '#FFF' : 'transparent' }}
+            style={{ flex: 1, paddingVertical: 8, borderRadius: 8, backgroundColor: selected ? palette.inverse : 'transparent' }}
             className="flex items-center justify-center"
             accessibilityRole="tab"
             accessibilityState={{ selected }}>
-            <Text style={{ color: selected ? '#000' : '#FFF' }} className="text-sm font-semibold">{t(SCOPE_COPY[value].tab)}</Text>
+            <Text style={{ color: selected ? palette.onInverse : palette.text }} className="text-sm font-semibold">{t(SCOPE_COPY[value].tab)}</Text>
           </TouchableOpacity>
         );
       })}
@@ -208,16 +213,18 @@ function ScopeTabs({ scope, onChange, hideWorkspace }: { scope: MemoryScope; onC
 
 function MemoryRow({ memory, active, onEdit, onDelete }: { memory: MemoryType; active: boolean; onEdit: () => void; onDelete: () => void }) {
   const { t } = useTranslation();
+  const isLight = useIsLightMode();
+  const { mutedText, danger } = useSheetColors();
   return (
     <View
       className="flex flex-row items-center"
-      style={{ gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#2A2A2E', opacity: active ? 0.6 : 1 }}>
-      <Text className="text-white text-[15px]" style={{ flex: 1 }}>{memory.content}</Text>
+      style={{ gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: isLight ? '#D3D4D4' : '#2A2A2E', opacity: active ? 0.6 : 1 }}>
+      <Text className="text-white light:text-[#0E0F0F] text-[15px]" style={{ flex: 1 }}>{memory.content}</Text>
       <TouchableOpacity onPress={onEdit} hitSlop={8} accessibilityLabel={t('top_bar.memories.edit_memory')}>
-        <PencilSimple size={20} color={MUTED_TEXT} />
+        <PencilSimple size={20} color={mutedText} />
       </TouchableOpacity>
       <TouchableOpacity onPress={onDelete} hitSlop={8} accessibilityLabel={t('top_bar.memories.delete_memory')}>
-        <Trash size={20} color={DANGER} />
+        <Trash size={20} color={danger} />
       </TouchableOpacity>
     </View>
   );

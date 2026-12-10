@@ -3,8 +3,9 @@ import { FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, CheckCircle, MagnifyingGlass, X } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
-import SafeView from '@/components/SafeView';
+import SafeView, { usePageColumn } from '@/components/SafeView';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { showToast } from '@/utils/Notification';
 import { LANGUAGES, currentLanguage, setLanguage, type Language } from '@/i18n';
 import { IWorkspacePageKey } from '../index';
@@ -30,7 +31,11 @@ function matchesQuery(lang: Language, query: string) {
  */
 export default function LanguageSettings({ goToPage }: LanguageSettingsProps) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
+  const selectedAccent = isLight ? '#0284C7' : '#36bffa';
   const insets = useSafeAreaInsets();
+  const column = usePageColumn();
   const [query, setQuery] = useState('');
   const active = currentLanguage();
   const goBack = () => {
@@ -55,33 +60,35 @@ export default function LanguageSettings({ goToPage }: LanguageSettingsProps) {
       scrollable={false}
       safeAreaClassNames="pt-[21px]"
       containerClassNames="flex flex-col flex-1"
-      safeAreaStyle={{ backgroundColor: '#0E0F0F' }}>
+      safeAreaStyle={{ backgroundColor: palette.bgElevated }}>
       {/* Header */}
       <View
-        style={{ paddingTop: insets.top, paddingBottom: 20 }}
+        style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity onPress={goBack} style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
-          <ArrowLeft size={24} color="#FFF" weight="bold" />
+          <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-medium">{t('language.title')}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('language.title')}</Text>
       </View>
 
-      <View className="flex flex-row items-center mx-2 mb-4 bg-[#27282A] rounded-lg px-4">
-        <MagnifyingGlass size={20} weight="bold" color="white" />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('language.search_placeholder')}
-          placeholderTextColor="#9F9FA0"
-          className="flex-1 h-[44px] ml-2 text-white"
-          autoCorrect={false}
-          autoCapitalize="none"
-        />
-        {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')}>
-            <X size={20} color="white" />
-          </TouchableOpacity>
-        )}
+      <View style={column}>
+        <View className="flex flex-row items-center mx-2 mb-4 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
+          <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('language.search_placeholder')}
+            placeholderTextColor={palette.placeholder}
+            className="flex-1 h-[44px] ml-2 text-white light:text-[#0E0F0F]"
+            autoCorrect={false}
+            autoCapitalize="none"
+          />
+          {query.length > 0 && (
+            <TouchableOpacity onPress={() => setQuery('')}>
+              <X size={20} color={palette.icon} />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <FlatList
@@ -89,12 +96,12 @@ export default function LanguageSettings({ goToPage }: LanguageSettingsProps) {
         keyExtractor={lang => lang.code}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20 }}
+        contentContainerStyle={[{ paddingHorizontal: 8, paddingBottom: insets.bottom + 20 }, column]}
         getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
         // Only on mount - searching resets to the top of the filtered list.
         initialScrollIndex={!query && activeIndex > 2 ? activeIndex - 2 : undefined}
         ListEmptyComponent={
-          <Text className="text-center pt-4" style={{ color: '#9F9FA0' }}>
+          <Text className="text-center pt-4" style={{ color: palette.textSecondary }}>
             {t('language.no_results', { query })}
           </Text>
         }
@@ -106,21 +113,21 @@ export default function LanguageSettings({ goToPage }: LanguageSettingsProps) {
                 onPress={() => choose(item)}
                 className="flex-1 flex flex-row items-center justify-between rounded-lg px-4"
                 style={{
-                  backgroundColor: selected ? '#27282A' : '#1B1B1E',
+                  backgroundColor: selected ? palette.surfaceRaised : palette.surface,
                   borderWidth: 1,
-                  borderColor: selected ? '#36bffa' : 'transparent',
+                  borderColor: selected ? selectedAccent : 'transparent',
                 }}>
                 <View className="flex-1">
-                  <Text className="text-white text-lg" numberOfLines={1}>
+                  <Text className="text-white light:text-[#0E0F0F] text-lg" numberOfLines={1}>
                     {item.nativeName}
                   </Text>
                   {item.englishName !== item.nativeName && (
-                    <Text className="text-sm" style={{ color: '#9F9FA0' }} numberOfLines={1}>
+                    <Text className="text-sm" style={{ color: palette.textSecondary }} numberOfLines={1}>
                       {item.englishName}
                     </Text>
                   )}
                 </View>
-                {selected && <CheckCircle size={22} color="#36bffa" weight="fill" />}
+                {selected && <CheckCircle size={22} color={selectedAccent} weight="fill" />}
               </TouchableOpacity>
             </View>
           );

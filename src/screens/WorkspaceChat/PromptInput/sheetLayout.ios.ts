@@ -1,5 +1,4 @@
 import { Animated } from "react-native";
-import { screenDimensions } from "@/utils/constants";
 import { ACTION_MENU_HEIGHT } from "./Actions";
 
 /**
@@ -35,21 +34,28 @@ export function applyTopPadding(paddingAnim: Animated.Value, value: number) {
  * The iOS keyboard height already includes the home indicator area.
  */
 export function promptInputHeight({
+  windowHeight,
   snapPoint,
   topPadding,
   keyboardHeight,
   insetBottom,
+  noticeHeight,
 }: {
+  windowHeight: number;
   snapPoint: number;
   topPadding: number;
   isFullScreen: boolean;
+  isWide: boolean;
   keyboardHeight: number;
   insetBottom: number;
+  /** Height of anything shown between the input and the action menu */
+  noticeHeight: number;
 }): number {
   return (
-    screenDimensions.height * snapPoint -
+    windowHeight * snapPoint -
     topPadding -
     ACTION_MENU_HEIGHT -
+    noticeHeight -
     (keyboardHeight || insetBottom)
   );
 }
@@ -58,6 +64,6 @@ export function promptInputHeight({
  * Fabric re-applies a changed `defaultValue` to the native input while typing, which drops keystrokes
  * and jumps the caret, so the text is controlled here. Selection stays native.
  */
-export function promptTextProps(prompt: string) {
+export function promptTextProps(prompt: string, _inputText: string) {
   return { value: prompt };
 }

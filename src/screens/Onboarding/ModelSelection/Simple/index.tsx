@@ -57,8 +57,8 @@ export default function SimpleModelSelection({ setMode }: SelectionModeProps) {
   return (
     <React.Fragment>
       <View className="flex flex-col gap-y-4 justify-center items-center pb-[24px]">
-        <Text className="text-white text-4xl font-bold text-center">{t('onboarding.model_selection.title')}</Text>
-        <Text className="text-white/60 text-xl text-center">
+        <Text className="text-white light:text-[#0E0F0F] text-4xl font-bold text-center">{t('onboarding.model_selection.title')}</Text>
+        <Text className="text-white/60 light:text-[#6F6F71] text-xl text-center">
           {t('onboarding.model_selection.description')}
         </Text>
       </View>
@@ -100,7 +100,7 @@ export default function SimpleModelSelection({ setMode }: SelectionModeProps) {
           disabled={!!modelDownloadUrl}
           className="disabled:opacity-50 mt-2 px-4 py-2"
         >
-          <Text className="text-white/60 text-lg text-center underline">
+          <Text className="text-white/60 light:text-[#6F6F71] text-lg text-center underline">
             {t('onboarding.model_selection.use_external')}
           </Text>
         </TouchableOpacity>

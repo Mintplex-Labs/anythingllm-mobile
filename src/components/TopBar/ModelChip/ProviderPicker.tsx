@@ -4,6 +4,7 @@ import { BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-shee
 import { ArrowLeft, CaretDown, Check, MagnifyingGlass, PencilSimple, X } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import ExperimentalBadge from '@/components/LLMSelection/ExperimentalBadge';
+import usePalette from '@/hooks/usePalette';
 import {
   AVAILABLE_LLM_PROVIDERS,
   findProviderDefinition,
@@ -19,19 +20,20 @@ import {
 export function ProviderBar({ provider, onPress }: { provider: string; onPress: () => void }) {
   const { t } = useTranslation();
   const definition = findProviderDefinition(provider);
+  const palette = usePalette();
   return (
     <TouchableOpacity
       onPress={onPress}
-      className="flex flex-row items-center bg-[#27282A] rounded-lg px-3 mx-5"
+      className="flex flex-row items-center bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-3 mx-5"
       style={{ height: 44, gap: 10, alignSelf: 'stretch' }}>
       {definition?.logo && (
         <Image source={definition.logo} style={{ width: 24, height: 24 }} className="rounded-md" resizeMode="contain" />
       )}
-      <Text className="text-white text-base flex-1" numberOfLines={1}>
+      <Text className="text-white light:text-[#0E0F0F] text-base flex-1" numberOfLines={1}>
         {definition ? providerDisplayName(provider) : t('top_bar.model_chip.choose_provider')}
       </Text>
-      <Text className="text-[#9F9FA0] text-sm">{t('top_bar.model_chip.switch_provider')}</Text>
-      <CaretDown size={14} color="#9F9FA0" weight="bold" />
+      <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-sm">{t('top_bar.model_chip.switch_provider')}</Text>
+      <CaretDown size={14} color={palette.iconSecondary} weight="bold" />
     </TouchableOpacity>
   );
 }
@@ -57,6 +59,7 @@ export default function ProviderPicker({
 }) {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
+  const palette = usePalette();
 
   const sections = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -85,16 +88,16 @@ export default function ProviderPicker({
         style={{
           paddingVertical: pinned ? 8 : 10,
           gap: 12,
-          backgroundColor: isSelected ? '#2e404b' : 'transparent',
+          backgroundColor: isSelected ? palette.accentSurface : 'transparent',
         }}>
         <Image source={provider.logo} style={{ width: 32, height: 32 }} className="rounded-lg" resizeMode="contain" />
         <View className="flex-1">
           <View className="flex flex-row items-center" style={{ gap: 6 }}>
-            <Text className="text-white text-base flex-shrink" numberOfLines={1}>{providerDisplayName(provider.value)}</Text>
+            <Text className="text-white light:text-[#0E0F0F] text-base flex-shrink" numberOfLines={1}>{providerDisplayName(provider.value)}</Text>
             {provider.experimental && <ExperimentalBadge />}
           </View>
           {!pinned && (
-            <Text className="text-[#9F9FA0] text-xs" numberOfLines={1}>{t(provider.description)}</Text>
+            <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs" numberOfLines={1}>{t(provider.description)}</Text>
           )}
         </View>
         {canEdit && (
@@ -104,10 +107,10 @@ export default function ProviderPicker({
             hitSlop={10}
             accessibilityLabel={t('top_bar.model_chip.edit_connection')}
             style={{ padding: 4 }}>
-            <PencilSimple size={18} color="#9F9FA0" />
+            <PencilSimple size={18} color={palette.iconSecondary} />
           </TouchableOpacity>
         )}
-        {isSelected && <Check size={20} color="#7cd4fd" weight="bold" />}
+        {isSelected && <Check size={20} color={palette.accent} weight="bold" />}
       </TouchableOpacity>
     );
   };
@@ -116,24 +119,24 @@ export default function ProviderPicker({
     <View className="flex-1 w-full">
       <View className="flex flex-row items-center px-5 pb-3" style={{ gap: 12 }}>
         <TouchableOpacity onPress={onBack} hitSlop={10} accessibilityLabel={t('common.back')}>
-          <ArrowLeft size={22} color="white" weight="bold" />
+          <ArrowLeft size={22} color={palette.icon} weight="bold" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-semibold flex-1">{t('top_bar.model_chip.choose_provider')}</Text>
+        <Text className="text-white light:text-[#0E0F0F] text-lg font-semibold flex-1">{t('top_bar.model_chip.choose_provider')}</Text>
       </View>
-      <View className="flex flex-row items-center mx-5 mb-2 bg-[#27282A] rounded-lg px-4">
-        <MagnifyingGlass size={20} weight="bold" color="white" />
+      <View className="flex flex-row items-center mx-5 mb-2 bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-4">
+        <MagnifyingGlass size={20} weight="bold" color={palette.icon} />
         <BottomSheetTextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
           placeholder={t('top_bar.model_chip.search_providers')}
-          placeholderTextColor="#9F9FA0"
+          placeholderTextColor={palette.placeholder}
           autoCapitalize="none"
           autoCorrect={false}
-          style={{ flex: 1, height: 38, marginLeft: 8, color: 'white' }}
+          style={{ flex: 1, height: 38, marginLeft: 8, color: palette.text }}
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <X size={20} color="white" />
+            <X size={20} color={palette.icon} />
           </TouchableOpacity>
         )}
       </View>
@@ -141,13 +144,13 @@ export default function ProviderPicker({
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100, gap: 4 }}
         keyboardShouldPersistTaps="handled">
         {!sections.length && (
-          <Text className="text-white text-sm text-center pt-4">
+          <Text className="text-white light:text-[#0E0F0F] text-sm text-center pt-4">
             {t('llm_selection.no_providers_found', { query: searchQuery })}
           </Text>
         )}
         {sections.map(section => (
           <View key={section.title} style={{ gap: 2 }}>
-            <Text className="text-[#9F9FA0] text-xs uppercase font-semibold px-2 pt-3 pb-1">
+            <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs uppercase font-semibold px-2 pt-3 pb-1">
               {t(section.title)}
             </Text>
             {section.providers.map(provider => renderRow(provider, section.pinned))}

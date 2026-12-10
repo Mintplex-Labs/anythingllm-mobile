@@ -12,6 +12,7 @@ import useAttachments, { AttachmentsProvider } from "@/hooks/useAttachments";
 import ChatHistory from "./ChatHistory";
 import ModelDownloadBanner from "./ModelDownloadBanner";
 import { ChatHandlerWrapper } from "@/hooks/useChatHandler";
+import usePalette from "@/hooks/usePalette";
 
 // Supplemental UI Sheets from the PromptInput actions
 // Must be top level so their refs are not lost when the PromptInput is unmounted
@@ -33,6 +34,9 @@ export default function WorkspaceChat() {
   const { loadingWorkspaceThread, workspace, thread, error: errorWorkspaceThread } = useWorkspaceThread(wsSlug, threadSlug);
   const attachmentHandler = useAttachments(wsSlug, threadSlug);
 
+  // Builds a fresh provider for every thread opened. External providers rely on this: a reply keeps
+  // running on the instance it started with after its thread is left, so each thread needs its own for
+  // cloud replies to run side by side. Sharing one would make every thread wait for the others.
   useEffect(() => {
     fetchLLMPreference();
   }, [wsSlug, threadSlug]);
@@ -41,7 +45,7 @@ export default function WorkspaceChat() {
   if (error) return <ErrorView title={t('chat.error_loading_provider')} error={error} />;
   if (errorWorkspaceThread) return <ErrorView title={t('chat.error_loading_thread')} error={errorWorkspaceThread} />;
   return (
-    <SafeView scrollable={false} safeAreaClassNames="pt-[21px]" containerClassNames="flex-1 flex flex-col" applyGradient safeAreaStyle={{ backgroundColor: '#000' }}>
+    <SafeView scrollable={false} safeAreaClassNames="pt-[21px] bg-black light:bg-white" containerClassNames="flex-1 flex flex-col" applyGradient>
       <TopBar workspace={workspace} thread={thread} />
 
       {/* Chat Handler Wrapper manage updates to the chat history and prompt input easily*/}
@@ -68,11 +72,12 @@ export default function WorkspaceChat() {
 }
 
 function LoadingView() {
+  const palette = usePalette();
   return (
-    <SafeView scrollable={false} safeAreaClassNames="pt-[21px]" applyGradient safeAreaStyle={{ backgroundColor: '#000' }}>
+    <SafeView scrollable={false} safeAreaClassNames="pt-[21px] bg-black light:bg-white" applyGradient>
       <TopBar />
       <View className="flex h-[80vh] justify-center items-center">
-        <ActivityIndicator size="large" color="#fff" />
+        <ActivityIndicator size="large" color={palette.icon} />
       </View>
     </SafeView>
   );
@@ -81,11 +86,11 @@ function LoadingView() {
 function ErrorView({ title, error }: { title: string, error: any }) {
   const { t } = useTranslation();
   return (
-    <SafeView scrollable={false} safeAreaClassNames="pt-[21px]" applyGradient safeAreaStyle={{ backgroundColor: '#000' }}>
+    <SafeView scrollable={false} safeAreaClassNames="pt-[21px] bg-black light:bg-white" applyGradient>
       <TopBar />
       <View className="flex h-[80vh] justify-center items-center">
-        <Text className="text-red-500">{title}</Text>
-        <Text className="text-red-500">{error?.message || t('chat.unknown_error')}</Text>
+        <Text className="text-red-500 light:text-[#D92D20]">{title}</Text>
+        <Text className="text-red-500 light:text-[#D92D20]">{error?.message || t('chat.unknown_error')}</Text>
       </View>
     </SafeView>
   );

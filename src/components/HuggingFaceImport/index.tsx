@@ -39,6 +39,7 @@ import { MemoryFit, memoryFitForSize } from '@/utils/models/memoryFit';
 import { getDeviceMemory } from '@/utils/models/deviceMemory';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
+import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 
 /**
  * Lets the user paste a Hugging Face repo id / url (or search the hub) and pick
@@ -88,6 +89,8 @@ export default function HuggingFaceImport({
   useStandardFlatList = false,
 }: Props) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const requestId = useRef(0);
@@ -168,37 +171,37 @@ export default function HuggingFaceImport({
     <View className="w-full" style={{ gap: 12 }}>
       <View className="flex flex-row items-center" style={{ gap: 8 }}>
         <TouchableOpacity onPress={onBack} hitSlop={10} className="p-1">
-          <ArrowLeft size={22} color="white" weight="bold" />
+          <ArrowLeft size={22} color={palette.icon} weight="bold" />
         </TouchableOpacity>
         <View className="flex-1">
-          <Text className="text-white text-base font-semibold">{t('hf_import.title')}</Text>
-          <Text className="text-[#9F9FA0] text-xs">
+          <Text className="text-white light:text-[#0E0F0F] text-base font-semibold">{t('hf_import.title')}</Text>
+          <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs">
             {t('hf_import.description')}
           </Text>
         </View>
       </View>
 
-      <View className="flex flex-row items-center bg-[#27282A] rounded-lg px-3">
-        <MagnifyingGlass size={18} weight="bold" color="white" />
+      <View className="flex flex-row items-center bg-[#27282A] light:bg-[#E2E7EE] rounded-lg px-3">
+        <MagnifyingGlass size={18} weight="bold" color={palette.icon} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={() => lookup(query)}
           onFocus={onInputFocus}
           placeholder="unsloth/Qwen3.5-2B-GGUF"
-          placeholderTextColor="#9F9FA0"
+          placeholderTextColor={palette.placeholder}
           autoCapitalize="none"
           autoCorrect={false}
           returnKeyType="search"
-          className="flex-1 h-[40px] ml-2 text-white"
+          className="flex-1 h-[40px] ml-2 text-white light:text-[#0E0F0F]"
         />
         {query.length > 0 ? (
           <TouchableOpacity onPress={() => { setQuery(''); setStatus({ kind: 'idle' }); }} hitSlop={8}>
-            <X size={18} color="white" />
+            <X size={18} color={palette.icon} />
           </TouchableOpacity>
         ) : (
           <TouchableOpacity onPress={pasteFromClipboard} hitSlop={8}>
-            <ClipboardText size={18} color="white" />
+            <ClipboardText size={18} color={palette.icon} />
           </TouchableOpacity>
         )}
       </View>
@@ -206,18 +209,18 @@ export default function HuggingFaceImport({
       <TouchableOpacity
         onPress={() => lookup(query)}
         disabled={!query.trim() || status.kind === 'loading'}
-        className={`rounded-lg py-2.5 items-center ${!query.trim() ? 'bg-white/10' : 'bg-white'}`}>
-        <Text className={`text-sm font-medium ${!query.trim() ? 'text-[#9F9FA0]' : 'text-black'}`}>
+        className={`rounded-lg py-2.5 items-center ${!query.trim() ? 'bg-white/10 light:bg-black/10' : 'bg-white light:bg-[#0E0F0F]'}`}>
+        <Text className={`text-sm font-medium ${!query.trim() ? 'text-[#9F9FA0] light:text-[#6F6F71]' : 'text-black light:text-white'}`}>
           {looksLikeHfRepoId(query) ? t('hf_import.show_files') : t('hf_import.search_hf')}
         </Text>
       </TouchableOpacity>
 
-      {status.kind === 'loading' && <ActivityIndicator color="white" style={{ marginTop: 16 }} />}
+      {status.kind === 'loading' && <ActivityIndicator color={palette.text} style={{ marginTop: 16 }} />}
 
       {status.kind === 'error' && (
         <View className="flex flex-row items-start bg-red-500/15 rounded-lg p-3" style={{ gap: 8 }}>
-          <Warning size={18} color="#fca5a5" weight="bold" />
-          <Text className="text-red-200 text-sm flex-1">{status.message}</Text>
+          <Warning size={18} color={isLight ? '#D92D20' : '#fca5a5'} weight="bold" />
+          <Text className="text-red-200 light:text-[#D92D20] text-sm flex-1">{status.message}</Text>
         </View>
       )}
 
@@ -225,19 +228,19 @@ export default function HuggingFaceImport({
         <>
           <RepoHeader repo={status.data.repo} />
           {status.data.quants.length > 0 && (
-            <Text className="text-[#9F9FA0] text-xs font-medium mt-1">
+            <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs font-medium mt-1">
               {t('hf_import.files_available', { count: status.data.quants.length })}
             </Text>
           )}
           {highlightedPath && (
-            <Text className="text-[#6ce9a6] text-xs">
+            <Text className="text-[#6ce9a6] light:text-[#039855] text-xs">
               {t('hf_import.highlighted_file')}
             </Text>
           )}
           {highlightMissing && (
             <View className="flex flex-row items-start bg-yellow-500/15 rounded-lg p-3" style={{ gap: 8 }}>
-              <Warning size={18} color="#fcd34d" weight="bold" />
-              <Text className="text-yellow-200 text-xs flex-1">
+              <Warning size={18} color={palette.warning} weight="bold" />
+              <Text className="text-yellow-200 light:text-[#B54708] text-xs flex-1">
                 {t('hf_import.highlight_missing', { filename: highlightFilename })}
               </Text>
             </View>
@@ -246,7 +249,7 @@ export default function HuggingFaceImport({
       )}
 
       {status.kind === 'search' && (
-        <Text className="text-[#9F9FA0] text-xs">
+        <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs">
           {status.results.length
             ? t('hf_import.search_results', { query: status.query })
             : t('hf_import.no_search_results', { query: status.query })}
@@ -254,7 +257,7 @@ export default function HuggingFaceImport({
       )}
 
       {status.kind === 'idle' && (
-        <Text className="text-[#9F9FA0] text-xs leading-5">
+        <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs leading-5">
           {t('hf_import.tip')}
         </Text>
       )}
@@ -307,6 +310,7 @@ export default function HuggingFaceImport({
 
 function RepoHeader({ repo }: { repo: HfGGUFRepo['repo'] }) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const MonoIcon = findIconByModelName(repo.id);
   const facts = [
     repo.architecture,
@@ -319,7 +323,7 @@ function RepoHeader({ repo }: { repo: HfGGUFRepo['repo'] }) {
     <TouchableOpacity
       onPress={() => Linking.openURL(hfRepoWebUrl(repo.id))}
       activeOpacity={0.7}
-      className="bg-[#2A2A2E] rounded-xl p-4"
+      className="bg-[#2A2A2E] light:bg-[#E2E7EE] rounded-xl p-4"
       style={{ gap: 6 }}>
       <View className="flex flex-row items-center" style={{ gap: 10 }}>
         {MonoIcon && (
@@ -328,16 +332,16 @@ function RepoHeader({ repo }: { repo: HfGGUFRepo['repo'] }) {
           </View>
         )}
         <View className="flex-1">
-          <Text className="text-white text-base font-medium" numberOfLines={1}>{repo.title}</Text>
-          <Text className="text-[#9F9FA0] text-xs" numberOfLines={1}>{repo.id}</Text>
+          <Text className="text-white light:text-[#0E0F0F] text-base font-medium" numberOfLines={1}>{repo.title}</Text>
+          <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs" numberOfLines={1}>{repo.id}</Text>
         </View>
-        <ArrowSquareOut size={18} color="#9F9FA0" />
+        <ArrowSquareOut size={18} color={palette.iconSecondary} />
       </View>
-      {facts.length > 0 && <Text className="text-[#9F9FA0] text-xs">{facts.join(' · ')}</Text>}
+      {facts.length > 0 && <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs">{facts.join(' · ')}</Text>}
       {repo.gated && (
         <View className="flex flex-row items-center" style={{ gap: 6 }}>
-          <Lock size={14} color="#fcd34d" weight="bold" />
-          <Text className="text-yellow-200 text-xs flex-1">
+          <Lock size={14} color={palette.warning} weight="bold" />
+          <Text className="text-yellow-200 light:text-[#B54708] text-xs flex-1">
             {t('hf_import.gated')}
           </Text>
         </View>
@@ -348,21 +352,22 @@ function RepoHeader({ repo }: { repo: HfGGUFRepo['repo'] }) {
 
 function SearchResultRow({ result, onPress }: { result: HfGGUFSearchResult; onPress: () => void }) {
   const { t } = useTranslation();
+  const palette = usePalette();
   const MonoIcon = findIconByModelName(result.id);
   return (
-    <TouchableOpacity onPress={onPress} className="w-full p-4 rounded-xl bg-[#2A2A2E] flex-row items-center" style={{ gap: 10 }}>
+    <TouchableOpacity onPress={onPress} className="w-full p-4 rounded-xl bg-[#2A2A2E] light:bg-[#E2E7EE] flex-row items-center" style={{ gap: 10 }}>
       <View className="w-[38px] h-[38px] rounded-lg justify-center items-center bg-white">
         {MonoIcon
           ? <MonoIcon width={24} height={24} color="#000" style={{}} />
           : <Text className="text-black text-base font-semibold">{result.title.charAt(0)}</Text>}
       </View>
       <View className="flex-1">
-        <Text className="text-white text-base font-medium" numberOfLines={1}>{result.title}</Text>
-        <Text className="text-[#9F9FA0] text-xs" numberOfLines={1}>
+        <Text className="text-white light:text-[#0E0F0F] text-base font-medium" numberOfLines={1}>{result.title}</Text>
+        <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs" numberOfLines={1}>
           {result.id} · {t('hf_import.downloads', { value: formatNumber(result.downloads, 1, true, false) })}
         </Text>
       </View>
-      {result.gated && <Lock size={16} color="#fcd34d" weight="bold" />}
+      {result.gated && <Lock size={16} color={palette.warning} weight="bold" />}
     </TouchableOpacity>
   );
 }
@@ -390,6 +395,8 @@ function QuantRow({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const palette = usePalette();
+  const isLight = useIsLightMode();
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -397,38 +404,38 @@ function QuantRow({
       style={{
         opacity: disabled || gated ? 0.5 : 1,
         borderWidth: 1,
-        borderColor: isHighlighted ? '#6ce9a6' : '#2A2A2E',
+        borderColor: isHighlighted ? palette.success : isLight ? '#D3D4D4' : '#2A2A2E',
         backgroundColor: isHighlighted ? 'rgba(108, 233, 166, 0.08)' : undefined,
       }}
       className="w-full p-3 rounded-xl flex-row items-center justify-between">
       <View className="flex-1" style={{ gap: 2 }}>
         <View className="flex flex-row items-center" style={{ gap: 8 }}>
-          <Text className="text-white text-base font-medium">{quant.quant ?? 'GGUF'}</Text>
+          <Text className="text-white light:text-[#0E0F0F] text-base font-medium">{quant.quant ?? 'GGUF'}</Text>
           {isHighlighted && !isInstalled && (
             <View className="rounded-full px-2 py-0.5 bg-[#6ce9a6]/20">
-              <Text className="text-[#6ce9a6] text-[10px] font-medium">{t('hf_import.requested')}</Text>
+              <Text className="text-[#6ce9a6] light:text-[#039855] text-[10px] font-medium">{t('hf_import.requested')}</Text>
             </View>
           )}
           {isInstalled && (
             <View className="rounded-full px-2 py-0.5 bg-[#6ce9a6]/20">
-              <Text className="text-[#6ce9a6] text-[10px] font-medium">{t('common.installed')}</Text>
+              <Text className="text-[#6ce9a6] light:text-[#039855] text-[10px] font-medium">{t('common.installed')}</Text>
             </View>
           )}
           {!isInstalled && <MemoryFitBadge fit={memoryFit} />}
         </View>
-        <Text className="text-[#9F9FA0] text-xs" numberOfLines={1}>{quant.path}</Text>
-        <Text className="text-[#9F9FA0] text-xs">{formatBytes(quant.size)}</Text>
+        <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs" numberOfLines={1}>{quant.path}</Text>
+        <Text className="text-[#9F9FA0] light:text-[#6F6F71] text-xs">{formatBytes(quant.size)}</Text>
       </View>
       {isDownloading ? (
         <View className="flex-row items-center gap-2 ml-4">
-          <View className="w-[80px] h-[4px] bg-[#323235] rounded-full overflow-hidden">
+          <View className="w-[80px] h-[4px] bg-[#323235] light:bg-[#D3D9E2] rounded-full overflow-hidden">
             <View className="h-full bg-[#6ce9a6] rounded-full" style={{ width: `${downloadProgress}%` }} />
           </View>
-          <Text className="text-xs text-white min-w-[32px]">{downloadProgress}%</Text>
+          <Text className="text-xs text-white light:text-[#0E0F0F] min-w-[32px]">{downloadProgress}%</Text>
         </View>
       ) : (
         <View className="w-[24px] h-[24px] justify-center items-center ml-4">
-          <DownloadSimple size={24} color="#ffffff" weight="bold" />
+          <DownloadSimple size={24} color={palette.icon} weight="bold" />
         </View>
       )}
     </TouchableOpacity>

@@ -9,6 +9,7 @@ import { HAS_SHARE_BUTTON, saveFileToDevice } from "./saveFile";
 import { formatBytes } from "@/utils/formatters";
 import { showToast } from "@/utils/Notification";
 import { useTranslation } from "react-i18next";
+import { useIsLightMode } from "@/hooks/usePalette";
 
 /**
  * Native port of the desktop `FileDownloadCard`
@@ -38,7 +39,7 @@ export default memo(function FileDownloadCards({ actions = [], isLoading = false
     );
 });
 
-const COLORS = {
+const DARK_COLORS = {
     /** zinc-800 - same surface as the tool approval card */
     card: '#27272A',
     /** zinc-600 */
@@ -50,11 +51,25 @@ const COLORS = {
     success: '#46C08A',
 } as const;
 
+const LIGHT_COLORS: Record<keyof typeof DARK_COLORS, string> = {
+    card: '#EDF2FA',
+    buttonBorder: '#D3D4D4',
+    missingBadge: '#E2E7EE',
+    text: '#0E0F0F',
+    muted: '#6F6F71',
+    success: '#039855',
+};
+
+function useCardColors() {
+    return useIsLightMode() ? LIGHT_COLORS : DARK_COLORS;
+}
+
 type CardStatus = 'checking' | 'ready' | 'saving' | 'saved' | 'missing';
 const SAVED_FEEDBACK_MS = 2500;
 
 function FileDownloadCard({ action }: { action: IFileDownloadAction }) {
     const { t } = useTranslation();
+    const COLORS = useCardColors();
     const { title, storageFilename, fileSize, mimeType } = action.action;
     const fileType = fileTypeForFilename(title);
     const [status, setStatus] = useState<CardStatus>('checking');
@@ -162,6 +177,7 @@ function FileDownloadCard({ action }: { action: IFileDownloadAction }) {
 
 function DownloadButton({ status, onPress }: { status: CardStatus; onPress: () => void }) {
     const { t } = useTranslation();
+    const COLORS = useCardColors();
     const busy = status === 'checking' || status === 'saving';
     const saved = status === 'saved';
     const label = status === 'saving' ? t('chat.file_download.saving') : saved ? t('chat.file_download.saved') : t('common.download');

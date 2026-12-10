@@ -113,9 +113,20 @@ export default function ToolsActionSheet() {
                             <Text className='text-white light:text-[#0E0F0F] text-lg font-medium'>{t('chat.tools.title')}</Text>
                         </View>
                         <View style={{ gap: 16 }} className='flex flex-col items-start justify-between'>
-                            {ungroupedTools('default').map(tool => (
-                                <TogglableItem key={tool.id} primary title={tool.name} description={tool.description} isOn={isToolOn(tool)} onToggle={() => handleToggle(tool)} />
-                            ))}
+                            {ungroupedTools('default').map(tool => {
+                                const available = isToolAvailable(tool);
+                                return (
+                                    <TogglableItem
+                                        key={tool.id}
+                                        primary
+                                        title={tool.name}
+                                        description={available ? tool.description : t('chat.tools.needs_cloud_model', { description: tool.description })}
+                                        isOn={isToolOn(tool)}
+                                        disabled={!available}
+                                        onToggle={() => handleToggle(tool)}
+                                    />
+                                );
+                            })}
                             {groupRows('default')}
                             <View style={{ gap: 12 }} className='flex w-full flex-col items-start justify-between'>
                                 <Text className='text-white light:text-[#0E0F0F] font-semibold'>{t('chat.tools.app_connections')}</Text>

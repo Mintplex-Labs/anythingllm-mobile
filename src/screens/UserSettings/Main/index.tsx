@@ -200,7 +200,7 @@ export function MainView({ goToPage }: MainViewProps) {
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity
           onPress={goBack}
-          className="absolute left-0 flex flex-row items-center gap-2">
+          style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
         <Text

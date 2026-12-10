@@ -1,5 +1,6 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { generateUUID } from '@/utils/constants';
+import { APP_DATA_ROOT } from '@/utils/fs/appDataRoot';
 
 /**
  * Storage for files the assistant generates with the create-files tools (text, PDF, Word,
@@ -15,7 +16,7 @@ import { generateUUID } from '@/utils/constants';
  * in the chat history checks `generatedDocumentExists` so it can show a "no longer available"
  * state instead of a broken button.
  */
-export const GENERATED_DOCUMENTS_FOLDER_PATH = `${RNFS.DocumentDirectoryPath}/generated-documents`;
+export const GENERATED_DOCUMENTS_FOLDER_PATH = `${APP_DATA_ROOT}/generated-documents`;
 
 const STORAGE_FILENAME_PATTERN = /^[a-z0-9]+-[a-f0-9-]{36}\.[a-z0-9]+$/i;
 

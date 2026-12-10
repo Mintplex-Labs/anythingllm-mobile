@@ -64,7 +64,7 @@ export function MainView() {
         >
             {/* Header */}
             <View style={{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 76 }} className="w-full flex flex-row items-center justify-center relative">
-                <TouchableOpacity onPress={goHome} className="absolute top-8 left-0 flex flex-row items-center gap-2">
+                <TouchableOpacity onPress={goHome} style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
                     <ArrowLeft size={24} color={palette.icon} weight="bold" />
                 </TouchableOpacity>
                 <Text style={{ maxWidth: '80%' }} numberOfLines={1} ellipsizeMode="middle" className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('connect.title')}</Text>

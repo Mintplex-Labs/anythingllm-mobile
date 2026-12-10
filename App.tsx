@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { ActivityIndicator, Provider as PaperProvider } from 'react-native-paper';
 import { StatusBar } from 'react-native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import {
   gestureHandlerRootHOC,
   GestureHandlerRootView,
@@ -32,6 +32,7 @@ import { useDeepLinkNavigation } from '@/utils/DeepLinks';
 import HighlightsHost from '@/components/Highlights/HighlightsHost';
 import ErrorBoundary, { RootErrorFallback } from '@/components/ErrorBoundary';
 import { hydrateLanguage } from '@/i18n';
+import useReleaseModelsInBackground from '@/hooks/useReleaseModelsInBackground';
 import { hydrateThemePreference } from '@/utils/themePreference';
 
 const Drawer = createDrawerNavigator();
@@ -62,6 +63,8 @@ const App = observer(() => {
   useDeepLinkNavigation();
   // Runs due scheduled jobs while the app is open and keeps the background wake-up armed.
   useScheduledJobsTicker();
+  // Frees on-device model memory when the app is backgrounded, where the platform needs it.
+  useReleaseModelsInBackground();
   const { initialRoute, isLoading } = useInitialRoute();
   const { onboardingCompleted, loadingOnboardingCompleted } = useOnboardingCompleted();
   // Hold the first frame until the saved UI language and theme are applied so it does not flash in the device's.
@@ -85,7 +88,7 @@ const App = observer(() => {
 
   if (isLoading || loadingOnboardingCompleted || !languageReady)
     return (
-      <SafeAreaProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <SafeView
           scrollable={false}
           containerClassNames="flex h-[100vh] justify-center items-center">
@@ -99,7 +102,7 @@ const App = observer(() => {
     <BottomSheetProvider>
       <Suspense fallback={<ActivityIndicator />}>
         <GestureHandlerRootView style={ROOT_STYLE}>
-          <SafeAreaProvider>
+          <SafeAreaProvider initialMetrics={initialWindowMetrics}>
             <ThemedStatusBar />
             {/*
               No KeyboardProvider (react-native-keyboard-controller) here on purpose.

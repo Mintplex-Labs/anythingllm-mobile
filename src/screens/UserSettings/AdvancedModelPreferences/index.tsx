@@ -135,7 +135,7 @@ export default function AdvancedModelPreferences({
         className="w-full flex flex-row items-center justify-center relative">
         <TouchableOpacity
           onPress={() => goToPage('main')}
-          className="absolute left-0 flex flex-row items-center gap-2">
+          style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
         <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">
@@ -164,6 +164,7 @@ export default function AdvancedModelPreferences({
         </Text>
         <ScrollView
           className="flex-1"
+          automaticallyAdjustKeyboardInsets
           contentContainerStyle={[{
             paddingHorizontal: 8,
             paddingBottom: insets.bottom + 20,

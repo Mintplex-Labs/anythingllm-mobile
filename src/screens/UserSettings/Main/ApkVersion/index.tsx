@@ -1,6 +1,6 @@
 import DeviceInfo from "react-native-device-info";
 import { useEffect, useState } from "react";
-import { Linking, Text, TouchableOpacity, View } from "react-native";
+import { Linking, Platform, Text, TouchableOpacity, View } from "react-native";
 import { WarningCircle } from "phosphor-react-native";
 import semver from "semver";
 import AwaitableAlert from "@/components/AwaitableAlert";
@@ -18,6 +18,8 @@ export default function ApkVersion() {
     const [remoteVersion, setRemoteVersion] = useState<string>(deviceVersion);
 
     useEffect(() => {
+        // The remote version file and the store link are for the Play Store release.
+        if (Platform.OS !== 'android') return;
         const fetchRemoteVersion = async () => {
             try {
                 // returns something like: 1.0.2

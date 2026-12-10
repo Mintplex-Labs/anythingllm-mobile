@@ -17,6 +17,9 @@ import ContextCompactor, { type CompactionChatMessage, truncateMiddle } from '@/
 import { throwIfAborted } from '@/utils/chat/abort';
 import { ChatMemoryEstimate, enableAllocationLogging, estimateChatMemory, readGgufShape } from '@/utils/models/memoryEstimate';
 import Telemetry from '@/utils/Telemetry';
+import i18n from '@/i18n';
+import { NATIVE_RUNTIME_OPTIONS } from '@/utils/models/runtime';
+import { APP_DATA_ROOT } from '@/utils/fs/appDataRoot';
 
 export type NativeLlamaChatMessage = {
   role: string;
@@ -295,13 +298,13 @@ export default class LlamaRnWrapper {
    */
   private presetGGUFFilePath() {
     if (!this.modelDefinition?.ggufFilePath) return;
-    this.ggufFilePath = `${RNFS.DocumentDirectoryPath}/models/gguf/${this.modelDefinition.ggufFilePath}`;
+    this.ggufFilePath = `${APP_DATA_ROOT}/models/gguf/${this.modelDefinition.ggufFilePath}`;
   }
 
   async determineGgufFilePath() {
     if (!this.ggufFilePath) {
       this.log('GGUF file location is not yet set - will find a gguf file in the model directory.');
-      let path = `${RNFS.DocumentDirectoryPath}/models/gguf/${this.model}`;
+      let path = `${APP_DATA_ROOT}/models/gguf/${this.model}`;
 
       if (path.endsWith('.gguf')) {
         if (await RNFS.exists(path)) {
@@ -315,9 +318,14 @@ export default class LlamaRnWrapper {
         }
       }
 
-      const files = await RNFS.readDir(path);
-      const ggufFile = files.find(file => file.name.endsWith('.gguf'));
-      if (!ggufFile) throw new Error(`LlamaRnWrapper::ggufFilePath: No gguf file found for model ${this.model}`);
+      const files = (await RNFS.exists(path)) ? await RNFS.readDir(path) : [];
+      // The vision projector is downloaded into the same folder as the weights.
+      const mmprojFileName = this.mmprojFilePath?.split('/').pop();
+      const ggufFile = files.find(file => file.name.endsWith('.gguf') && file.name !== mmprojFileName);
+      if (!ggufFile) {
+        this.log(`No gguf file found for model ${this.model}`);
+        throw new Error(i18n.t('chat.model_not_downloaded'));
+      }
       this.ggufFilePath = `${path}/${ggufFile.name}`;
     }
     return this.ggufFilePath;
@@ -411,15 +419,12 @@ export default class LlamaRnWrapper {
       n_ctx: nCtx,
       n_batch: Math.min(LlamaRnWrapper.N_BATCH, nCtx),
       n_ubatch: Math.min(LlamaRnWrapper.N_BATCH, nCtx),
-      use_mlock: true,
       use_mmap: true,
       // Shift the KV cache instead of failing if a long answer runs past the window.
       // llama.rn requires shifting OFF for multimodal contexts so media token positions stay put;
       // `runCompletion` already sizes n_predict to the room left so this rarely matters in practice.
       ctx_shift: !multimodal,
-      // CPU only. The Hexagon NPU / OpenCL backends in llama.cpp are experimental and slower
-      // than the CPU path on the phones we target, so we never offload layers.
-      n_gpu_layers: 0,
+      ...NATIVE_RUNTIME_OPTIONS,
       ...(this.modelDefinition?.chatTemplateString ? { chat_template: this.modelDefinition.chatTemplateString } : {}),
     }));
   }

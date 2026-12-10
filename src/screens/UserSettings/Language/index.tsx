@@ -65,7 +65,7 @@ export default function LanguageSettings({ goToPage }: LanguageSettingsProps) {
       <View
         style={[{ paddingTop: insets.top, paddingBottom: 20 }, column]}
         className="w-full flex flex-row items-center justify-center relative">
-        <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
+        <TouchableOpacity onPress={goBack} style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color={palette.icon} weight="bold" />
         </TouchableOpacity>
         <Text className="text-white light:text-[#0E0F0F] text-lg font-medium">{t('language.title')}</Text>

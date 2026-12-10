@@ -19,7 +19,7 @@ export default function UserMessage({ chat }: { chat: DynamicChatMessage }) {
         <View
           className="bg-white/10 light:bg-[#EDF2FA] rounded-lg"
           style={{ paddingHorizontal: 14, paddingVertical: 10, maxWidth: '100%' }}>
-          <Text className="text-white light:text-[#0E0F0F] text-right">{chat.prompt}</Text>
+          <Text className="text-white light:text-[#0E0F0F]">{chat.prompt}</Text>
         </View>
       </TouchableOpacity>
     </View>

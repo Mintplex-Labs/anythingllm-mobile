@@ -3,7 +3,7 @@ import {
   View,
   Image,
   TouchableOpacity,
-  NativeEventEmitter,
+  DeviceEventEmitter,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
@@ -48,7 +48,7 @@ export default function TopBar({
   const needsApprovalElsewhere = useActiveChatTurns().some((turn) => turn.awaitingApproval && turn.threadSlug !== thread?.slug);
 
   function handleNewThread() {
-    const eventEmitter = new NativeEventEmitter();
+    const eventEmitter = DeviceEventEmitter;
     WorkspaceThread.create({ workspaceSlug: workspace.slug }).then(thread => {
       eventEmitter.emit('workspaceUpdate', {
         type: 'add-thread',
@@ -102,7 +102,7 @@ export default function TopBar({
               // The wordmark is white artwork
               tintColor: isLight ? palette.text : undefined,
             }}
-            resizeMode="center"
+            resizeMode="contain"
           />
         </TouchableOpacity>
         <ModelChip workspace={workspace} />

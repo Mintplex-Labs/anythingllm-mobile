@@ -1,6 +1,6 @@
 import { Feather, Scales, Barbell } from "phosphor-react-native";
-import * as RNFS from '@dr.pogodin/react-native-fs';
 import { tKey } from '@/i18n';
+import { APP_DATA_ROOT } from '@/utils/fs/appDataRoot';
 
 export type DefaultModel = {
     id: string;
@@ -84,7 +84,7 @@ export function resolveDestinationPathFromGGUFUrl(url: string) {
         model: splits[2],
         file: splits.slice(-1)[0],
     }
-    return `${RNFS.DocumentDirectoryPath}/models/gguf/${creator.creator}/${creator.model}/${creator.file}`;
+    return `${APP_DATA_ROOT}/models/gguf/${creator.creator}/${creator.model}/${creator.file}`;
 }
 
 export default MODEL_CARDS;

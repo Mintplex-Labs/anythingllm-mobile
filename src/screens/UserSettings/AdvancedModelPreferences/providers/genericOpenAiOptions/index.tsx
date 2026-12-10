@@ -359,7 +359,7 @@ export default function GenericOpenAiOptions({
           width: 45,
           margin: 10,
         }}>
-        <BottomSheetScrollView className="flex-1 bg-[#1B1B1E] light:bg-[#EDF2FA]">
+        <BottomSheetScrollView className="flex-1 bg-[#1B1B1E] light:bg-[#EDF2FA]" keyboardShouldPersistTaps="handled">
           <Text className="text-white light:text-[#0E0F0F] text-lg font-semibold py-4 text-center">
             {t('settings.provider_options.choose_model')}
           </Text>
@@ -368,6 +368,8 @@ export default function GenericOpenAiOptions({
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
+              // Open fully so the results are not hidden behind the keyboard
+              onFocus={() => bottomSheetRef.current?.snapToIndex(1)}
               placeholder={t('settings.provider_options.search_models')}
               placeholderTextColor={palette.placeholder}
               className="flex-1 h-[38px] ml-2 text-white light:text-[#0E0F0F]"

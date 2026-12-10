@@ -4,7 +4,7 @@ import { SquaresFour, CaretUp, Laptop, Cloud, HandPalm } from "phosphor-react-na
 import { ATTENTION_YELLOW } from "@/utils/theme";
 import { Fragment, useEffect, useState } from "react";
 import ThreadItem from "./ThreadItem";
-import { NativeEventEmitter } from "react-native";
+import { DeviceEventEmitter } from "react-native";
 import Workspace from "@/database/models/Workspace";
 import WorkspaceThread from "@/database/models/WorkspaceThread";
 import { PATHS } from "@/utils/paths";
@@ -29,7 +29,7 @@ interface IWorkspaceItem {
   needsApproval: boolean;
 }
 
-const eventEmitter = new NativeEventEmitter();
+const eventEmitter = DeviceEventEmitter;
 function WorkspaceItem({ workspace, isActive = false, currentThreadSlug, unreadThreads, hasUnread, replyingThreads, approvalThreads, needsApproval }: IWorkspaceItem) {
   const { t } = useTranslation();
   const navigation = useNavigation();

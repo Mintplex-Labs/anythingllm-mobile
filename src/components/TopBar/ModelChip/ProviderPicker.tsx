@@ -130,6 +130,7 @@ export default function ProviderPicker({
           onChangeText={setSearchQuery}
           placeholder={t('top_bar.model_chip.search_providers')}
           placeholderTextColor={palette.placeholder}
+          autoCapitalize="none"
           autoCorrect={false}
           style={{ flex: 1, height: 38, marginLeft: 8, color: palette.text }}
         />

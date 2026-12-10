@@ -126,6 +126,8 @@ export default function ProviderSelection({
                 ref={searchInputRef}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
+                // Open fully so the results are not hidden behind the keyboard
+                onFocus={() => bottomSheetRef.current?.snapToIndex(1)}
                 placeholder={t('common.search')}
                 placeholderTextColor={palette.placeholder}
                 className="flex-1 h-[38px] ml-2 text-white light:text-[#0E0F0F]"

@@ -47,7 +47,7 @@ export function DevHeader({
       <TouchableOpacity
         onPress={onBack}
         hitSlop={12}
-        className="absolute left-0 flex flex-row items-center gap-2">
+        style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
         <ArrowLeft size={24} color={colors.icon} weight="bold" />
       </TouchableOpacity>
       <Text

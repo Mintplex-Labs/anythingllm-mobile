@@ -76,7 +76,7 @@ export function ScreenHeader({ title, subtitle, onBack, right }: { title: string
     const column = usePageColumn();
     return (
         <View style={[{ paddingHorizontal: 30, paddingTop: insets.top, paddingBottom: 16 }, column]} className="w-full flex flex-row items-center justify-center relative">
-            <TouchableOpacity onPress={onBack} className="absolute left-0 flex flex-row items-center gap-2" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel={t('common.back')}>
+            <TouchableOpacity onPress={onBack} style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityLabel={t('common.back')}>
                 <ArrowLeft size={24} color={JOB_COLORS.text} weight="bold" />
             </TouchableOpacity>
             <View className="flex flex-col items-center" style={{ maxWidth: '70%' }}>

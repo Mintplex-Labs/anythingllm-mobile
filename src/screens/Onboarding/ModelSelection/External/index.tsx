@@ -110,6 +110,7 @@ export default function ExternalProviderSelection({ setMode }: SelectionModeProp
         className="flex-1"
         contentContainerStyle={{ gap: 24, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={true}
       >
         <View style={{ gap: 16 }} className="flex flex-col">

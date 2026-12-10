@@ -410,6 +410,8 @@ function AvailableModels({
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t('common.search')}
+            autoCapitalize="none"
+            autoCorrect={false}
             placeholderTextColor={palette.placeholder}
             className="flex-1 h-[38px] ml-2 text-white light:text-[#0E0F0F]"
             scrollEnabled={false}
@@ -617,6 +619,8 @@ function ExternalProviderModels({
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder={t('top_bar.model_chip.search_provider_models', { provider: providerName })}
+            autoCapitalize="none"
+            autoCorrect={false}
             placeholderTextColor={palette.placeholder}
             className="flex-1 h-[38px] ml-2 text-white light:text-[#0E0F0F]"
             scrollEnabled={false}

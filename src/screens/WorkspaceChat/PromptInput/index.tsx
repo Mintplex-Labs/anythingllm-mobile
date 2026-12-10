@@ -13,10 +13,17 @@ import {
   Text,
   View,
 } from "react-native";
-import { BottomSheetModal, BottomSheetTextInput } from "@gorhom/bottom-sheet";
+import { BottomSheetModal, BottomSheetTextInput, useBottomSheetTimingConfigs } from "@gorhom/bottom-sheet";
 import { ArrowsInSimple, ArrowsOutSimple } from "phosphor-react-native";
 import useWideLayout, { CHAT_MAX_WIDTH, useSheetFrame } from "@/hooks/useWideLayout";
-import ActionMenu, { ACTION_MENU_HEIGHT } from "./Actions";
+import ActionMenu from "./Actions";
+import {
+  applyTopPadding,
+  layoutOnSnapStart,
+  promptInputHeight,
+  promptTextProps,
+  snapTopPadding,
+} from "./sheetLayout";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   AttachmentInterface,
@@ -40,9 +47,6 @@ import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 
 /** Height of the "another chat is replying" notice between the input and the action menu */
 const REPLYING_ELSEWHERE_HEIGHT = 28;
-/** Wide layout: space kept under the action row where the system reserves none (a desktop window has no gesture bar). */
-const WIDE_MIN_BOTTOM_GAP = 5;
-const defaultPadding = [0, 0, 32]; // top padding for snap points
 export const snapPointsDefault = ["22%", "60%", "100%"];
 
 interface PromptInputProps {
@@ -64,8 +68,10 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   const drawerStatus = isWide ? "closed" : slideOverStatus;
   const bottomSheetRef = useRef<BottomSheetModal>(null);
   const { registerSheet, presentSheet, activeSheet } = useBottomSheet();
-  const paddingAnim = useRef(new Animated.Value(defaultPadding[0])).current;
+  const paddingAnim = useRef(new Animated.Value(snapTopPadding(0, snapPointsDefault.length - 1, 0))).current;
   const snapPoints = useMemo(() => snapPointsDefault, []);
+  // The input comes back every time another sheet closes - the library's default iOS spring makes that wait feel long.
+  const animationConfigs = useBottomSheetTimingConfigs({ duration: 200 });
   const inputRef = useRef<View>(null);
   const navigation = useNavigation();
   const replyingElsewhere = chatHandler.replyingElsewhere;
@@ -104,6 +110,17 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
     return !!llmPreferences?.config?.model;
   }, [llmPreferences]);
 
+  const applySnapLayout = useCallback(
+    (index: number) => {
+      setSheetIndex(index);
+      applyTopPadding(
+        paddingAnim,
+        snapTopPadding(index, snapPoints.length - 1, insets.top),
+      );
+    },
+    [insets.top],
+  );
+
   const handleSheetChanges = useCallback(
     (index: number) => {
       switch (index) {
@@ -120,15 +137,16 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
           break;
       }
 
-      setSheetIndex(index);
-      Animated.timing(paddingAnim, {
-        toValue: defaultPadding[index] ?? defaultPadding[0],
-        duration: 150,
-        delay: 0,
-        useNativeDriver: false,
-      }).start();
+      applySnapLayout(index);
     },
-    [presentSheet],
+    [presentSheet, applySnapLayout],
+  );
+
+  const handleSheetAnimate = useCallback(
+    (_fromIndex: number, toIndex: number) => {
+      if (toIndex >= 0) applySnapLayout(toIndex);
+    },
+    [applySnapLayout],
   );
 
   const HandleComponent = () => {
@@ -168,19 +186,17 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
     if (isNaN(currentSnapPoint))
       currentSnapPoint = parseInt(snapPoints[0]) / 100;
 
-    const actionMenuHeight = isFullScreen
-      ? ACTION_MENU_HEIGHT * 2
-      : ACTION_MENU_HEIGHT;
-    return (
-      windowHeight * currentSnapPoint -
-      (isWide ? Math.max(insets.bottom, WIDE_MIN_BOTTOM_GAP) : insets.bottom) -
-      actionMenuHeight -
-      (isReplyingElsewhere ? REPLYING_ELSEWHERE_HEIGHT : 0) -
-      // The wide layout's sheet rides above the keyboard at its own size; only a sheet that grew
-      // into the keyboard's space (phones, or full screen) gives that space up.
-      (isWide && !isFullScreen ? 0 : keyboardHeight)
-    );
-  }, [sheetIndex, keyboardHeight, isReplyingElsewhere, windowHeight, isWide, isFullScreen, insets.bottom]);
+    return promptInputHeight({
+      windowHeight,
+      snapPoint: currentSnapPoint,
+      topPadding: snapTopPadding(sheetIndex, snapPoints.length - 1, insets.top),
+      isFullScreen,
+      isWide,
+      keyboardHeight,
+      insetBottom: insets.bottom,
+      noticeHeight: isReplyingElsewhere ? REPLYING_ELSEWHERE_HEIGHT : 0,
+    });
+  }, [sheetIndex, keyboardHeight, isReplyingElsewhere, windowHeight, isWide, isFullScreen, insets.bottom, insets.top]);
 
   // Leave the text and cursor to the native input while the user types.
   // IME keyboards (Japanese, Korean, Chinese, etc.) edit a composing region in
@@ -279,6 +295,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
         style={sheetStyle}
         index={0}
         snapPoints={snapPoints}
+        animationConfigs={animationConfigs}
         // Phones grow the sheet to its tallest size while a keyboard is up. The wide layout keeps the composer
         // as it is: with these two the library leaves the sheet alone, and its style lifts it above the keyboard.
         keyboardBehavior={isWide ? "interactive" : "extend"}
@@ -286,6 +303,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
         enableDynamicSizing={false}
         enablePanDownToClose={false}
         onChange={handleSheetChanges}
+        onAnimate={layoutOnSnapStart ? handleSheetAnimate : undefined}
         handleComponent={HandleComponent}
         backgroundStyle={{
           backgroundColor: palette.surface,
@@ -328,7 +346,7 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
               bottomSheetRef.current?.snapToIndex(0);
               Keyboard.dismiss();
             }}
-            defaultValue={inputText}
+            {...promptTextProps(chatHandler.prompt, inputText)}
             onChangeText={handleTextInputChange}
             scrollEnabled={true}
             style={{

@@ -39,7 +39,7 @@ export default function SpecialTools({ goToPage }: SpecialToolsProps) {
       <View
         style={{ paddingTop: insets.top, paddingBottom: 20 }}
         className="w-full flex flex-row items-center justify-center relative">
-        <TouchableOpacity onPress={goBack} className="absolute left-0 flex flex-row items-center gap-2">
+        <TouchableOpacity onPress={goBack} style={{ top: insets.top + 2 }} className="absolute left-0 flex flex-row items-center gap-2">
           <ArrowLeft size={24} color="#FFF" weight="bold" />
         </TouchableOpacity>
         <Text className="text-white text-lg font-medium">{t('settings.special_tools.page_title')}</Text>

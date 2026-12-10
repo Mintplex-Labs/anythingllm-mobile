@@ -11,11 +11,12 @@ import WorkspaceChat from './models/WorkspaceChat';
 import Memory from './models/Memory';
 import ScheduledJob from './models/ScheduledJob';
 import ScheduledJobRun from './models/ScheduledJobRun';
+import { DATABASE_NAME } from '@/utils/fs/appDataRoot';
 
 const adapter = new SQLiteAdapter({
   schema,
   migrations,
-  dbName: 'anythingllm',
+  dbName: DATABASE_NAME,
   jsi: true, // enable JSI for better performance if available
   onSetUpError: error => console.error('Database setup error:', error),
 });

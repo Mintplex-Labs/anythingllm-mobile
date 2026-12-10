@@ -1,7 +1,8 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import * as Levenshtein from 'fastest-levenshtein';
+import { APP_DATA_ROOT } from '@/utils/fs/appDataRoot';
 
-const PROCESSED_FOLDER_PATH = `${RNFS.DocumentDirectoryPath}/processed`;
+const PROCESSED_FOLDER_PATH = `${APP_DATA_ROOT}/processed`;
 
 /**
  * Store a file in the processed folder.

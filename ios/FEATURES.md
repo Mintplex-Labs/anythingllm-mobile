@@ -19,7 +19,7 @@ feature lands, changes or is cut on iOS. Open work items live in [TODO.md](TODO.
     types, highlight cards, the OS name sent to the server)
   - layout props (e.g. `KeyboardAvoidingView` behavior) and diagnostics
 - Current platform pairs: `src/utils/reminderDelivery`, `src/utils/calendarView`,
-  `src/utils/fs/deviceLocation`, `src/utils/models/deviceMemory`, `src/utils/models/runtime`,
+  `src/utils/fs/deviceLocation`, `src/utils/fs/appDataRoot`, `src/utils/models/deviceMemory`, `src/utils/models/runtime`,
   `src/utils/Notification`, `src/hooks/useReleaseModelsInBackground`, `src/hooks/useKeyboardHeight`,
   `PromptInput/sheetLayout`, `DraftCards/openDraft` and `FileDownloadCard/saveFile`.
 
@@ -74,6 +74,8 @@ feature lands, changes or is cut on iOS. Open work items live in [TODO.md](TODO.
 | Quick Actions ("Ask with AnythingLLM" on selected text) | ❌ | No `PROCESS_TEXT` equivalent. Possible substitute: an Action Extension in the share sheet. |
 | Choosing which messaging / email / calendar app to use | ❌ | iOS can't list installed apps. |
 | Battery-optimization exemption, toggling system integrations | ❌ | No iOS equivalent. |
+| App data storage | ✅ | The database, models and working files live in Application Support (`src/utils/fs/appDataRoot.ios.ts`), out of sight of the Files app. Models are excluded from iCloud backups. Only `Exports/` is in Documents. |
+| App update notice in Settings | ❌ | The version check compares against the Play Store release. Off on iOS until there is an App Store listing to link to. |
 | Launch screen | ✅ | App icon centered on `#131314`, matching the Android 12+ system splash (`splash_background` + launcher icon). |
 | Feature highlights tour | 🟡 | Device assistant, Quick Actions, share sheet and scheduled-jobs cards are Android-only. |
 

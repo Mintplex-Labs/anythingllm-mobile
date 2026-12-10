@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import SafeView from '@/components/SafeView';
@@ -101,10 +101,11 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
             {loading ? (
                 <View className="flex-1 items-center justify-center"><ActivityIndicator size="large" color="#FFF" /></View>
             ) : (
-                <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
+                <View className="flex-1">
                     <ScrollView
                         showsVerticalScrollIndicator={false}
                         keyboardShouldPersistTaps="handled"
+                        automaticallyAdjustKeyboardInsets
                         contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: insets.bottom + 24, gap: 24 }}>
                         {/* Name + prompt */}
                         <View className="flex flex-col" style={{ gap: 12 }}>
@@ -175,7 +176,7 @@ export default function JobForm({ jobUuid, onDone, onCancel }: { jobUuid?: strin
                             {editing && <ActionButton title={t('scheduled_jobs.form.delete_job')} tone="danger" onPress={remove} loading={deleting} disabled={saving} />}
                         </View>
                     </ScrollView>
-                </KeyboardAvoidingView>
+                </View>
             )}
         </SafeView>
     );

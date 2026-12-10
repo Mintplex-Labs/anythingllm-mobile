@@ -5,8 +5,8 @@ tracks everything known to be missing or different on iOS. Tick items off as the
 
 ## Local setup
 
-- `brew install cocoapods`, then `cd ios && pod install`
-- `yarn start`, then build the `AnythingLLM` scheme for a simulator (or
+- `brew install cocoapods`, then `yarn pods`
+- `yarn start`, then `yarn ios` (or
   `xcodebuild -workspace ios/AnythingLLM.xcworkspace -scheme AnythingLLM -destination 'platform=iOS Simulator,name=iPhone 17 Pro' CODE_SIGNING_ALLOWED=NO build`)
 - Optional files, both are copied only when present:
   - `ios/GoogleService-Info.plist`: without it Firebase (Analytics + Crashlytics) is off
@@ -20,6 +20,9 @@ tracks everything known to be missing or different on iOS. Tick items off as the
       `google-services.json` is committed, so this can be too).
 - [ ] Enable `increased-memory-limit` and `extended-virtual-addressing` on the App ID, then add an
       `.entitlements` file to the app target. On-device models need the extra memory.
+      `increased-memory-limit` is verified on a 12 GB iPhone (about 5 GB free with a 2B model loaded,
+      up from about 2 GB). `extended-virtual-addressing` is untested: personal teams cannot sign it,
+      so check an on-device model on the first team-signed build.
 
 ## Core features broken until ported
 
@@ -44,32 +47,39 @@ These Android native modules have no iOS version, and nothing in JS guards them.
   - [x] remove the empty `NSLocationWhenInUseUsageDescription`: `getLocation` is IP-based, and
         App Review rejects empty purpose strings
   - [x] portrait-only on iPhone, to match Android
-- [ ] On-device models:
+- [x] On-device models:
   - [x] Enable Metal on device: `ModelStore.useMetal` is false and the providers hardcode
         `n_gpu_layers: 0`. Keep the CPU fallback for the simulator.
   - [x] Budget against the per-app limit in `memoryFit` (`deviceMemory.ios.ts`).
         `useMemoryCheck` already reads `os_proc_available_memory()` through `DeviceInfoModule`.
-  - [ ] Same for `contextLength`.
+  - [x] `contextLength` keeps its total-RAM tiers on both platforms (`src/utils/contextLength.ts`):
+        the default tops out at 2048 tokens, and a KV cache that size is small next to the weights
+        that `memoryFit` already budgets.
   - [x] `use_mlock: false` on iOS.
   - [x] Stop inference and unload models when the app goes to the background
         (`useReleaseModelsInBackground.ios.ts`).
-- [ ] Storage:
-  - [ ] Move models, `processed/` and `generated-documents/` from Documents to Application
-        Support. Documents is visible in the Files app (`UIFileSharingEnabled`) and gets backed
-        up to iCloud. Keep only `Exports/` in Documents.
-  - [ ] Check that picked files (`file://` URIs) can be read by RNFS on iOS (`useAttachments`).
-- [ ] Downloads (`DownloadManager.startIOSDownload`): uses `background: false`, and active
-      downloads aren't restored after relaunch. `useModelManager` downloads already use
-      `LARGE_DOWNLOAD_SESSION_OPTIONS`.
-- [ ] Settings → version check points at the Play Store (`paths.ts` `google_play_store`).
-      Hide it on iOS, or link to the App Store.
-- [ ] Back navigation: `BackHandler` does nothing on iOS. Check that every screen using
+- [x] Storage:
+  - [x] The database, models, `processed/` and `generated-documents/` live in Application
+        Support (`src/utils/fs/appDataRoot.ios.ts`). Documents is visible in the Files app
+        (`UIFileSharingEnabled`) and only holds `Exports/`. `AppDelegate.swift` moves data that
+        older builds left in Documents and keeps models out of iCloud backups.
+  - [x] Picked and shared files (`file://` URIs) are read by RNFS on iOS (`useAttachments`).
+- [x] Downloads: models download through `useModelManager` on a background `URLSession`
+      (`LARGE_DOWNLOAD_SESSION_OPTIONS`). `DownloadManager.startIOSDownload` belongs to the
+      unused `ModelStore` and is not reached.
+- [x] Settings → version check: off on iOS. The remote version file and the store link are for
+      the Play Store. Link to the App Store once the app has a listing.
+- [x] Back navigation: `BackHandler` does nothing on iOS. Every screen using
       `useHighjackBackButtonPress` has a visible back control.
-- [ ] Keyboard: only some screens use `KeyboardAvoidingView`. Check every screen with a
-      `TextInput`.
-- [ ] Status bar style on iOS (`App.tsx` uses `barStyle='default'`).
+- [x] Keyboard: screens with a `TextInput` keep the field above the keyboard.
+- [x] Status bar style on iOS: light text in both system appearances.
+- [x] System UI is always dark (`UIUserInterfaceStyle`), so the keyboard and system sheets match
+      the app.
+- [x] Screen headers: the back arrow sits on the title's row below the notch.
+- [x] Voice input (the mic in the prompt, `@react-native-voice/voice`): asks for Speech Recognition
+      and Microphone access. Works on a device; the simulator aborts in audio setup.
 - [ ] Fonts: `theme.ts` and `UIAppFonts` reference Inter, which isn't in the repo (Android ships
-      PlusJakartaSans). Sort fonts out on both platforms.
+      PlusJakartaSans), so iOS falls back to the system font. Sort fonts out on both platforms.
 - [ ] Verify WatermelonDB with JSI on (currently off on both platforms) before turning it back on.
 
 ## Platform features, reworked for iOS
@@ -77,15 +87,16 @@ These Android native modules have no iOS version, and nothing in JS guards them.
 - [ ] AnythingLLM server: add `"ios"` to `validDeviceOs` in `server/models/mobileDevice.js`.
       Until then iOS pairing fails with "Invalid device OS - ios".
 
-- [ ] Draft text / email / calendar: native module wrapping `MFMessageComposeViewController`,
-      `MFMailComposeViewController` (fall back to `mailto:`) and `EKEventEditViewController`.
-      Today iOS uses the share sheet, `mailto:` and a direct EventKit save. The Messages and Mail
-      sheets can't be tested in the simulator.
+- [x] Draft text / email / calendar: `ComposeModule` wraps `MFMessageComposeViewController`,
+      `MFMailComposeViewController` (falls back to `mailto:`) and `EKEventEditViewController`.
+      The Messages and Mail sheets can't be tested in the simulator.
 - [ ] Share to AnythingLLM: a Share Extension + App Group, for Photos, Safari URLs and text.
       "Open in…" from Files already works through `SharedContentModule`.
 - [x] Reminders: local notifications within 24 hours, calendar events beyond.
-- [ ] Reminders: AlarmKit on iOS 26+ (`NSAlarmKitUsageDescription`), so reminders ring like real
-      alarms and can be changed in the Clock app.
+- [x] Reminders: AlarmKit alarms within 24 hours on iOS 26.1+ (`AlarmKitModule`), the Reminders
+      app beyond that (`RemindersModule`). AlarmKit alarms are not listed in the Clock app.
+- [ ] Timers with a visible countdown: needs a Live Activity extension. Today a timer rings at its
+      end time like an alarm.
 - [ ] Scheduled jobs: best-effort `BGTaskScheduler` (`UIBackgroundModes` +
       `BGTaskSchedulerPermittedIdentifiers`), plus a due-time local notification. Today jobs
       run in the foreground only. Background runs can't use the GPU.
@@ -106,15 +117,16 @@ These Android native modules have no iOS version, and nothing in JS guards them.
 
 - [ ] Gemfile: pin Ruby to something installable (or use `.ruby-version`), and adopt the RN 0.81
       template pins (`xcodeproj < 1.26`, `concurrent-ruby < 1.3.4`).
-- [ ] Add `ios`, `pods` and `clean:ios` scripts to `package.json`.
+- [x] Add `ios`, `pods` and `clean:ios` scripts to `package.json`.
 - [ ] Crashlytics dSYM upload phase, and keep `main.jsbundle.map` per build (like
       `scripts/buildAndroidRelease.js` does for Android).
 - [ ] GitHub Actions macOS workflow that runs `ios/fastlane` `release_ios_testflight`. It needs
       the `match` repo and these secrets: `GOOGLE_SERVICES_PLIST`,
       `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_KEY_ISSUER_ID`,
       `APP_STORE_CONNECT_API_KEY_CONTENT`, `MATCH_GITHUB_TOKEN`, `MATCH_PASSWORD`.
-- [ ] App Store listing: screenshots (6.9" and 6.5" iPhone, plus iPad if iPad stays supported),
+- [ ] App Store listing: screenshots (6.9" and 6.5" iPhone; the target is iPhone only),
       privacy nutrition labels (Firebase Analytics/Crashlytics), review notes.
-- [ ] Remove the stale `ios/PrivacyInfo.xcprivacy`. The one in use is
+- [x] Remove the stale `ios/PrivacyInfo.xcprivacy`. The one in use is
       `ios/AnythingLLM/PrivacyInfo.xcprivacy`.
-- [ ] Update `DEVELOPMENT.md` and `README.md` (the "iOS" roadmap checkbox).
+- [x] Update `DEVELOPMENT.md`.
+- [ ] Tick the "iOS" checkbox in `README.md` once the app is on the App Store.

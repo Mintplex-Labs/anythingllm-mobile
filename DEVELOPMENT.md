@@ -23,9 +23,12 @@ yarn start
 yarn android
 
 # Run on iOS (macOS only)
-cd ios && pod install && cd ..
-npx react-native run-ios
+yarn pods
+yarn ios
 ```
+
+iOS setup notes, what works on iOS and what is still open are in [ios/TODO.md](./ios/TODO.md) and
+[ios/FEATURES.md](./ios/FEATURES.md).
 
 ## On-device runtime (llama.rn)
 
@@ -57,7 +60,7 @@ Before cutting a release, bump the version in `package.json`, `.version` and `an
 
 ## Technical Overview
 
-This is a React Native application targeting Android (with iOS support planned). Key technologies:
+This is a React Native application targeting Android and iOS. Key technologies:
 
 - **React Native 0.81** (bridgeless, New Architecture) — Core framework
 - **NativeWind / Tailwind CSS** — Styling

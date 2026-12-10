@@ -39,6 +39,7 @@ export function ImportView({ params }: ImportViewProps) {
 
     const goBack = () => {
         uiStore.removeFromStorage('current_anythingllm_external_connection');
+        uiStore.emitter.emit(uiStore.globalEvents.REFRESH_WORKSPACES);
         navigation.reset({
             index: 0,
             // @ts-ignore

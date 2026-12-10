@@ -19,6 +19,7 @@ import { ChatMemoryEstimate, enableAllocationLogging, estimateChatMemory, readGg
 import Telemetry from '@/utils/Telemetry';
 import i18n from '@/i18n';
 import { NATIVE_RUNTIME_OPTIONS } from '@/utils/models/runtime';
+import { APP_DATA_ROOT } from '@/utils/fs/appDataRoot';
 
 export type NativeLlamaChatMessage = {
   role: string;
@@ -294,13 +295,13 @@ export default class LlamaRnWrapper {
    */
   private presetGGUFFilePath() {
     if (!this.modelDefinition?.ggufFilePath) return;
-    this.ggufFilePath = `${RNFS.DocumentDirectoryPath}/models/gguf/${this.modelDefinition.ggufFilePath}`;
+    this.ggufFilePath = `${APP_DATA_ROOT}/models/gguf/${this.modelDefinition.ggufFilePath}`;
   }
 
   async determineGgufFilePath() {
     if (!this.ggufFilePath) {
       this.log('GGUF file location is not yet set - will find a gguf file in the model directory.');
-      let path = `${RNFS.DocumentDirectoryPath}/models/gguf/${this.model}`;
+      let path = `${APP_DATA_ROOT}/models/gguf/${this.model}`;
 
       if (path.endsWith('.gguf')) {
         if (await RNFS.exists(path)) {
@@ -315,7 +316,9 @@ export default class LlamaRnWrapper {
       }
 
       const files = (await RNFS.exists(path)) ? await RNFS.readDir(path) : [];
-      const ggufFile = files.find(file => file.name.endsWith('.gguf'));
+      // The vision projector is downloaded into the same folder as the weights.
+      const mmprojFileName = this.mmprojFilePath?.split('/').pop();
+      const ggufFile = files.find(file => file.name.endsWith('.gguf') && file.name !== mmprojFileName);
       if (!ggufFile) {
         this.log(`No gguf file found for model ${this.model}`);
         throw new Error(i18n.t('chat.model_not_downloaded'));

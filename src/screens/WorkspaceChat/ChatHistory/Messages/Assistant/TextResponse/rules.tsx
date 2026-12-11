@@ -1,5 +1,6 @@
 import { StyleSheet, View, Text } from "react-native";
 import { darkPalette, lightPalette, type ColorScheme, type Palette } from "@/utils/palette";
+import { MathBlock, MathInline } from "./Math";
 
 function createMarkdownRules(palette: Palette, isLight: boolean) {
     return {
@@ -8,7 +9,19 @@ function createMarkdownRules(palette: Palette, isLight: boolean) {
             <View key={node.key} style={[{ backgroundColor: isLight ? '#D3D4D4' : 'rgba(178,221,255,0.2)', height: 1 }]} />
         ),
 
-        fence: (node, _children, _parent, _styles) => {
+        // Tokens from mathPlugin. Invalid TeX shows its source in the inline code / code block style.
+        math_inline: (node, _children, _parent, styles) => (
+            <MathInline key={node.key} tex={node.content} markup={node.markup} display={!!node.sourceMeta?.display} color={palette.text} fallbackStyle={styles.code_inline} />
+        ),
+        math_block: (node, _children, _parent, styles) => (
+            <MathBlock key={node.key} tex={node.content} color={palette.text} fallbackStyle={styles.code_inline} />
+        ),
+
+        fence: (node, _children, _parent, styles) => {
+            // ```math is how GitHub writes display math.
+            if (node?.sourceInfo?.trim() === 'math') {
+                return <MathBlock key={node.key} tex={node.content} color={palette.text} fallbackStyle={styles.code_inline} />;
+            }
             return (
                 <View key={node.key} style={{ borderRadius: 10, overflow: 'hidden', borderColor: palette.borderSubtle, borderWidth: 1 }}>
                     <View style={{ backgroundColor: palette.surface, borderTopLeftRadius: 10, borderTopRightRadius: 10, padding: 5 }}>

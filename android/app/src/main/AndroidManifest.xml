@@ -239,7 +239,7 @@
         android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
         android:windowSoftInputMode="adjustNothing"
         android:excludeFromRecents="true"
-        android:taskAffinity="com.anythingllm.assistant"
+        android:taskAffinity="${applicationId}.assistant"
         android:exported="false" />
 
       <uses-native-library android:name="libadsprpc.so" android:required="false" />

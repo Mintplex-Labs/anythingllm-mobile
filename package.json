@@ -6,7 +6,7 @@
   "scripts": {
     "prepare": "husky",
     "postinstall": "patch-package",
-    "android": "node scripts/checkBrandFonts.js && react-native run-android",
+    "android": "node scripts/checkBrandFonts.js && react-native run-android --appIdSuffix dev",
     "dev:install:android": "node scripts/checkBrandFonts.js && node scripts/devAndroidInstall.js",
     "build:android:release": "node scripts/checkBrandFonts.js && node scripts/buildAndroidRelease.js",
     "clean:android": "cd android && ./gradlew clean && cd ..",

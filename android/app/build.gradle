@@ -68,6 +68,10 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            // Own package so a dev build installs beside the Play build instead of replacing it
+            // (different signing keys force an uninstall, which wipes the Play build's data).
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
         }
         release {
             // Caution! In production, you need to generate your own keystore file.

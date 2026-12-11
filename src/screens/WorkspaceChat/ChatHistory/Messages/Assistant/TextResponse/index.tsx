@@ -7,12 +7,13 @@ import { useAppColorScheme } from '@/hooks/usePalette';
 import { useTranslation } from 'react-i18next';
 import useWideLayout from '@/hooks/useWideLayout';
 import { formatDuration, formatGroupedNumber, formatNumber } from '@/utils/formatters';
+import mathPlugin from '@/utils/markdown/mathPlugin';
 
 /**
  * One parser for every message. The library builds a fresh MarkdownIt instance
  * per render when none is supplied, which is wasted work on every stream flush.
  */
-const markdownIt = MarkdownIt({ typographer: true, linkify: true });
+const markdownIt = MarkdownIt({ typographer: true, linkify: true }).use(mathPlugin);
 
 /** Images fill the message width, which suits a phone. The wide layout's column would blow them up, so cap them there. */
 const WIDE_IMAGE_MAX_WIDTH = 480;

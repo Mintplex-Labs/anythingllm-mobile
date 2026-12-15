@@ -996,6 +996,7 @@
   },
   "models": {
     "recommended": "Rekomendowany",
+    "draft_model": null,
     "memory_fit": {
       "tight": "Może nie zmieścić się w pamięci",
       "tight_compact": "Może nie zmieścić",

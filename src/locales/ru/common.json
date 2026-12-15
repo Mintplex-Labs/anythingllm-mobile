@@ -996,6 +996,7 @@
   },
   "models": {
     "recommended": "Рекомендуется",
+    "draft_model": null,
     "memory_fit": {
       "tight": "Может не поместиться в памяти",
       "tight_compact": "Может не поместиться",

@@ -894,6 +894,7 @@
   },
   "models": {
     "recommended": "권장",
+    "draft_model": null,
     "memory_fit": {
       "tight": "메모리에 맞지 않을 수 있음",
       "tight_compact": "맞지 않을 수 있음",

@@ -894,6 +894,7 @@
   },
   "models": {
     "recommended": "Direkomendasikan",
+    "draft_model": null,
     "memory_fit": {
       "tight": "Mungkin tidak sesuai di memori",
       "tight_compact": "Mungkin tidak sesuai",

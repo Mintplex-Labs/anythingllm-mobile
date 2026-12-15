@@ -894,6 +894,7 @@
   },
   "models": {
     "recommended": "推奨",
+    "draft_model": null,
     "memory_fit": {
       "tight": "メモリに収まらない可能性があります",
       "tight_compact": "収まらない可能性があります",

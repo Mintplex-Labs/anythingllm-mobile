@@ -928,6 +928,7 @@
   },
   "models": {
     "recommended": "Önerilen",
+    "draft_model": null,
     "memory_fit": {
       "tight": "Bellek kapasitesine sığmayabilir",
       "tight_compact": "Uygun olmayabilir",

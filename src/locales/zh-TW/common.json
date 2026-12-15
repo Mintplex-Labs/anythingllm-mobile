@@ -894,6 +894,7 @@
   },
   "models": {
     "recommended": "推薦",
+    "draft_model": null,
     "memory_fit": {
       "tight": "可能不適合記憶",
       "tight_compact": "可能不適合",

@@ -962,6 +962,7 @@
   },
   "models": {
     "recommended": "Consigliato",
+    "draft_model": null,
     "memory_fit": {
       "tight": "Potrebbe non stare in memoria",
       "tight_compact": "Potrebbe non stare",

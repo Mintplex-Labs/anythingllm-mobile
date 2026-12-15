@@ -928,6 +928,7 @@
   },
   "models": {
     "recommended": "Empfohlen",
+    "draft_model": null,
     "memory_fit": {
       "tight": "Passt möglicherweise nicht in den Speicher",
       "tight_compact": "Passt möglicherweise nicht",

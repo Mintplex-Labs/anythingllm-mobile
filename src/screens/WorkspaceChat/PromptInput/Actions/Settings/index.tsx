@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Gear, SlidersHorizontal } from "phosphor-react-native";
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
 import { ToolsActionButton } from './Tools';
 import ResetChatActionButton from './ResetChat';

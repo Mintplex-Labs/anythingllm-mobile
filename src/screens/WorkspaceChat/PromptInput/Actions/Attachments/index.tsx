@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Camera, DownloadSimple, Images, Paperclip, X } from "phosphor-react-native";
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
 import { WorkspaceType } from '@/database/models/Workspace';

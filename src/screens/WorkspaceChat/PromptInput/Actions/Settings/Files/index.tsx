@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Paperclip, DotsThreeCircleVertical, X } from "phosphor-react-native";
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
 import { View, Text, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

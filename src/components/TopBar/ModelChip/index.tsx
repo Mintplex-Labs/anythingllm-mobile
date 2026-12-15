@@ -20,10 +20,10 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import {
   BottomSheetBackdrop,
   BottomSheetBackdropProps,
-  BottomSheetModal,
   BottomSheetFlatList,
   useBottomSheetInternal,
 } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { useSheetFrame } from '@/hooks/useWideLayout';
 import { ArrowsClockwise, Check, MagnifyingGlass, Tag, Warning, WarningCircle, X } from 'phosphor-react-native';
 import { findIconByModelName, findIconByProvider } from '@/components/MonoProviderIcon';

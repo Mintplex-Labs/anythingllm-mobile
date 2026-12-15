@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CaretRight, Wrench } from "phosphor-react-native";
-import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContext';
 import { View, Text, TouchableOpacity } from "react-native";
 import ToggleSwitch from "@/components/ToggleSwitch";

@@ -13,18 +13,50 @@ index 8fce879..3147125 100644
      implementation 'com.facebook.react:react-native:+'
  }
 diff --git a/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java b/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java
-index f22833e..c76eb7a 100644
+index f22833e..46f22a7 100644
 --- a/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java
 +++ b/node_modules/@react-native-voice/voice/android/src/main/java/com/wenkesj/voice/VoiceModule.java
-@@ -5,6 +5,7 @@ import android.content.ComponentName;
+@@ -5,8 +5,11 @@ import android.content.ComponentName;
  import android.content.Intent;
  import android.content.pm.PackageManager;
  import android.content.pm.ResolveInfo;
 +import android.content.pm.ServiceInfo;
  import android.os.Bundle;
  import android.os.Handler;
++import android.os.Looper;
++import android.os.SystemClock;
  import android.speech.RecognitionListener;
-@@ -46,6 +47,66 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+ import android.speech.RecognitionService;
+ import android.speech.RecognizerIntent;
+@@ -31,6 +34,7 @@ import com.facebook.react.modules.core.PermissionListener;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Locale;
++import java.util.Objects;
+ 
+ import javax.annotation.Nullable;
+ 
+@@ -38,6 +42,19 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+ 
+   final ReactApplicationContext reactContext;
+   private SpeechRecognizer speech = null;
++  // The service `speech` is bound to; null is the system default.
++  private ComponentName speechComponent = null;
++  // True from startListening until the recognizer delivers final results or an error.
++  private boolean sessionOpen = false;
++  /**
++   * Gap left between destroying a recognizer and creating the next. With none, Android unbinds the
++   * speech service under the new session, which gets ERROR_SERVER_DISCONNECTED yet goes on to listen.
++   */
++  private static final long RELEASE_SETTLE_MS = 250;
++  private long releasedAt = 0;
++  // A start waiting out RELEASE_SETTLE_MS. Main thread only, like the rest of the recognizer state.
++  private Runnable pendingStart = null;
++  private final Handler mainHandler = new Handler(Looper.getMainLooper());
+   private boolean isRecognizing = false;
+   private String locale = null;
+ 
+@@ -46,6 +63,66 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
      this.reactContext = reactContext;
    }
  
@@ -91,10 +123,26 @@ index f22833e..c76eb7a 100644
    private String getLocale(String locale) {
      if (locale != null && !locale.equals("")) {
        return locale;
-@@ -60,18 +121,12 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
-       speech = null;
-     }
-     
+@@ -54,24 +131,25 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+     return Locale.getDefault().toString();
+   }
+ 
+-  private void startListening(ReadableMap opts) {
+-    if (speech != null) {
+-      speech.destroy();
+-      speech = null;
+-    }
++  /**
++   * Keeps the current recognizer for the next session if it can serve it, else releases it. One whose
++   * session is still open is not kept: that session's late callbacks would end the new one.
++   * Returns how long to wait before calling startListening.
++   */
++  private long prepareRecognizer(@Nullable ComponentName recognizer) {
++    if (speech != null && (sessionOpen || !Objects.equals(recognizer, speechComponent))) releaseRecognizer();
++    if (speech != null || releasedAt == 0) return 0;
++    return Math.max(0, releasedAt + RELEASE_SETTLE_MS - SystemClock.uptimeMillis());
++  }
+ 
 -    if(opts.hasKey("RECOGNIZER_ENGINE")) {
 -      switch (opts.getString("RECOGNIZER_ENGINE")) {
 -        case "GOOGLE": {
@@ -106,17 +154,18 @@ index f22833e..c76eb7a 100644
 -      }
 -    } else {
 -      speech = SpeechRecognizer.createSpeechRecognizer(this.reactContext);
--    }
-+    ComponentName recognizer = pickRecognizer(
-+        opts.hasKey("RECOGNIZER_COMPONENT") ? opts.getString("RECOGNIZER_COMPONENT") : null);
-+    speech = recognizer != null
-+        ? SpeechRecognizer.createSpeechRecognizer(this.reactContext, recognizer)
-+        : SpeechRecognizer.createSpeechRecognizer(this.reactContext);
++  private void startListening(@Nullable ComponentName recognizer, ReadableMap opts) {
++    if (speech == null) {
++      speech = recognizer != null
++          ? SpeechRecognizer.createSpeechRecognizer(this.reactContext, recognizer)
++          : SpeechRecognizer.createSpeechRecognizer(this.reactContext);
++      speechComponent = recognizer;
+     }
 +    Log.d("ASR", "startListening() with " + (recognizer != null ? recognizer.flattenToShortString() : "the system default"));
  
      speech.setRecognitionListener(this);
  
-@@ -119,6 +174,14 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -119,22 +197,54 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
            intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, extras.intValue());
            break;
          }
@@ -131,7 +180,49 @@ index f22833e..c76eb7a 100644
        }
      }
  
-@@ -146,7 +209,10 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+     intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, getLocale(this.locale));
+     speech.startListening(intent);
++    sessionOpen = true;
++  }
++
++  private void releaseRecognizer() {
++    if (speech != null) {
++      speech.destroy();
++      releasedAt = SystemClock.uptimeMillis();
++    }
++    speech = null;
++    speechComponent = null;
++    sessionOpen = false;
++  }
++
++  private void cancelPendingStart() {
++    if (pendingStart != null) mainHandler.removeCallbacks(pendingStart);
++    pendingStart = null;
+   }
+ 
+   private void startSpeechWithPermissions(final String locale, final ReadableMap opts, final Callback callback) {
+     this.locale = locale;
+ 
+-    Handler mainHandler = new Handler(this.reactContext.getMainLooper());
+     mainHandler.post(new Runnable() {
+       @Override
+       public void run() {
+         try {
+-          startListening(opts);
++          cancelPendingStart();
++          ComponentName recognizer = pickRecognizer(
++              opts.hasKey("RECOGNIZER_COMPONENT") ? opts.getString("RECOGNIZER_COMPONENT") : null);
++          long wait = prepareRecognizer(recognizer);
++          if (wait > 0) {
++            pendingStart = this;
++            mainHandler.postDelayed(this, wait);
++            return;
++          }
++          startListening(recognizer, opts);
+           isRecognizing = true;
+           callback.invoke(false);
+         } catch (Exception e) {
+@@ -146,7 +256,10 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
  
    @Override
    public String getName() {
@@ -143,7 +234,36 @@ index f22833e..c76eb7a 100644
    }
  
    @ReactMethod
-@@ -260,6 +326,33 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -180,6 +293,7 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+       @Override
+       public void run() {
+         try {
++          cancelPendingStart();
+           if (speech != null) {
+             speech.stopListening();
+           }
+@@ -199,6 +313,7 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+       @Override
+       public void run() {
+         try {
++          cancelPendingStart();
+           if (speech != null) {
+             speech.cancel();
+           }
+@@ -218,10 +333,8 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+       @Override
+       public void run() {
+         try {
+-          if (speech != null) {
+-            speech.destroy();
+-          }
+-          speech = null;
++          cancelPendingStart();
++          releaseRecognizer();
+           isRecognizing = false;
+           callback.invoke(false);
+         } catch(Exception e) {
+@@ -260,6 +373,33 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
      promise.resolve(serviceNames);
    }
  
@@ -177,7 +297,19 @@ index f22833e..c76eb7a 100644
    private boolean isPermissionGranted() {
      String permission = Manifest.permission.RECORD_AUDIO;
      int res = getReactApplicationContext().checkCallingOrSelfPermission(permission);
-@@ -321,9 +414,16 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -312,6 +452,11 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+     event.putMap("error", error);
+     sendEvent("onSpeechError", event);
+     Log.d("ASR", "onError() - " + errorMessage);
++    sessionOpen = false;
++    // Silence is routine. After anything else the connection may be dead, so start the next session on a new one.
++    if (errorCode != SpeechRecognizer.ERROR_NO_MATCH && errorCode != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
++      releaseRecognizer();
++    }
+   }
+ 
+   @Override
+@@ -321,9 +466,16 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
    public void onPartialResults(Bundle results) {
      WritableArray arr = Arguments.createArray();
  
@@ -197,8 +329,11 @@ index f22833e..c76eb7a 100644
      }
  
      WritableMap event = Arguments.createMap();
-@@ -344,9 +444,16 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+@@ -342,11 +494,19 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+ 
+   @Override
    public void onResults(Bundle results) {
++    sessionOpen = false;
      WritableArray arr = Arguments.createArray();
  
 -    ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
@@ -217,3 +352,16 @@ index f22833e..c76eb7a 100644
      }
  
      WritableMap event = Arguments.createMap();
+@@ -392,6 +552,12 @@ public class VoiceModule extends ReactContextBaseJavaModule implements Recogniti
+       case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+         message = "No speech input";
+         break;
++      case SpeechRecognizer.ERROR_TOO_MANY_REQUESTS:
++        message = "Too many requests";
++        break;
++      case SpeechRecognizer.ERROR_SERVER_DISCONNECTED:
++        message = "Speech service disconnected";
++        break;
+       default:
+         message = "Didn't understand, please try again.";
+         break;

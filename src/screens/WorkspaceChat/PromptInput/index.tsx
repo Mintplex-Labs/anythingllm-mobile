@@ -195,6 +195,15 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
   const typedText = useRef(chatHandler.prompt);
   const pendingInputText = useRef<string | null>(null);
 
+  // Switching to or from italics makes Android redraw the field from `inputText`, which does not follow
+  // typing: text the user had deleted came back. Catch it up in the same render as the style change.
+  const { isListening } = speechToText;
+  const [wasListening, setWasListening] = useState(isListening);
+  if (isListening !== wasListening) {
+    setWasListening(isListening);
+    setInputText(typedText.current);
+  }
+
   const handleTextInputChange = useCallback(
     (text: string) => {
       typedText.current = text;

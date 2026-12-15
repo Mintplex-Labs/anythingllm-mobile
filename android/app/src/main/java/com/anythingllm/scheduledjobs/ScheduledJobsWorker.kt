@@ -92,27 +92,39 @@ class ScheduledJobsWorker(
      * Starts the JS task and suspends until JS reports it done (or the task timeout elapses).
      * JS signals completion explicitly through `ScheduledJobsModule.notifyBackgroundPassFinished`;
      * the headless-task finish listener is kept as a fallback.
+     *
+     * React Native posts a callback on every display frame while a headless task is active. If
+     * WorkManager stops this worker, nothing else ends the task until JS finishes or it times out, so
+     * the process would keep waking its main thread in the background. The task is therefore always
+     * ended here, however the wait finishes.
      */
     private suspend fun runHeadlessTask(reactContext: ReactContext): Boolean {
         val finished = passFinished ?: CompletableDeferred()
-        withContext(Dispatchers.Main) {
-            val headless = HeadlessJsTaskContext.getInstance(reactContext)
-            var taskId = -1
-            val listener = object : HeadlessJsTaskEventListener {
-                override fun onHeadlessJsTaskStart(id: Int) {}
-                override fun onHeadlessJsTaskFinish(id: Int) {
-                    if (id != taskId) return
-                    headless.removeTaskEventListener(this)
-                    finished.complete(Unit)
-                }
+        val headless = HeadlessJsTaskContext.getInstance(reactContext)
+        // Written and read on the main thread only.
+        var taskId = -1
+        val listener = object : HeadlessJsTaskEventListener {
+            override fun onHeadlessJsTaskStart(id: Int) {}
+            override fun onHeadlessJsTaskFinish(id: Int) {
+                if (id == taskId) finished.complete(Unit)
             }
-            headless.addTaskEventListener(listener)
-            val data = Arguments.createMap().apply { putString("trigger", "background") }
-            // Allowed in the foreground too: if the user opens the app mid-run the JS runner
-            // serializes passes itself, so a second start is harmless.
-            taskId = headless.startTask(HeadlessJsTaskConfig(TASK_KEY, data, TASK_TIMEOUT_MS, true))
         }
-        return withTimeoutOrNull(TASK_TIMEOUT_MS + 5_000L) { finished.await() } != null
+        try {
+            withContext(Dispatchers.Main) {
+                headless.addTaskEventListener(listener)
+                val data = Arguments.createMap().apply { putString("trigger", "background") }
+                // Allowed in the foreground too: if the user opens the app mid-run the JS runner
+                // serializes passes itself, so a second start is harmless.
+                taskId = headless.startTask(HeadlessJsTaskConfig(TASK_KEY, data, TASK_TIMEOUT_MS, true))
+            }
+            return withTimeoutOrNull(TASK_TIMEOUT_MS + 5_000L) { finished.await() } != null
+        } finally {
+            // Not withContext: a cancelled coroutine can no longer suspend.
+            UiThreadUtil.runOnUiThread {
+                headless.removeTaskEventListener(listener)
+                if (taskId != -1) headless.finishTask(taskId)
+            }
+        }
     }
 
     companion object {

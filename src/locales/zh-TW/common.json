@@ -477,6 +477,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "無法開啟應用程式",
       "unavailable": "此手機上沒有可以開啟它的應用程式"
+    },
+    "limits": {
+      "reply_cut_context": "上下文視窗已滿，回覆被截斷。請摘要對話以釋出空間，然後請模型繼續。",
+      "history_dropped": "上下文視窗已滿，因此這次回覆未包含較早的訊息。請摘要對話以釋出空間。",
+      "reply_cut_tokens": "回覆已達到模型的標記上限，因此被截斷。",
+      "summarize": "摘要對話"
     }
   },
   "quick_context": {
@@ -821,6 +827,7 @@
     "dev_shortcut_hint_other": "再按 {{count}} 次以開啟開發者工具",
     "thread_menu": {
       "options": "執行緒選項",
+      "new_thread": "新執行緒",
       "export_failed": "無法匯出執行緒：{{error}}",
       "share_failed": "無法開啟分享表單：{{error}}",
       "unknown_error": "未知錯誤",
@@ -853,6 +860,43 @@
       "new_memory": "新記憶",
       "delete_memory": "刪除記憶"
     }
+  },
+  "context_window": {
+    "title": "上下文視窗",
+    "usage": "{{used}} / {{window}} 個標記",
+    "estimates": "標記數量為估計值。",
+    "not_available": "上下文用量尚無法取得。",
+    "button_label": "上下文視窗，已使用 {{percent}}",
+    "parts": {
+      "system": "系統提示詞",
+      "tools": "工具定義",
+      "chat": "對話訊息",
+      "files": "檔案與文件",
+      "other": "其他（工具與搜尋結果、記憶）"
+    }
+  },
+  "compaction": {
+    "compact_chat": "摘要對話以釋出空間",
+    "summarized": "對話已摘要",
+    "tokens": "~{{tokens}} 個標記",
+    "summarizing": "正在摘要對話...",
+    "summarizing_step": "正在摘要對話（{{step}}/{{steps}}）...",
+    "title": "對話摘要",
+    "description": "此處以上的訊息仍會顯示，但提供給模型的是這份摘要，而不是這些訊息。",
+    "chats_summarized": "已摘要的對話",
+    "tokens_saved": "節省的標記",
+    "before": "之前",
+    "after": "之後",
+    "view_summary": "檢視對話摘要",
+    "view_summary_description_other": "已摘要 {{count}} 個對話 · 節省 ~{{tokens}} 個標記",
+    "stopped": "摘要已停止。您的對話未被變更。",
+    "failed": "無法摘要此對話。",
+    "failed_with_error": "無法摘要此對話：{{error}}",
+    "nothing_to_summarize": "此對話中目前沒有可摘要的內容。",
+    "nothing_new_to_summarize": "自上次壓縮此對話以來，沒有需要摘要的新訊息。",
+    "busy": "請等待目前的回覆完成後再進行摘要。",
+    "done": "對話已摘要。",
+    "already_summarizing": "此對話正在摘要中。"
   },
   "drawer": {
     "workspaces": "工作區",

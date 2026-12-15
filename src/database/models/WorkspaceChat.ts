@@ -486,6 +486,7 @@ export default class WorkspaceChat extends Model {
   /**
    * Copy every chat of one thread into another thread, preserving order and timestamps.
    * Copies get fresh uuids so the two threads never share a row identity.
+   * Summaries are not copied: they point at the source thread's chat uuids, so the fork starts uncompacted.
    * @returns the number of chats copied
    */
   static async fork({ fromThreadSlug, toThreadSlug }: { fromThreadSlug: string, toThreadSlug: string }): Promise<number> {

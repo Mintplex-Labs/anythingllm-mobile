@@ -13,6 +13,7 @@ export const BOTTOM_SHEET_NAMES = {
     THREAD_MENU: 'thread-menu',
     MESSAGE_ACTIONS: 'message-actions',
     DRAFT: 'draft',
+    CONTEXT_WINDOW: 'context-window',
 } as const;
 export type BottomSheetType = (typeof BOTTOM_SHEET_NAMES)[keyof typeof BOTTOM_SHEET_NAMES] | null;
 

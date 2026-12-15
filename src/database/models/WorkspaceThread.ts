@@ -12,15 +12,15 @@ import WorkspaceChat from './WorkspaceChat';
 import Document from './Document';
 import i18n from '@/i18n';
 import ActiveChatTurns from '@/utils/chat/activeTurns';
+import ActiveCompactions from '@/utils/chat/compaction/registry';
+import WorkspaceChatSummary from './WorkspaceChatSummary';
 
 /** Name threads were created with before the UI was translated - still counts as "not named yet" */
 const ENGLISH_DEFAULT_NAME = 'New Thread';
 
 /**
- * Rolling summary of the oldest chats in a thread, produced by `ContextCompactor` so
- * long conversations still fit small (on-device) context windows. `throughUuid` and
- * `coveredCount` let the compactor verify the summary still lines up with the saved
- * chats - deleting/retrying an earlier chat makes it stale and it is rebuilt.
+ * Rolling summary the on-device compactor used to keep in `context_summary` before summaries got
+ * their own table. Only read to move it into `WorkspaceChatSummary` (see `forThread`).
  */
 export type ThreadContextSummary = {
   summary: string;
@@ -254,42 +254,6 @@ export default class WorkspaceThread extends Model {
     }
   }
 
-  /**
-   * Rolling context summary for a thread - null when none has been built yet.
-   * Not part of `WorkspaceThreadType` on purpose: it is an inference detail, not thread metadata.
-   */
-  static async getContextSummary(threadSlug: string): Promise<ThreadContextSummary | null> {
-    try {
-      const thread = (await this.get([{ field: 'slug', value: threadSlug }]))?.[0] as (Model & { contextSummary: ThreadContextSummary | null }) | undefined;
-      const summary = thread?.contextSummary ?? null;
-      if (!summary?.summary || !summary.throughUuid || !summary.coveredCount) return null;
-      return summary;
-    } catch (error) {
-      console.error('Error reading thread context summary:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Persists (or clears with `null`) the rolling context summary for a thread.
-   */
-  static async setContextSummary(threadSlug: string, summary: ThreadContextSummary | null): Promise<boolean> {
-    try {
-      const thread = (await this.get([{ field: 'slug', value: threadSlug }]))?.[0];
-      if (!thread) return false;
-      await database.write(async () => {
-        await thread.update((record: any) => {
-          record.contextSummary = summary;
-        });
-      });
-      this.log(summary ? `saved context summary for thread ${threadSlug} (${summary.coveredCount} chats)` : `cleared context summary for thread ${threadSlug}`);
-      return true;
-    } catch (error) {
-      console.error('Error saving thread context summary:', error);
-      return false;
-    }
-  }
-
   /** Query for every thread with a reply the user has not opened yet - observe it for the unread dots */
   static unreadQuery() {
     return database.get(WorkspaceThread.table).query(Q.where('unread_at', Q.notEq(null)));
@@ -378,7 +342,10 @@ export default class WorkspaceThread extends Model {
       for (const slug of threadSlugs) {
         // A reply still generating for this thread would otherwise be saved into a thread that no longer exists.
         ActiveChatTurns.abort(slug);
+        // Same for a compaction, which would save a summary for it.
+        ActiveCompactions.get(slug)?.abort();
         await WorkspaceChat.delete([{ field: 'workspace_thread_slug', value: slug }]);
+        await WorkspaceChatSummary.delete([{ field: 'thread_slug', value: slug }]);
         // Full-context documents only ever applied to this thread - nothing else can reach them now.
         await Document.delete([{ field: 'thread_slug', value: slug }], true);
       }
@@ -393,10 +360,12 @@ export default class WorkspaceThread extends Model {
     const threads = await this.get();
     if (!threads || threads.length === 0) return true;
     ActiveChatTurns.abortWhere(() => true);
+    ActiveCompactions.all().forEach((compaction) => compaction.abort());
     await database.write(async () => {
       this.log(`deleting ${threads.length} threads`);
       await database.batch(threads.map((thread) => thread.prepareDestroyPermanently()));
     });
+    await WorkspaceChatSummary.deleteAll();
     return true;
   }
 

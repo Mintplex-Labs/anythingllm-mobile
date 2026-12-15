@@ -503,6 +503,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Não foi possível abrir o aplicativo",
       "unavailable": "Nenhum aplicativo deste telefone consegue abrir isso"
+    },
+    "limits": {
+      "reply_cut_context": "A resposta foi cortada porque a janela de contexto está cheia. Resuma o chat para liberar espaço e peça ao modelo para continuar.",
+      "history_dropped": "A janela de contexto está cheia, então mensagens mais antigas foram deixadas de fora desta resposta. Resuma o chat para liberar espaço.",
+      "reply_cut_tokens": "A resposta foi cortada porque atingiu o limite de tokens do modelo.",
+      "summarize": "Resumir chat"
     }
   },
   "quick_context": {
@@ -885,6 +891,7 @@
     "dev_shortcut_hint_other": "Toque {{count}} repetidamente para abrir as ferramentas de desenvolvedor",
     "thread_menu": {
       "options": "Opções de tópico",
+      "new_thread": "Nova thread",
       "export_failed": "Não foi possível exportar a conversa: {{error}}",
       "share_failed": "Não foi possível abrir o menu de compartilhamento: {{error}}",
       "unknown_error": "Erro desconhecido",
@@ -917,6 +924,45 @@
       "new_memory": "Nova memória",
       "delete_memory": "Excluir memória"
     }
+  },
+  "context_window": {
+    "title": "Janela de contexto",
+    "usage": "{{used}} / {{window}} tokens",
+    "estimates": "As contagens de tokens são estimativas.",
+    "not_available": "O uso do contexto ainda não está disponível.",
+    "button_label": "Janela de contexto, {{percent}} usado",
+    "parts": {
+      "system": "Prompt do sistema",
+      "tools": "Definições de ferramentas",
+      "chat": "Mensagens do chat",
+      "files": "Arquivos e documentos",
+      "other": "Outros (resultados de ferramentas e buscas, lembranças)"
+    }
+  },
+  "compaction": {
+    "compact_chat": "Resumir chat para liberar espaço",
+    "summarized": "Chat resumido",
+    "tokens": "~{{tokens}} tokens",
+    "summarizing": "Resumindo chat...",
+    "summarizing_step": "Resumindo chat ({{step}} de {{steps}})...",
+    "title": "Resumo do chat",
+    "description": "As mensagens acima deste ponto continuam visíveis, mas o modelo recebe este resumo no lugar delas.",
+    "chats_summarized": "Chats resumidos",
+    "tokens_saved": "Tokens economizados",
+    "before": "Antes",
+    "after": "Depois",
+    "view_summary": "Ver resumo do chat",
+    "view_summary_description_many": "{{count}} de chats resumidos · ~{{tokens}} tokens economizados",
+    "view_summary_description_one": "{{count}} chat resumido · ~{{tokens}} tokens economizados",
+    "view_summary_description_other": "{{count}} chats resumidos · ~{{tokens}} tokens economizados",
+    "stopped": "O resumo foi interrompido. Seu chat não foi alterado.",
+    "failed": "Não foi possível resumir o chat.",
+    "failed_with_error": "Não foi possível resumir o chat: {{error}}",
+    "nothing_to_summarize": "Ainda não há nada para resumir neste chat.",
+    "nothing_new_to_summarize": "Não há novas mensagens para resumir desde a última vez que este chat foi compactado.",
+    "busy": "Aguarde a resposta atual terminar antes de resumir.",
+    "done": "Chat resumido.",
+    "already_summarizing": "Este chat já está sendo resumido."
   },
   "drawer": {
     "workspaces": "Espaços de Trabalho",

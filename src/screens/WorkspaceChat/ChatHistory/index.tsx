@@ -1,12 +1,13 @@
-import { useMemo, useRef, useState, useCallback } from "react";
-import { FlatList, RefreshControl, View, NativeSyntheticEvent, NativeScrollEvent, LayoutChangeEvent, TouchableOpacity, ListRenderItem } from "react-native";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { FlatList, RefreshControl, View, NativeSyntheticEvent, NativeScrollEvent, LayoutChangeEvent, TouchableOpacity, ListRenderItem, ViewToken } from "react-native";
 import useWideLayout, { CHAT_MAX_WIDTH } from "@/hooks/useWideLayout";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { snapPointsDefault } from "../PromptInput";
-import UserAssistantPair from "./Messages";
+import UserAssistantPair, { CompactionMarkerRow } from "./Messages";
 import { type WorkspaceChatType } from "@/database/models/WorkspaceChat";
 import EmptyList, { EmptyListLoading } from "./EmptyList";
 import { CHAT_HANDLER_EVENTS, useChatHistoryContext } from "@/hooks/useChatHandler/index";
+import { isCompactionMarker, type ChatListItem } from "@/utils/chat/compaction";
 import uiStore from "@/store/UIStore";
 import useKeyboardHeight from "@/hooks/useKeyboardHeight";
 import { ArrowDown } from "phosphor-react-native";
@@ -23,11 +24,18 @@ const AT_BOTTOM_THRESHOLD = 40;
 /** Fallback to clear the "programmatic scroll in flight" flag if no momentum-end event arrives. */
 const PROGRAMMATIC_SCROLL_TIMEOUT_MS = 600;
 
-const keyExtractor = (item: DynamicChatMessage) => item.uuid!;
-const renderItem: ListRenderItem<DynamicChatMessage> = ({ item }) => <UserAssistantPair chat={item} />;
+const keyExtractor = (item: ChatListItem) => item.uuid!;
+/** Once the last message is on screen, how long the content must stop growing before a newly opened thread counts as laid out. */
+const OPENING_SETTLE_MS = 300;
+/** Opening a thread never holds the list for longer than this, whatever the rows do. */
+const OPENING_MAX_MS = 8_000;
+/** How often an opening thread is scrolled to the end of what is rendered so far. */
+const OPENING_NUDGE_MS = 100;
+/** Any part of a row on screen counts as seeing it. */
+const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 0 };
 
 export default function ChatHistory() {
-    const flatListRef = useRef<FlatList<DynamicChatMessage>>(null);
+    const flatListRef = useRef<FlatList<ChatListItem>>(null);
     const contentHeight = useRef(0);
     const viewHeight = useRef(0);
     const isAtBottomRef = useRef(true);
@@ -38,9 +46,48 @@ export default function ChatHistory() {
     const insets = useSafeAreaInsets();
     const palette = usePalette();
     // Only the history slice of the handler - typing in the prompt must not re-render the list.
-    const { chats, isLoadingChats, canScrollChatHistory, isWorking, fetchChats } = useChatHistoryContext();
+    // `items` is what is drawn (chats plus compaction markers); `chats` still decides whether the thread is empty.
+    const { chats, items, isLoadingChats, canScrollChatHistory, isWorking, fetchChats } = useChatHistoryContext();
     const [refreshing, setRefreshing] = useState(false);
     const [isAtBottom, setIsAtBottom] = useState(true);
+    // A thread opens on its last message (the chat screen is mounted again for every thread). The list only renders the rows around what is on screen,
+    // so the end of a long thread does not exist yet when it opens: scrolling to the end of what is
+    // rendered makes the list render the next rows, which moves the end again. Until the last row is
+    // on screen and has stopped growing, or the user takes over, every growth scrolls to the end.
+    const openingRef = useRef(true);
+    /** The last row has been on screen since the thread started opening */
+    const openingReachedEndRef = useRef(false);
+    const openingSettleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const openingMaxTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const openingNudgeTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+    const clearOpeningTimers = useCallback(() => {
+        if (openingSettleTimer.current) clearTimeout(openingSettleTimer.current);
+        if (openingMaxTimer.current) clearTimeout(openingMaxTimer.current);
+        if (openingNudgeTimer.current) clearInterval(openingNudgeTimer.current);
+        openingSettleTimer.current = null;
+        openingMaxTimer.current = null;
+        openingNudgeTimer.current = null;
+    }, []);
+    const endOpening = useCallback(() => {
+        openingRef.current = false;
+        clearOpeningTimers();
+    }, [clearOpeningTimers]);
+    useEffect(() => clearOpeningTimers, [clearOpeningTimers]);
+    const lastItemUuidRef = useRef<string | undefined>(undefined);
+    lastItemUuidRef.current = items[items.length - 1]?.uuid;
+    const settleOpening = useCallback(() => {
+        if (openingSettleTimer.current) clearTimeout(openingSettleTimer.current);
+        openingSettleTimer.current = setTimeout(endOpening, OPENING_SETTLE_MS);
+    }, [endOpening]);
+    // FlatList does not allow this callback to change, hence the ref.
+    const handleViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken<ChatListItem>[] }) => {
+        if (!openingRef.current || openingReachedEndRef.current) return;
+        if (!viewableItems.some((token) => token.item?.uuid === lastItemUuidRef.current)) return;
+        openingReachedEndRef.current = true;
+        settleOpening();
+    }).current;
+    const hasChatsRef = useRef(false);
+    hasChatsRef.current = chats.length > 0;
     const keyboardHeight = useKeyboardHeight();
     const { isWide, windowHeight } = useWideLayout();
     const promptInputHeight = useMemo(() => (windowHeight * (100 - parseFloat(snapPointsDefault[0])) / 100), [windowHeight]);
@@ -110,6 +157,9 @@ export default function ChatHistory() {
 
     const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
         const atBottom = evaluateScroll(event);
+        // While the thread opens the list is moved by us, and a row measured since the last move
+        // would read as the user having scrolled up.
+        if (openingRef.current) return;
         if (programmaticScrollRef.current) {
             // Ignore the intermediate frames of our own animation; once it lands, resume normal tracking.
             if (atBottom) clearProgrammaticScroll();
@@ -127,8 +177,36 @@ export default function ChatHistory() {
     // Fires on every stream flush while a reply grows - keep it to a ref write + one native scroll call.
     const handleContentSizeChange = useCallback((_width: number, height: number) => {
         contentHeight.current = height;
+        if (openingRef.current) {
+            // Past the end on purpose: the list clamps it, and `scrollToEnd` guesses from rows not measured yet.
+            flatListRef.current?.scrollToOffset({ animated: false, offset: height });
+            if (openingReachedEndRef.current) settleOpening();
+            // The list is laid out empty while the chats load, so the limit starts with the first chats.
+            else if (hasChatsRef.current && !openingMaxTimer.current) {
+                openingMaxTimer.current = setTimeout(endOpening, OPENING_MAX_MS);
+                // A scroll made while the list is still laying rows out can be dropped, and then
+                // nothing grows to cause the next one. Keep asking until the end is reached.
+                openingNudgeTimer.current = setInterval(() => {
+                    flatListRef.current?.scrollToOffset({ animated: false, offset: contentHeight.current });
+                }, OPENING_NUDGE_MS);
+            }
+            return;
+        }
         followBottom();
-    }, [followBottom]);
+    }, [followBottom, endOpening, settleOpening]);
+
+    // The thread was summarized after every chat above its last marker.
+    const lastMarkerIndex = useMemo(() => {
+        for (let index = items.length - 1; index >= 0; index--) {
+            const item = items[index];
+            if (isCompactionMarker(item) && item.summary) return index;
+        }
+        return -1;
+    }, [items]);
+    const renderItem = useCallback<ListRenderItem<ChatListItem>>(({ item, index }) => {
+        if (isCompactionMarker(item)) return <CompactionMarkerRow summary={item.summary} step={item.step} steps={item.steps} />;
+        return <UserAssistantPair chat={item} summarized={index < lastMarkerIndex} />;
+    }, [lastMarkerIndex]);
 
     const handleLayout = useCallback((e: LayoutChangeEvent) => {
         viewHeight.current = e.nativeEvent.layout.height;
@@ -148,7 +226,7 @@ export default function ChatHistory() {
                 contentContainerStyle={contentContainerStyle}
                 showsVerticalScrollIndicator={false}
                 scrollEnabled={canScrollChatHistory}
-                data={chats}
+                data={items}
                 keyExtractor={keyExtractor}
                 renderItem={renderItem}
                 ListEmptyComponent={listEmpty}
@@ -156,6 +234,9 @@ export default function ChatHistory() {
                 onContentSizeChange={handleContentSizeChange}
                 onLayout={handleLayout}
                 onScroll={handleScroll}
+                onScrollBeginDrag={endOpening}
+                onViewableItemsChanged={handleViewableItemsChanged}
+                viewabilityConfig={VIEWABILITY_CONFIG}
                 onScrollEndDrag={handleScrollSettled}
                 onMomentumScrollEnd={handleScrollSettled}
                 scrollEventThrottle={32}

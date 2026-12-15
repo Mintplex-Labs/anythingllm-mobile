@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import AnthropicLite from "@/utils/anthropic";
+import { MODEL_MAP } from "../contextWindows";
 
 export interface AnthropicProviderConfig {
   provider: string;
@@ -49,6 +50,13 @@ class AnthropicProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * Anthropic model map - see `contextWindows/modelMap`. Null for a model the map does not know.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return MODEL_MAP.get('anthropic', this.model);
   }
 
   async loadNewModel(model: string) {

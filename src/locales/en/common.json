@@ -490,6 +490,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Could not open the app",
       "unavailable": "No app on this device can open this"
+    },
+    "limits": {
+      "reply_cut_context": "The reply was cut off because the context window is full. Summarize the chat to free up space, then ask the model to continue.",
+      "history_dropped": "The context window is full, so older messages were left out of this reply. Summarize the chat to free up space.",
+      "reply_cut_tokens": "The reply was cut off because it reached the model's token limit.",
+      "summarize": "Summarize chat"
     }
   },
   "quick_context": {
@@ -853,6 +859,7 @@
     "dev_shortcut_hint_other": "Press {{count}} more times to open developer tools",
     "thread_menu": {
       "options": "Thread options",
+      "new_thread": "New Thread",
       "export_failed": "Could not export thread: {{error}}",
       "share_failed": "Could not open share sheet: {{error}}",
       "unknown_error": "unknown error",
@@ -885,6 +892,44 @@
       "new_memory": "New memory",
       "delete_memory": "Delete memory"
     }
+  },
+  "context_window": {
+    "title": "Context window",
+    "usage": "{{used}} / {{window}} tokens",
+    "estimates": "Token counts are estimates.",
+    "not_available": "Context usage is not available yet.",
+    "button_label": "Context window, {{percent}} used",
+    "parts": {
+      "system": "System prompt",
+      "tools": "Tool definitions",
+      "chat": "Chat messages",
+      "files": "Files & documents",
+      "other": "Other (tool & search results, memories)"
+    }
+  },
+  "compaction": {
+    "compact_chat": "Summarize chat to free up space",
+    "summarized": "Chat summarized",
+    "tokens": "~{{tokens}} tokens",
+    "summarizing": "Summarizing chat...",
+    "summarizing_step": "Summarizing chat ({{step}} of {{steps}})...",
+    "title": "Chat summary",
+    "description": "The messages above this point are still shown, but the model is given this summary instead of them.",
+    "chats_summarized": "Chats summarized",
+    "tokens_saved": "Tokens saved",
+    "before": "Before",
+    "after": "After",
+    "view_summary": "View chat summary",
+    "view_summary_description_one": "{{count}} chat summarized · ~{{tokens}} tokens saved",
+    "view_summary_description_other": "{{count}} chats summarized · ~{{tokens}} tokens saved",
+    "stopped": "Summarizing was stopped. Your chat was not changed.",
+    "failed": "The chat could not be summarized.",
+    "failed_with_error": "The chat could not be summarized: {{error}}",
+    "nothing_to_summarize": "There is nothing to summarize in this chat yet.",
+    "nothing_new_to_summarize": "There are no new messages to summarize since this chat was last compacted.",
+    "busy": "Wait for the current reply to finish before summarizing.",
+    "done": "Chat summarized.",
+    "already_summarizing": "This chat is already being summarized."
   },
   "drawer": {
     "workspaces": "Workspaces",

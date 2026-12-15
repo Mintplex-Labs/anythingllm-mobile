@@ -1,9 +1,22 @@
 import { type DynamicChatMessage } from '@/screens/WorkspaceChat/ChatHistory';
-import WorkspaceThread, { type ThreadContextSummary } from '@/database/models/WorkspaceThread';
+import WorkspaceChatSummary, { type ChatSummaryType } from '@/database/models/WorkspaceChatSummary';
 import { parseThinkingParts } from '@/utils/chat';
+import ActiveCompactions from '@/utils/chat/compaction/registry';
 
 /** Plain OpenAI-style chat message - the only shape the compactor needs from a provider. */
 export type CompactionChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+
+export type CompactParams = {
+  threadSlug: string;
+  /** Workspace of the thread, saved on the summary */
+  workspaceSlug: string;
+  history: DynamicChatMessage[];
+  /** The summary `history` was already cut after, if it was - see `ContextCompactor.resolve` */
+  base?: ChatSummaryType | null;
+  force?: boolean;
+  /** What asked for the compaction, for the logs */
+  trigger?: string;
+};
 
 export type ContextCompactorConfig = {
   /** Total tokens the model can see (prompt + reply). */
@@ -12,8 +25,10 @@ export type ContextCompactorConfig = {
   promptBudget: number;
   /** Counts the tokens `messages` render to for the target model (ideally through its real chat template). */
   countTokens: (messages: CompactionChatMessage[]) => Promise<number>;
-  /** Runs a short, tool-free completion and returns its text. */
-  complete: (messages: CompactionChatMessage[], options: { maxTokens: number }) => Promise<string>;
+  /** Runs a short, tool-free completion and returns its text. `signal` stops it. */
+  complete: (messages: CompactionChatMessage[], options: { maxTokens: number; signal: AbortSignal }) => Promise<string>;
+  /** The provider instance the compactor works for - registered with each compaction (see `ActiveCompactions`). */
+  owner?: unknown;
   log?: (message: string, ...args: any[]) => void;
 };
 
@@ -24,12 +39,12 @@ export type ContextCompactorConfig = {
 export type ResolvedHistory = {
   /** Summary of the oldest chats, or null when everything is sent verbatim. */
   summary: string | null;
-  /** How many chats (from the start of the thread) `summary` stands in for. */
+  /** How many chats `summary` stands in for. */
   coveredCount: number;
   /** Chats to send verbatim, in order. */
   recent: DynamicChatMessage[];
-  /** True when a stored summary no longer matched the saved chats and was discarded. */
-  stale: boolean;
+  /** The saved summary `summary` comes from - the next compaction builds on it. */
+  record: ChatSummaryType | null;
 };
 
 /**
@@ -48,15 +63,16 @@ export function truncateMiddle(text: string, maxChars: number, headRatio: number
 
 /**
  * Keeps a long thread inside a small context window by folding its oldest chats into a
- * rolling summary that is persisted on the thread (`WorkspaceThread.contextSummary`).
+ * rolling summary. Each compaction saves a new `WorkspaceChatSummary` row on top of the
+ * previous one, the same as /compact does, so the chat shows a marker where it happened.
  *
  * Provider agnostic: the caller supplies the window size, a token counter and a
  * completion function, so any provider that knows its context window can use this.
  * Only the on-device provider does today.
  *
  * Flow per turn:
- *  1. `resolve()` checks the stored summary still lines up with the saved chats
- *     (deleting/retrying an earlier chat invalidates it) and returns summary + recent chats.
+ *  1. `resolve()` splits the saved chats into the ones the newest summary covers and the
+ *     recent ones (`WorkspaceChatSummary.forThread` already dropped summaries whose chats are gone).
  *  2. The provider sends `summary` inside the system prompt and `recent` verbatim.
  *  3. After the reply, `compact()` runs in the background: once the verbatim history is
  *     using more than `HISTORY_TRIGGER_RATIO` of the prompt budget, the oldest chats are
@@ -107,33 +123,29 @@ export default class ContextCompactor {
     return Math.floor(this.config.promptBudget * ContextCompactor.HISTORY_TARGET_RATIO);
   }
 
-  static load(threadSlug: string): Promise<ThreadContextSummary | null> {
-    return WorkspaceThread.getContextSummary(threadSlug);
-  }
-
-  static clear(threadSlug: string): Promise<boolean> {
-    return WorkspaceThread.setContextSummary(threadSlug, null);
+  static load(threadSlug: string): Promise<ChatSummaryType | null> {
+    return WorkspaceChatSummary.latest(threadSlug);
   }
 
   /**
-   * Splits `history` into the chats a stored summary stands in for and the chats to send
-   * verbatim. A summary only applies when the chat it ends on is still at the position it
-   * was when the summary was written - anything else means history changed underneath it.
+   * Splits `history` into the chats a summary stands in for and the chats to send verbatim.
+   * `stored` applies when its last chat is in `history`: the chats after it are sent. `base` is the
+   * summary `history` was already cut after (see `BaseOpenAILikeProvider.buildPrompt`); it applies
+   * when `stored` is not found in `history`, since `history` then holds no chat it covers.
    */
-  static resolve(history: DynamicChatMessage[], stored: ThreadContextSummary | null): ResolvedHistory {
-    if (!stored?.summary || !stored.throughUuid || !stored.coveredCount) {
-      return { summary: null, coveredCount: 0, recent: history, stale: false };
+  static resolve(history: DynamicChatMessage[], stored: ChatSummaryType | null, base: ChatSummaryType | null = null): ResolvedHistory {
+    const fromRecord = (record: ChatSummaryType, recent: DynamicChatMessage[]): ResolvedHistory => ({
+      summary: record.summary,
+      coveredCount: record.chatCount,
+      recent,
+      record,
+    });
+    if (stored?.summary) {
+      const index = history.findIndex((chat) => chat.uuid === stored.lastChatUuid);
+      if (index !== -1) return fromRecord(stored, history.slice(index + 1));
     }
-    const index = history.findIndex((chat) => chat.uuid === stored.throughUuid);
-    if (index === -1 || index !== stored.coveredCount - 1) {
-      return { summary: null, coveredCount: 0, recent: history, stale: true };
-    }
-    return {
-      summary: stored.summary,
-      coveredCount: stored.coveredCount,
-      recent: history.slice(stored.coveredCount),
-      stale: false,
-    };
+    if (base?.summary) return fromRecord(base, history);
+    return { summary: null, coveredCount: 0, recent: history, record: null };
   }
 
   /** Saved chats as user/assistant pairs (what the provider ultimately sends). */
@@ -157,27 +169,23 @@ export default class ContextCompactor {
   }
 
   /**
-   * Loads the stored summary, validates it against `history` and, when the verbatim
-   * remainder is over the trigger (or `force` is set), folds the oldest chats into the
-   * summary and persists it. Never throws - on failure the unchanged resolution is returned
-   * so the caller can fall back to plain pruning.
+   * Loads the newest summary, splits `history` with it and, when the verbatim remainder is over
+   * the trigger (or `force` is set), folds the oldest chats into a new summary and saves it.
+   * `history` is either every saved chat of the thread or the chats after `base` (see `resolve`).
+   * Never throws - on failure the unchanged resolution is returned so the caller can fall back to
+   * plain pruning.
    */
-  compact({ threadSlug, history, force = false, trigger = 'unspecified' }: { threadSlug: string; history: DynamicChatMessage[]; force?: boolean; trigger?: string }): Promise<ResolvedHistory> {
+  compact({ threadSlug, workspaceSlug, history, base = null, force = false, trigger = 'unspecified' }: CompactParams): Promise<ResolvedHistory> {
     const run = (this.pending ?? Promise.resolve())
       .catch(() => null)
-      .then(() => this.compactNow({ threadSlug, history, force, trigger }));
+      .then(() => this.compactNow({ threadSlug, workspaceSlug, history, base, force, trigger }));
     this.pending = run;
     run.finally(() => { if (this.pending === run) this.pending = null; }).catch(() => null);
     return run;
   }
 
-  private async compactNow({ threadSlug, history, force, trigger }: { threadSlug: string; history: DynamicChatMessage[]; force: boolean; trigger: string }): Promise<ResolvedHistory> {
-    const stored = await ContextCompactor.load(threadSlug);
-    let resolved = ContextCompactor.resolve(history, stored);
-    if (resolved.stale) {
-      this.log(`Stored summary for thread ${threadSlug} covered ${stored?.coveredCount} chat(s) ending at ${stored?.throughUuid}, but that chat is no longer at that position (deleted/retried/forked) - discarding it`);
-      await ContextCompactor.clear(threadSlug);
-    }
+  private async compactNow({ threadSlug, workspaceSlug, history, base, force, trigger }: Required<CompactParams>): Promise<ResolvedHistory> {
+    let resolved = ContextCompactor.resolve(history, await ContextCompactor.load(threadSlug), base);
 
     try {
       const remaining = [...resolved.recent];
@@ -208,22 +216,45 @@ export default class ContextCompactor {
       }
 
       this.log(`Folding the ${toFold.length} oldest chat(s) into the summary for thread ${threadSlug}: history goes ${startingTokens} -> ${remainingTokens} tokens (target <= ${this.targetTokens}), ${remaining.length} chat(s) stay verbatim${resolved.summary ? `, extending an existing summary of ${resolved.coveredCount} chat(s)` : ''}`);
+      // The user may have started summarizing this thread (/compact) while the chats were being
+      // counted. That summary covers these chats too, so leave it to that one.
+      if (ActiveCompactions.get(threadSlug)) {
+        this.log(`Thread ${threadSlug} is already being summarized - skipping this pass`);
+        return resolved;
+      }
+      const controller = new AbortController();
+      ActiveCompactions.begin({ threadSlug, kind: 'auto', provider: this.config.owner ?? null, step: 0, steps: 0, abort: () => controller.abort() });
       let summary = resolved.summary;
-      let coveredCount = resolved.coveredCount;
-      const queue = [...toFold];
-      while (queue.length) {
-        const batch = await this.takeBatchThatFits(summary, queue);
-        summary = await this.summarize(summary, batch);
-        coveredCount += batch.length;
+      try {
+        const queue = [...toFold];
+        while (queue.length) {
+          const batch = await this.takeBatchThatFits(summary, queue);
+          summary = await this.summarize(summary, batch, controller.signal);
+          // A stopped completion can still return what it had so far - never save a summary made from that.
+          if (controller.signal.aborted) throw new Error('Compaction was stopped');
+        }
+      } finally {
+        ActiveCompactions.end(threadSlug);
       }
       if (!summary) throw new Error('Summarisation returned no text');
 
       const last = toFold[toFold.length - 1];
       if (!last.uuid) throw new Error('Cannot persist a summary for a chat without a uuid');
-      await WorkspaceThread.setContextSummary(threadSlug, { summary, throughUuid: last.uuid, coveredCount, updatedAt: Date.now() });
+      const previous = resolved.record;
       const summaryTokens = await this.config.countTokens([{ role: 'system', content: summary }]);
-      this.log(`Compaction done for thread ${threadSlug}: summary now covers ${coveredCount} chat(s) in ~${summaryTokens} tokens (cap ${this.summaryMaxTokens}); next prompt sends summary + ${remaining.length} verbatim chat(s) = ~${summaryTokens + remainingTokens} tokens instead of ${startingTokens}`);
-      resolved = { summary, coveredCount, recent: remaining, stale: false };
+      const record = await WorkspaceChatSummary.create({
+        workspaceSlug,
+        threadSlug,
+        summary,
+        lastChatUuid: last.uuid,
+        // The marker goes below the newest chat there was, which stays verbatim.
+        markerChatUuid: history[history.length - 1]?.uuid ?? null,
+        chatCount: (previous?.chatCount ?? 0) + toFold.length,
+        originalTokens: (previous?.originalTokens ?? 0) + (await this.historyTokens(toFold)),
+        summaryTokens,
+      });
+      this.log(`Compaction done for thread ${threadSlug}: summary now covers ${record.chatCount} chat(s) in ~${summaryTokens} tokens (cap ${this.summaryMaxTokens}); next prompt sends summary + ${remaining.length} verbatim chat(s) = ~${summaryTokens + remainingTokens} tokens instead of ${startingTokens}`);
+      resolved = { summary, coveredCount: record.chatCount, recent: remaining, record };
       return resolved;
     } catch (error) {
       this.log('Compaction failed - history will be pruned instead', error);
@@ -276,9 +307,9 @@ export default class ContextCompactor {
     ];
   }
 
-  private async summarize(previousSummary: string | null, chats: DynamicChatMessage[]): Promise<string> {
+  private async summarize(previousSummary: string | null, chats: DynamicChatMessage[], signal: AbortSignal): Promise<string> {
     // Reasoning models may think before answering - give them room, then strip it.
-    const raw = await this.config.complete(this.summaryPrompt(previousSummary, chats), { maxTokens: this.summaryMaxTokens * 2 });
+    const raw = await this.config.complete(this.summaryPrompt(previousSummary, chats), { maxTokens: this.summaryMaxTokens * 2, signal });
     const { nonThinkingText } = parseThinkingParts(raw);
     const text = (nonThinkingText || raw).replace(/^(updated )?summary:\s*/i, '').trim();
     if (!text) throw new Error('Summarisation returned no text');

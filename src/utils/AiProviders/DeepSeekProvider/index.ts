@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { MODEL_MAP } from "../contextWindows";
 
 export interface DeepSeekProviderConfig {
   provider: string;
@@ -60,6 +61,13 @@ class DeepSeekProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * DeepSeek model map - see `contextWindows/modelMap`. Null for a model the map does not know.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return MODEL_MAP.get('deepseek', this.model);
   }
 
   async loadNewModel(model: string) {

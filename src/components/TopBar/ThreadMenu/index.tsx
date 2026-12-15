@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, NativeEventEmitter, Text, TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { BottomSheetBackdrop, BottomSheetBackdropProps, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brain, CheckCircle, DotsThreeVertical, Export, FileCode, FileMd, FilePdf, FileText, FolderOpen, ShareNetwork } from 'phosphor-react-native';
@@ -11,7 +13,10 @@ import { useBottomSheet, BOTTOM_SHEET_NAMES } from '@/contexts/BottomSheetContex
 import useLlmPreference from '@/hooks/useLLMPreference';
 import usePalette from '@/hooks/usePalette';
 import { type WorkspaceType } from '@/database/models/Workspace';
-import { type WorkspaceThreadType } from '@/database/models/WorkspaceThread';
+import WorkspaceThread, { type WorkspaceThreadType } from '@/database/models/WorkspaceThread';
+import NewThreadIcon from '@/assets/new-thread.svg';
+import uiStore from '@/store/UIStore';
+import { PATHS } from '@/utils/paths';
 import { showToast } from '@/utils/Notification';
 import Telemetry from '@/utils/Telemetry';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +41,7 @@ const EXPORT_ICONS: Record<ExportFormat, typeof FileText> = {
   pdf: FilePdf,
 };
 
-/** The 3-dot trigger shown to the right of the "new thread" button */
+/** The 3-dot trigger at the right end of the top bar, after the context window ring when it is shown */
 export function ThreadMenuIcon() {
   const { t } = useTranslation();
   const { presentSheet } = useBottomSheet();
@@ -73,6 +78,7 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
   const [saved, setSaved] = useState<SavedThreadExport | null>(null);
   const [sharing, setSharing] = useState(false);
   const { sheetBackground, mutedText } = useSheetColors();
+  const navigation = useNavigation<DrawerNavigationProp<any>>();
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} opacity={0.7} />,
@@ -89,6 +95,35 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
     setSaved(null);
     setSharing(false);
     dismissSheet(BOTTOM_SHEET_NAMES.THREAD_MENU);
+  };
+
+  const handleNewThread = () => {
+    // Close the sheet first so it is not left open over the new thread.
+    dismissAllSheets();
+    const eventEmitter = new NativeEventEmitter();
+    WorkspaceThread.create({ workspaceSlug: workspace.slug }).then(newThread => {
+      eventEmitter.emit('workspaceUpdate', {
+        type: 'add-thread',
+        details: {
+          workspaceSlug: workspace.slug,
+          thread: newThread,
+        },
+      });
+      uiStore.emitter.emit(uiStore.globalEvents.REDIRECT, {
+        path: PATHS.workspace_chat,
+        params: { wsSlug: workspace.slug, threadSlug: newThread.slug },
+      });
+      navigation.reset({
+        index: 0,
+        // @ts-ignore
+        routes: [
+          {
+            name: PATHS.workspace_chat,
+            params: { wsSlug: workspace.slug, threadSlug: newThread.slug },
+          },
+        ],
+      });
+    });
   };
 
   const handleExport = async (format: ExportFormat) => {
@@ -156,7 +191,9 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
       <BottomSheetScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 16) + 8 + keyboardHeight }}>
-        {page === 'menu' && <MenuPageContent onMemories={() => setPage('memories')} onExport={() => setPage('export')} />}
+        {page === 'menu' && (
+          <MenuPageContent onNewThread={handleNewThread} onMemories={() => setPage('memories')} onExport={() => setPage('export')} />
+        )}
         {page === 'memories' && <MemoriesPage workspace={workspace} onBack={() => setPage('menu')} />}
         {page === 'export' && (
           <ExportPageContent exporting={exporting} onBack={() => setPage('menu')} onSelect={handleExport} />
@@ -169,11 +206,18 @@ export default function ThreadMenuSheet({ workspace, thread }: { workspace: Work
   );
 }
 
-function MenuPageContent({ onMemories, onExport }: { onMemories: () => void; onExport: () => void }) {
+function MenuPageContent({ onNewThread, onMemories, onExport }: { onNewThread: () => void; onMemories: () => void; onExport: () => void }) {
   const { t } = useTranslation();
   const palette = usePalette();
   return (
     <View style={{ paddingTop: 8 }}>
+      {/* An action rather than a sub-page, so no caret */}
+      <MenuRow
+        icon={<NewThreadIcon width={24} height={24} fill={palette.icon} />}
+        title={t('top_bar.thread_menu.new_thread')}
+        onPress={onNewThread}
+        trailing={null}
+      />
       <MenuRow
         icon={<Brain size={22} color={palette.icon} />}
         title={t('top_bar.thread_menu.memories')}

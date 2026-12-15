@@ -503,6 +503,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Impossible d'ouvrir l'application",
       "unavailable": "Aucune application sur ce téléphone ne peut ouvrir ceci"
+    },
+    "limits": {
+      "reply_cut_context": "La réponse a été interrompue car la fenêtre de contexte est pleine. Résumez le chat pour libérer de l'espace, puis demandez au modèle de continuer.",
+      "history_dropped": "La fenêtre de contexte est pleine, les messages plus anciens ont donc été omis de cette réponse. Résumez le chat pour libérer de l'espace.",
+      "reply_cut_tokens": "La réponse a été interrompue car elle a atteint la limite de jetons du modèle.",
+      "summarize": "Résumer le chat"
     }
   },
   "quick_context": {
@@ -885,6 +891,7 @@
     "dev_shortcut_hint_other": "Appuyez {{count}} fois de plus pour ouvrir les outils de développeur",
     "thread_menu": {
       "options": "Options de fil",
+      "new_thread": "Nouveau fil",
       "export_failed": "Impossible d'exporter le fil : {{error}}",
       "share_failed": "Impossible d'ouvrir la feuille de partage : {{error}}",
       "unknown_error": "erreur inconnue",
@@ -917,6 +924,45 @@
       "new_memory": "Nouveau souvenir",
       "delete_memory": "Supprimer le souvenir"
     }
+  },
+  "context_window": {
+    "title": "Fenêtre de contexte",
+    "usage": "{{used}} / {{window}} jetons",
+    "estimates": "Le nombre de jetons est une estimation.",
+    "not_available": "L'utilisation du contexte n'est pas encore disponible.",
+    "button_label": "Fenêtre de contexte, {{percent}} utilisé",
+    "parts": {
+      "system": "Prompt système",
+      "tools": "Définitions des outils",
+      "chat": "Messages du chat",
+      "files": "Fichiers et documents",
+      "other": "Autre (résultats d'outils et de recherche, souvenirs)"
+    }
+  },
+  "compaction": {
+    "compact_chat": "Résumer le chat pour libérer de l'espace",
+    "summarized": "Chat résumé",
+    "tokens": "~{{tokens}} jetons",
+    "summarizing": "Résumé du chat en cours...",
+    "summarizing_step": "Résumé du chat en cours ({{step}} sur {{steps}})...",
+    "title": "Résumé du chat",
+    "description": "Les messages au-dessus de ce point restent affichés, mais le modèle reçoit ce résumé à leur place.",
+    "chats_summarized": "Chats résumés",
+    "tokens_saved": "Jetons économisés",
+    "before": "Avant",
+    "after": "Après",
+    "view_summary": "Voir le résumé du chat",
+    "view_summary_description_many": "{{count}} de chats résumés · ~{{tokens}} jetons économisés",
+    "view_summary_description_one": "{{count}} chat résumé · ~{{tokens}} jetons économisés",
+    "view_summary_description_other": "{{count}} chats résumés · ~{{tokens}} jetons économisés",
+    "stopped": "Le résumé a été interrompu. Votre chat n'a pas été modifié.",
+    "failed": "Impossible de résumer le chat.",
+    "failed_with_error": "Impossible de résumer le chat : {{error}}",
+    "nothing_to_summarize": "Il n'y a encore rien à résumer dans ce chat.",
+    "nothing_new_to_summarize": "Il n'y a aucun nouveau message à résumer depuis le dernier résumé de ce chat.",
+    "busy": "Attendez la fin de la réponse en cours avant de résumer.",
+    "done": "Chat résumé.",
+    "already_summarizing": "Ce chat est déjà en cours de résumé."
   },
   "drawer": {
     "workspaces": "Espaces de travail",

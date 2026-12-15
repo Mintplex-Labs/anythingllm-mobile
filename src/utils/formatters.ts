@@ -197,6 +197,41 @@ export function numberToPercentageString(number: number | string, significantDig
   return `${(num * 100).toFixed(significantDigits)}%`;
 }
 
+const COMPACT_UNITS = ['', 'K', 'M', 'B', 'T'];
+
+/**
+ * Short form of a count, like `Intl.NumberFormat('en', { notation: 'compact' })`. Done by hand because
+ * Hermes does not reliably support compact notation.
+ * Below 10 of a unit it keeps one decimal, above that it rounds to a whole number.
+ * eg: 950 -> "950", 1234 -> "1.2K", 12_345 -> "12K", 128_000 -> "128K", 1_500_000 -> "1.5M"
+ */
+export function nFormatter(input: number): string {
+  const num = Number(input);
+  if (!Number.isFinite(num)) return '0';
+  const sign = num < 0 ? '-' : '';
+  let value = Math.abs(num);
+  let unit = 0;
+  if (value < 999.5) return `${sign}${Math.round(value)}`;
+  while (unit < COMPACT_UNITS.length - 1) {
+    value /= 1000;
+    unit++;
+    const rounded = value < 9.95 ? Math.round(value * 10) / 10 : Math.round(value);
+    // 999_999 rounds to "1000K": carry on to the next unit and show "1M" instead.
+    if (rounded < 1000 || unit === COMPACT_UNITS.length - 1) return `${sign}${rounded}${COMPACT_UNITS[unit]}`;
+  }
+  return `${sign}${Math.round(value)}${COMPACT_UNITS[unit]}`;
+}
+
+/**
+ * A 0-1 ratio as a percent string. Returns "" when there is no number to show.
+ * eg: (0.256) -> "26%", (0.256, 1) -> "25.6%"
+ */
+export function toPercentString(ratio: number | null | undefined, decimals = 0): string {
+  if (ratio === null || ratio === undefined || Number.isNaN(Number(ratio))) return '';
+  const percentage = Number(ratio) * 100;
+  return `${decimals > 0 ? percentage.toFixed(decimals) : Math.round(percentage).toString()}%`;
+}
+
 export function getOrigin(url: string) {
   try {
     const hostname = new URL(url).hostname;

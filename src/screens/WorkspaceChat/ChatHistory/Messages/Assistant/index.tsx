@@ -16,6 +16,7 @@ import ToolApprovalRequest from "./ToolApprovalRequest";
 import { focusMessageActions } from "../focusMessageActions";
 import { CARD_ACTION_TYPES } from "./Actions";
 import { useIsLightMode } from "@/hooks/usePalette";
+import TokenLimitNotice from "./TokenLimitNotice";
 
 /**
  * The assistant half of a chat row. Receives the latest snapshot of the chat
@@ -30,7 +31,11 @@ import { useIsLightMode } from "@/hooks/usePalette";
  */
 const TRAILING_CHIPS_BOTTOM_PADDING = 10;
 
-export default memo(function AssistantMessage({ chat }: { chat: DynamicChatMessage }) {
+export default memo(function AssistantMessage({ chat, summarized = false }: {
+    chat: DynamicChatMessage;
+    /** The thread was summarized after this chat - hides the notice that asks for it */
+    summarized?: boolean;
+}) {
     const response = chat.response;
     const handleLongPress = () => focusMessageActions(chat, 'assistant');
     // File download cards and citations wait for the reply to finish so streaming text does not keep pushing them down the page.
@@ -48,6 +53,7 @@ export default memo(function AssistantMessage({ chat }: { chat: DynamicChatMessa
             ) : (
                 <TextResponseContainer uuid={chat.uuid} textResponse={response?.textResponse} metrics={response?.metrics} onLongPress={handleLongPress} />
             )}
+            {!chat.isLoading && !summarized && <TokenLimitNotice metrics={response?.metrics} threadSlug={chat.workspaceThreadSlug} />}
             <FileDownloadCards actions={response?.actions} isLoading={chat.isLoading} />
             <ScheduledJobCreatedCards actions={response?.actions} isLoading={chat.isLoading} />
             <ReminderCards actions={response?.actions} isLoading={chat.isLoading} />

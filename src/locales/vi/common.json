@@ -477,6 +477,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Không thể mở ứng dụng",
       "unavailable": "Không có ứng dụng nào trên điện thoại này mở được nội dung này"
+    },
+    "limits": {
+      "reply_cut_context": "Phản hồi bị cắt do cửa sổ ngữ cảnh đã đầy. Hãy tóm tắt cuộc trò chuyện để giải phóng dung lượng, rồi yêu cầu mô hình tiếp tục.",
+      "history_dropped": "Cửa sổ ngữ cảnh đã đầy nên các tin nhắn cũ hơn bị bỏ qua trong phản hồi này. Hãy tóm tắt cuộc trò chuyện để giải phóng dung lượng.",
+      "reply_cut_tokens": "Phản hồi bị cắt do đã đạt giới hạn token của mô hình.",
+      "summarize": "Tóm tắt cuộc trò chuyện"
     }
   },
   "quick_context": {
@@ -821,6 +827,7 @@
     "dev_shortcut_hint_other": "Nhấn {{count}} lần nữa để mở công cụ nhà phát triển",
     "thread_menu": {
       "options": "Tùy chọn luồng",
+      "new_thread": "Luồng mới",
       "export_failed": "Không thể xuất luồng: {{error}}",
       "share_failed": "Không thể mở bảng chia sẻ: {{error}}",
       "unknown_error": "lỗi không xác định",
@@ -853,6 +860,43 @@
       "new_memory": "Bộ nhớ mới",
       "delete_memory": "Xóa bộ nhớ"
     }
+  },
+  "context_window": {
+    "title": "Cửa sổ ngữ cảnh",
+    "usage": "{{used}} / {{window}} token",
+    "estimates": "Số lượng token chỉ là ước tính.",
+    "not_available": "Chưa có thông tin sử dụng ngữ cảnh.",
+    "button_label": "Cửa sổ ngữ cảnh, đã dùng {{percent}}",
+    "parts": {
+      "system": "Prompt hệ thống",
+      "tools": "Định nghĩa công cụ",
+      "chat": "Tin nhắn trò chuyện",
+      "files": "Tệp và tài liệu",
+      "other": "Khác (kết quả công cụ và tìm kiếm, ký ức)"
+    }
+  },
+  "compaction": {
+    "compact_chat": "Tóm tắt cuộc trò chuyện để giải phóng dung lượng",
+    "summarized": "Đã tóm tắt cuộc trò chuyện",
+    "tokens": "~{{tokens}} token",
+    "summarizing": "Đang tóm tắt cuộc trò chuyện...",
+    "summarizing_step": "Đang tóm tắt cuộc trò chuyện ({{step}}/{{steps}})...",
+    "title": "Tóm tắt cuộc trò chuyện",
+    "description": "Các tin nhắn phía trên điểm này vẫn được hiển thị, nhưng mô hình sẽ nhận bản tóm tắt này thay cho chúng.",
+    "chats_summarized": "Số cuộc trò chuyện đã tóm tắt",
+    "tokens_saved": "Token tiết kiệm",
+    "before": "Trước",
+    "after": "Sau",
+    "view_summary": "Xem tóm tắt cuộc trò chuyện",
+    "view_summary_description_other": "Đã tóm tắt {{count}} cuộc trò chuyện · tiết kiệm ~{{tokens}} token",
+    "stopped": "Đã dừng tóm tắt. Cuộc trò chuyện của bạn không bị thay đổi.",
+    "failed": "Không thể tóm tắt cuộc trò chuyện.",
+    "failed_with_error": "Không thể tóm tắt cuộc trò chuyện: {{error}}",
+    "nothing_to_summarize": "Cuộc trò chuyện này chưa có gì để tóm tắt.",
+    "nothing_new_to_summarize": "Không có tin nhắn mới nào để tóm tắt kể từ lần nén cuộc trò chuyện này gần nhất.",
+    "busy": "Hãy đợi phản hồi hiện tại hoàn tất trước khi tóm tắt.",
+    "done": "Đã tóm tắt cuộc trò chuyện.",
+    "already_summarizing": "Cuộc trò chuyện này đang được tóm tắt."
   },
   "drawer": {
     "workspaces": "Không gian làm việc",

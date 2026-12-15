@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { MODEL_LIST_TTL, cachedContextWindow, contextWindowsFromModels, withTimeout } from "../contextWindows";
 
 export interface TogetherAIProviderConfig {
   provider: string;
@@ -49,6 +50,21 @@ class TogetherAIProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * `context_length` of the chat models in Together's model list, same as the desktop server. The list
+   * is cached for an hour and shared by every instance with the same key. Null when the list has no such
+   * chat model or could not be fetched.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return cachedContextWindow('togetherai', this.apiKey ?? '', this.model, () => ({
+      ttl: MODEL_LIST_TTL,
+      fetchAll: async () => {
+        const { data } = await withTimeout(this.client.models.list());
+        return contextWindowsFromModels(data.filter((model: { type?: string }) => model.type === 'chat'), 'context_length');
+      },
+    }));
   }
 
   async loadNewModel(model: string) {

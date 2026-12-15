@@ -477,6 +477,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Tidak dapat membuka aplikasi",
       "unavailable": "Tidak ada aplikasi di ponsel ini yang dapat membuka ini"
+    },
+    "limits": {
+      "reply_cut_context": "Balasan terpotong karena jendela konteks penuh. Ringkas obrolan untuk mengosongkan ruang, lalu minta model melanjutkan.",
+      "history_dropped": "Jendela konteks penuh, sehingga pesan lama tidak disertakan dalam balasan ini. Ringkas obrolan untuk mengosongkan ruang.",
+      "reply_cut_tokens": "Balasan terpotong karena mencapai batas token model.",
+      "summarize": "Ringkas obrolan"
     }
   },
   "quick_context": {
@@ -821,6 +827,7 @@
     "dev_shortcut_hint_other": "Tekan {{count}} kali lagi untuk membuka alat pengembang",
     "thread_menu": {
       "options": "Opsi thread",
+      "new_thread": "Thread Baru",
       "export_failed": "Tidak dapat mengekspor thread: {{error}}",
       "share_failed": "Tidak dapat membuka lembar bagikan: {{error}}",
       "unknown_error": "error tidak diketahui",
@@ -853,6 +860,43 @@
       "new_memory": "Memori baru",
       "delete_memory": "Hapus memori"
     }
+  },
+  "context_window": {
+    "title": "Jendela konteks",
+    "usage": "{{used}} / {{window}} token",
+    "estimates": "Jumlah token adalah perkiraan.",
+    "not_available": "Penggunaan konteks belum tersedia.",
+    "button_label": "Jendela konteks, {{percent}} terpakai",
+    "parts": {
+      "system": "Prompt sistem",
+      "tools": "Definisi alat",
+      "chat": "Pesan obrolan",
+      "files": "File & dokumen",
+      "other": "Lainnya (hasil alat & pencarian, memori)"
+    }
+  },
+  "compaction": {
+    "compact_chat": "Ringkas obrolan untuk mengosongkan ruang",
+    "summarized": "Obrolan diringkas",
+    "tokens": "~{{tokens}} token",
+    "summarizing": "Meringkas obrolan...",
+    "summarizing_step": "Meringkas obrolan ({{step}} dari {{steps}})...",
+    "title": "Ringkasan obrolan",
+    "description": "Pesan di atas titik ini tetap ditampilkan, tetapi model diberi ringkasan ini sebagai gantinya.",
+    "chats_summarized": "Obrolan diringkas",
+    "tokens_saved": "Token dihemat",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "view_summary": "Lihat ringkasan obrolan",
+    "view_summary_description_other": "{{count}} obrolan diringkas · ~{{tokens}} token dihemat",
+    "stopped": "Peringkasan dihentikan. Obrolan Anda tidak diubah.",
+    "failed": "Obrolan tidak dapat diringkas.",
+    "failed_with_error": "Obrolan tidak dapat diringkas: {{error}}",
+    "nothing_to_summarize": "Belum ada yang dapat diringkas dalam obrolan ini.",
+    "nothing_new_to_summarize": "Tidak ada pesan baru untuk diringkas sejak obrolan ini terakhir dipadatkan.",
+    "busy": "Tunggu balasan saat ini selesai sebelum meringkas.",
+    "done": "Obrolan diringkas.",
+    "already_summarizing": "Obrolan ini sedang diringkas."
   },
   "drawer": {
     "workspaces": "Ruang Kerja",

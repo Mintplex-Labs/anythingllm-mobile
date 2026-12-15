@@ -1,7 +1,8 @@
 import { defaultModels } from "@/utils/models";
 import LlamaRnWrapper, { ILlamaRnStreamCallback, OnDeviceRuntimeInfo } from "./llamaRn";
-import BaseOpenAILikeProvider, { ICompleteResponse, IStreamCallback, IStreamEvent, PromptShape, withoutImageAttachments } from "../baseOpenAILikeProvider";
-import ContextCompactor from "@/utils/chat/contextCompaction";
+import BaseOpenAILikeProvider, { ICompleteResponse, IStreamCallback, IStreamEvent, PromptShape, UtilityCompletionOptions, withoutImageAttachments } from "../baseOpenAILikeProvider";
+import { type CompactionChatMessage } from "@/utils/chat/contextCompaction";
+import TokenManager from "@/utils/tiktoken";
 import OpenAILite from "@/utils/openai";
 import MODEL_CARDS, { EMBEDDING_MODEL, RERANKER_MODEL } from "@/utils/models/defaults";
 import { DEFAULT_GGUF_FOLDER } from "@/utils/models/manager";
@@ -278,13 +279,22 @@ export default class OnDeviceProvider extends BaseOpenAILikeProvider {
     return this.submodule!.getChatCompletion(messages);
   }
 
+  /** The workspace context length the model is loaded with. */
+  override async contextWindow(): Promise<number | null> {
+    return this.submodule?.contextLength ?? this.workspace?.contextLength ?? LlamaRnWrapper.DEFAULT_CONTEXT_LENGTH;
+  }
+
   /**
-   * Fits the prompt to the on-device context window before it is rendered:
-   *  - RAG chunks are capped to their share of the prompt budget (they are prepended to the latest user message, which pruning only shrinks as a last resort)
-   *  - the oldest chats are replaced by the thread's rolling summary (see `ContextCompactor`)
-   * Compaction normally runs in the background after each reply (`scheduleCompaction`), so this
-   * only summarises inline when history outgrew the budget since then - the user sees a status line for it.
+   * A tool-free llama.rn completion for housekeeping (eg: chat summaries). Queued behind any running
+   * generation, and cancelled by `options.signal` only - never by the stop button of a reply.
    */
+  override async utilityCompletion(messages: { role: string; content: string }[], options: UtilityCompletionOptions = {}): Promise<string> {
+    if (!this.submodule) throw new Error(i18n.t('models.no_model_loaded_error'));
+    const text = await this.submodule.completeUtility(messages as CompactionChatMessage[], options.maxTokens, options.signal ?? null);
+    throwIfAborted(options.signal);
+    return text;
+  }
+
   /**
    * Memories share the small on-device window with history and RAG, so the always-on block gets a
    * fixed slice of the prompt budget (a 2k window with 35% held for the reply leaves ~130 tokens,
@@ -297,6 +307,14 @@ export default class OnDeviceProvider extends BaseOpenAILikeProvider {
     return Math.max(48, Math.floor(promptBudget * OnDeviceProvider.MEMORY_BUDGET_RATIO));
   }
 
+  /**
+   * Fits the prompt to the on-device context window before it is rendered:
+   *  - RAG chunks are capped to their share of the prompt budget (they are prepended to the latest user message, which pruning only shrinks as a last resort)
+   *  - the oldest chats are replaced by the thread's newest summary (see `ContextCompactor`)
+   * `buildPrompt` already cut the history after the newest saved summary and passes it in `summary`.
+   * Compaction normally runs in the background after each reply (`scheduleCompaction`), so this
+   * only summarises inline when history outgrew the budget since then - the user sees a status line for it.
+   */
   protected override async shapePrompt(rawShape: PromptShape, { threadSlug, onStatus }: { threadSlug: string | null; onStatus?: (status: string) => void }): Promise<PromptShape> {
     if (!this.submodule) return rawShape;
     // Photos from earlier turns are never re-sent on-device: each one costs hundreds of tokens of a
@@ -307,23 +325,24 @@ export default class OnDeviceProvider extends BaseOpenAILikeProvider {
     if (!threadSlug || !shape.history.length) return { ...shape, contextTexts };
 
     const compactor = this.submodule.compactor;
-    let resolved = ContextCompactor.resolve(shape.history, await ContextCompactor.load(threadSlug));
-    if (resolved.stale) await ContextCompactor.clear(threadSlug);
+    const workspaceSlug = this.workspace?.slug ?? '';
+    const base = shape.summaryRecord ?? null;
+    let resolved = { summary: shape.summary, coveredCount: base?.chatCount ?? 0, recent: shape.history, record: base };
 
     if (compactor.isRunning) {
       this.log('A background compaction is still running - waiting for it before building the prompt');
       onStatus?.(i18n.t('models.status.summarizing'));
-      resolved = await compactor.compact({ threadSlug, history: shape.history, trigger: 'inline before prompt, after waiting on background pass' });
+      resolved = await compactor.compact({ threadSlug, workspaceSlug, history: shape.history, base, trigger: 'inline before prompt, after waiting on background pass' });
     } else if (await compactor.shouldCompact(resolved.recent)) {
       this.log('History outgrew the prompt budget since the last background pass (or that pass was skipped/failed) - compacting before this prompt');
       onStatus?.(i18n.t('models.status.summarizing'));
-      resolved = await compactor.compact({ threadSlug, history: shape.history, trigger: 'inline before prompt' });
+      resolved = await compactor.compact({ threadSlug, workspaceSlug, history: shape.history, base, trigger: 'inline before prompt' });
     }
     if (resolved.summary) {
       this.log(`Sending a summary in place of the ${resolved.coveredCount} oldest chat(s); ${resolved.recent.length} sent verbatim`);
       onStatus?.(i18n.t('models.status.using_summary', { count: resolved.coveredCount }));
     }
-    return { history: resolved.recent, contextTexts, summary: resolved.summary };
+    return { history: resolved.recent, contextTexts, summary: resolved.summary, summaryRecord: resolved.record };
   }
 
   /**
@@ -338,7 +357,7 @@ export default class OnDeviceProvider extends BaseOpenAILikeProvider {
     if (!threadSlug || !last.uuid) return;
     const history = [...messages.slice(0, -1), { ...last, response: { ...(last.response as any), textResponse } }];
     this.submodule.compactor
-      .compact({ threadSlug, history, trigger: 'background after reply' })
+      .compact({ threadSlug, workspaceSlug: this.workspace?.slug ?? '', history, trigger: 'background after reply' })
       .catch((error) => this.log('Background context compaction failed', error));
   }
 
@@ -403,7 +422,16 @@ export default class OnDeviceProvider extends BaseOpenAILikeProvider {
 
     throwIfAborted(this.abortSignal);
     if (finalResult.truncatedByContext) onStream('report_status', i18n.t('models.status.reply_truncated'));
-    if (fullResult.metrics) onStream('report_metrics', fullResult.metrics);
+    if (fullResult.metrics) onStream('report_metrics', {
+      ...fullResult.metrics,
+      // The prompt of the last round holds every earlier round too, so it is what fills the window.
+      context_tokens: finalResult.metrics?.context_tokens ?? fullResult.metrics.context_tokens,
+      // Tools are only rendered into the prompt when the model's template takes them.
+      tool_tokens: this.submodule.supportsNativeToolCalling && availableTools.length
+        ? new TokenManager().countFromString(JSON.stringify(availableTools))
+        : 0,
+      ...(finalResult.truncatedByContext ? { truncated: true, context_full: true } : {}),
+    });
     if (citations) onStream('report_citations', citations);
     onStream('complete', '');
     this.scheduleCompaction(messages, finalResult.textResponse);

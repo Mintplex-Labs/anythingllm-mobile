@@ -5,6 +5,7 @@ import { OnDeviceProviderConstructorProps } from '@/utils/AiProviders/onDevice';
 import { findProviderDefinition, providerDisplayName } from '@/utils/llmproviders';
 import ToolsManager from '@/utils/ToolsManager';
 import ActiveChatTurns from '@/utils/chat/activeTurns';
+import ActiveCompactions from '@/utils/chat/compaction/registry';
 
 interface LLMPreferenceContextType {
     llmPreferences: { provider: string; config: any };
@@ -75,7 +76,11 @@ export function LLMPreferenceProvider({ children }: { children: ReactNode }) {
                     // the shared on-device model. Swapping the model would cut it off and save the partial
                     // reply as if it were complete - stop it the way the stop button does instead.
                     const onDevice = llmProvider;
-                    if (onDevice.model !== (onDeviceConfig?.model ?? null)) ActiveChatTurns.abortWhere((turn) => turn.provider === onDevice);
+                    if (onDevice.model !== (onDeviceConfig?.model ?? null)) {
+                        ActiveChatTurns.abortWhere((turn) => turn.provider === onDevice);
+                        // A chat summary being written on it is stopped too (nothing is saved).
+                        ActiveCompactions.all().filter((compaction) => compaction.provider === onDevice).forEach((compaction) => compaction.abort());
+                    }
                     llmProvider.loadNewModel(onDeviceConfig!.model as string);
                     break;
                 }

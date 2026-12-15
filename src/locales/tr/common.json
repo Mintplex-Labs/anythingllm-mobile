@@ -490,6 +490,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Uygulama açılamadı",
       "unavailable": "Bu telefondaki hiçbir uygulama bunu açamıyor"
+    },
+    "limits": {
+      "reply_cut_context": "Bağlam penceresi dolduğu için yanıt yarıda kesildi. Yer açmak için sohbeti özetleyin, ardından modelden devam etmesini isteyin.",
+      "history_dropped": "Bağlam penceresi dolu olduğundan eski mesajlar bu yanıta dahil edilmedi. Yer açmak için sohbeti özetleyin.",
+      "reply_cut_tokens": "Yanıt, modelin belirteç sınırına ulaştığı için yarıda kesildi.",
+      "summarize": "Sohbeti özetle"
     }
   },
   "quick_context": {
@@ -853,6 +859,7 @@
     "dev_shortcut_hint_other": "Geliştirici araçlarını açmak için {{count}} kez daha basın",
     "thread_menu": {
       "options": "İş parçacığı seçenekleri",
+      "new_thread": "Yeni İş Parçacığı",
       "export_failed": "İş parçacığı dışa aktarılamadı: {{error}}",
       "share_failed": "Paylaş sayfası açılamadı: {{error}}",
       "unknown_error": "bilinmeyen hata",
@@ -885,6 +892,44 @@
       "new_memory": "Yeni anı",
       "delete_memory": "Anıyı sil"
     }
+  },
+  "context_window": {
+    "title": "Bağlam penceresi",
+    "usage": "{{used}} / {{window}} belirteç",
+    "estimates": "Belirteç sayıları tahminidir.",
+    "not_available": "Bağlam kullanımı henüz mevcut değil.",
+    "button_label": "Bağlam penceresi, {{percent}} kullanıldı",
+    "parts": {
+      "system": "Sistem istemi",
+      "tools": "Araç tanımları",
+      "chat": "Sohbet mesajları",
+      "files": "Dosyalar ve belgeler",
+      "other": "Diğer (araç ve arama sonuçları, anılar)"
+    }
+  },
+  "compaction": {
+    "compact_chat": "Yer açmak için sohbeti özetle",
+    "summarized": "Sohbet özetlendi",
+    "tokens": "~{{tokens}} belirteç",
+    "summarizing": "Sohbet özetleniyor...",
+    "summarizing_step": "Sohbet özetleniyor ({{step}} / {{steps}})...",
+    "title": "Sohbet özeti",
+    "description": "Bu noktanın üstündeki mesajlar hâlâ gösterilir, ancak modele onların yerine bu özet verilir.",
+    "chats_summarized": "Özetlenen sohbetler",
+    "tokens_saved": "Kazanılan belirteçler",
+    "before": "Önce",
+    "after": "Sonra",
+    "view_summary": "Sohbet özetini görüntüle",
+    "view_summary_description_one": "{{count}} sohbet özetlendi · ~{{tokens}} belirteç kazanıldı",
+    "view_summary_description_other": "{{count}} sohbet özetlendi · ~{{tokens}} belirteç kazanıldı",
+    "stopped": "Özetleme durduruldu. Sohbetiniz değiştirilmedi.",
+    "failed": "Sohbet özetlenemedi.",
+    "failed_with_error": "Sohbet özetlenemedi: {{error}}",
+    "nothing_to_summarize": "Bu sohbette henüz özetlenecek bir şey yok.",
+    "nothing_new_to_summarize": "Bu sohbet en son sıkıştırıldığından beri özetlenecek yeni mesaj yok.",
+    "busy": "Özetlemeden önce mevcut yanıtın bitmesini bekleyin.",
+    "done": "Sohbet özetlendi.",
+    "already_summarizing": "Bu sohbet zaten özetleniyor."
   },
   "drawer": {
     "workspaces": "Çalışma Alanları",

@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel, IStreamableResponse } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { LOADED_MODEL_TTL, cachedContextWindow, ollamaLoadedContextWindows, originOf } from "../contextWindows";
 
 export interface LlmmanProviderConfig {
   provider: string;
@@ -111,6 +112,21 @@ class LlmmanProvider extends BaseOpenAILikeProvider {
     }
   }
 
+  /**
+   * The runtime context length llmman loaded the model with, from `/api/ps` - the desktop server calls
+   * it the only accurate source, since llmman's `/api/show` does not report one.
+   * Null until the model has been loaded once on this connection (eg: before the first reply); after
+   * that the last known value is kept while llmman unloads the model between chats.
+   */
+  override async contextWindow(): Promise<number | null> {
+    const origin = originOf(this.baseURL);
+    if (!origin) return null;
+    return cachedContextWindow('llmman', `${origin}|${this.apiKey ?? ''}`, this.model, () => ({
+      ttl: LOADED_MODEL_TTL,
+      fetchAll: () => ollamaLoadedContextWindows(origin, this.apiKey),
+    }));
+  }
+
   async loadNewModel(model: string) {
     this.model = model;
   }
@@ -155,14 +171,14 @@ class LlmmanProvider extends BaseOpenAILikeProvider {
     return hasToolSupport;
   }
 
-  override async streamGetChatCompletion(messages: any[] = [], availableTools: any[] = []): Promise<IStreamableResponse> {
+  override async streamGetChatCompletion(messages: any[] = [], availableTools: any[] = [], signal?: AbortSignal | null): Promise<IStreamableResponse> {
     let tools = availableTools;
     if (availableTools.length > 0 && !(await this.checkToolSupport())) {
       this.log(`Model ${this.model} does not support tools, removing them from request.`);
       tools = [];
     }
 
-    return super.streamGetChatCompletion(messages, tools);
+    return super.streamGetChatCompletion(messages, tools, signal);
   }
 }
 

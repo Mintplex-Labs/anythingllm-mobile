@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { MODEL_MAP } from "../contextWindows";
 
 export interface XAIProviderConfig {
   provider: string;
@@ -47,6 +48,13 @@ class XAIProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * xAI model map - see `contextWindows/modelMap`. Null for a model the map does not know.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return MODEL_MAP.get('xai', this.model);
   }
 
   async loadNewModel(model: string) {

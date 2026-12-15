@@ -492,10 +492,10 @@
       "unavailable": "Geen enkele app op dit toestel kan dit openen"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "Het antwoord is afgebroken omdat het contextvenster vol is. Vat de chat samen om ruimte vrij te maken en vraag het model daarna om door te gaan.",
+      "history_dropped": "Het contextvenster is vol, daarom zijn oudere berichten weggelaten uit dit antwoord. Vat de chat samen om ruimte vrij te maken.",
+      "reply_cut_tokens": "Het antwoord is afgebroken omdat de tokenlimiet van het model is bereikt.",
+      "summarize": "Chat samenvatten"
     }
   },
   "quick_context": {
@@ -859,7 +859,7 @@
     "dev_shortcut_hint_other": "Druk {{count}} meer keren om ontwikkelaarshulpmiddelen te openen",
     "thread_menu": {
       "options": "Draadje-opties",
-      "new_thread": null,
+      "new_thread": "Nieuwe thread",
       "export_failed": "Kon draadje niet exporteren: {{error}}",
       "share_failed": "Kon deelblad niet openen: {{error}}",
       "unknown_error": "onbekende fout",
@@ -894,42 +894,42 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "Contextvenster",
+    "usage": "{{used}} / {{window}} tokens",
+    "estimates": "Het aantal tokens is een schatting.",
+    "not_available": "Contextgebruik is nog niet beschikbaar.",
+    "button_label": "Contextvenster, {{percent}} gebruikt",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "Systeemprompt",
+      "tools": "Hulpmiddeldefinities",
+      "chat": "Chatberichten",
+      "files": "Bestanden en documenten",
+      "other": "Overig (resultaten van tools en zoekopdrachten, herinneringen)"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_one": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "Chat samenvatten om ruimte vrij te maken",
+    "summarized": "Chat samengevat",
+    "tokens": "~{{tokens}} tokens",
+    "summarizing": "Chat samenvatten...",
+    "summarizing_step": "Chat samenvatten ({{step}} van {{steps}})...",
+    "title": "Chatsamenvatting",
+    "description": "De berichten boven dit punt blijven zichtbaar, maar het model krijgt in plaats daarvan deze samenvatting.",
+    "chats_summarized": "Chats samengevat",
+    "tokens_saved": "Bespaarde tokens",
+    "before": "Voor",
+    "after": "Na",
+    "view_summary": "Chatsamenvatting bekijken",
+    "view_summary_description_one": "{{count}} chat samengevat · ~{{tokens}} tokens bespaard",
+    "view_summary_description_other": "{{count}} chats samengevat · ~{{tokens}} tokens bespaard",
+    "stopped": "Samenvatten is gestopt. Je chat is niet gewijzigd.",
+    "failed": "De chat kon niet worden samengevat.",
+    "failed_with_error": "De chat kon niet worden samengevat: {{error}}",
+    "nothing_to_summarize": "Er valt in deze chat nog niets samen te vatten.",
+    "nothing_new_to_summarize": "Er zijn geen nieuwe berichten om samen te vatten sinds deze chat voor het laatst is samengevat.",
+    "busy": "Wacht tot het huidige antwoord klaar is voordat je gaat samenvatten.",
+    "done": "Chat samengevat.",
+    "already_summarizing": "Deze chat wordt al samengevat."
   },
   "drawer": {
     "workspaces": "Werkruimten",

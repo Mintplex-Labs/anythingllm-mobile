@@ -518,10 +518,10 @@
       "unavailable": "Ни одно приложение на этом телефоне не может это открыть"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "Ответ был прерван, потому что контекстное окно заполнено. Подведите итог чата, чтобы освободить место, а затем попросите модель продолжить.",
+      "history_dropped": "Контекстное окно заполнено, поэтому более старые сообщения не вошли в этот ответ. Подведите итог чата, чтобы освободить место.",
+      "reply_cut_tokens": "Ответ был прерван, потому что достиг лимита токенов модели.",
+      "summarize": "Подвести итог чата"
     }
   },
   "quick_context": {
@@ -923,7 +923,7 @@
     "dev_shortcut_hint_other": "Нажмите ещё {{count}} раз, чтобы открыть инструменты разработчика",
     "thread_menu": {
       "options": "Параметры потока",
-      "new_thread": null,
+      "new_thread": "Новый поток",
       "export_failed": "Не удалось экспортировать поток: {{error}}",
       "share_failed": "Не удалось открыть лист общего доступа: {{error}}",
       "unknown_error": "неизвестная ошибка",
@@ -958,44 +958,44 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "Контекстное окно",
+    "usage": "{{used}} / {{window}} токенов",
+    "estimates": "Количество токенов приблизительное.",
+    "not_available": "Данные об использовании контекста пока недоступны.",
+    "button_label": "Контекстное окно, использовано {{percent}}",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "Системный промпт",
+      "tools": "Определения инструментов",
+      "chat": "Сообщения чата",
+      "files": "Файлы и документы",
+      "other": "Другое (результаты инструментов и поиска, воспоминания)"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_few": null,
-    "view_summary_description_many": null,
-    "view_summary_description_one": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "Подвести итог чата, чтобы освободить место",
+    "summarized": "Итог чата подведён",
+    "tokens": "~{{tokens}} токенов",
+    "summarizing": "Подведение итога чата...",
+    "summarizing_step": "Подведение итога чата ({{step}} из {{steps}})...",
+    "title": "Итог чата",
+    "description": "Сообщения выше этой точки по-прежнему отображаются, но модель получает вместо них этот итог.",
+    "chats_summarized": "Чатов обобщено",
+    "tokens_saved": "Сэкономлено токенов",
+    "before": "До",
+    "after": "После",
+    "view_summary": "Посмотреть итог чата",
+    "view_summary_description_few": "Обобщено чатов: {{count}} · сэкономлено ~{{tokens}} токенов",
+    "view_summary_description_many": "Обобщено чатов: {{count}} · сэкономлено ~{{tokens}} токенов",
+    "view_summary_description_one": "Обобщён {{count}} чат · сэкономлено ~{{tokens}} токенов",
+    "view_summary_description_other": "Обобщено чатов: {{count}} · сэкономлено ~{{tokens}} токенов",
+    "stopped": "Подведение итога остановлено. Ваш чат не изменился.",
+    "failed": "Не удалось подвести итог чата.",
+    "failed_with_error": "Не удалось подвести итог чата: {{error}}",
+    "nothing_to_summarize": "В этом чате пока нечего обобщать.",
+    "nothing_new_to_summarize": "С момента последнего сжатия этого чата новых сообщений для обобщения нет.",
+    "busy": "Дождитесь окончания текущего ответа, прежде чем подводить итог.",
+    "done": "Итог чата подведён.",
+    "already_summarizing": "Итог этого чата уже подводится."
   },
   "drawer": {
     "workspaces": "Рабочие пространства",

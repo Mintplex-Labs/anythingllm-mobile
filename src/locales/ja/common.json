@@ -479,10 +479,10 @@
       "unavailable": "この端末には、これを開けるアプリがありません"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "コンテキストウィンドウがいっぱいのため、返信が途中で切れました。チャットを要約して空きを作り、モデルに続きを依頼してください。",
+      "history_dropped": "コンテキストウィンドウがいっぱいのため、この返信では古いメッセージが除外されました。チャットを要約して空きを作ってください。",
+      "reply_cut_tokens": "モデルのトークン上限に達したため、返信が途中で切れました。",
+      "summarize": "チャットを要約"
     }
   },
   "quick_context": {
@@ -827,7 +827,7 @@
     "dev_shortcut_hint_other": "開発者ツールを開くには、{{count}}回さらに押してください",
     "thread_menu": {
       "options": "スレッドオプション",
-      "new_thread": null,
+      "new_thread": "新しいスレッド",
       "export_failed": "スレッドをエクスポートできませんでした：{{error}}",
       "share_failed": "共有シートを開くことができませんでした：{{error}}",
       "unknown_error": "不明なエラー",
@@ -862,41 +862,41 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "コンテキストウィンドウ",
+    "usage": "{{used}} / {{window}} トークン",
+    "estimates": "トークン数は推定値です。",
+    "not_available": "コンテキストの使用状況はまだ利用できません。",
+    "button_label": "コンテキストウィンドウ、{{percent}} 使用中",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "システムプロンプト",
+      "tools": "ツール定義",
+      "chat": "チャットメッセージ",
+      "files": "ファイルとドキュメント",
+      "other": "その他（ツールや検索の結果、思い出）"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "チャットを要約して空きを作る",
+    "summarized": "チャットを要約しました",
+    "tokens": "約{{tokens}}トークン",
+    "summarizing": "チャットを要約中...",
+    "summarizing_step": "チャットを要約中（{{step}}/{{steps}}）...",
+    "title": "チャットの要約",
+    "description": "この位置より上のメッセージは引き続き表示されますが、モデルにはそれらの代わりにこの要約が渡されます。",
+    "chats_summarized": "要約したチャット",
+    "tokens_saved": "削減したトークン",
+    "before": "要約前",
+    "after": "要約後",
+    "view_summary": "チャットの要約を表示",
+    "view_summary_description_other": "{{count}}件のチャットを要約 · 約{{tokens}}トークン削減",
+    "stopped": "要約を停止しました。チャットは変更されていません。",
+    "failed": "チャットを要約できませんでした。",
+    "failed_with_error": "チャットを要約できませんでした：{{error}}",
+    "nothing_to_summarize": "このチャットには、まだ要約する内容がありません。",
+    "nothing_new_to_summarize": "このチャットを前回要約してから、新しいメッセージはありません。",
+    "busy": "要約する前に、現在の返信が終わるまでお待ちください。",
+    "done": "チャットを要約しました。",
+    "already_summarizing": "このチャットはすでに要約中です。"
   },
   "drawer": {
     "workspaces": "ワークスペース",

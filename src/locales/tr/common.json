@@ -492,10 +492,10 @@
       "unavailable": "Bu telefondaki hiçbir uygulama bunu açamıyor"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "Bağlam penceresi dolduğu için yanıt yarıda kesildi. Yer açmak için sohbeti özetleyin, ardından modelden devam etmesini isteyin.",
+      "history_dropped": "Bağlam penceresi dolu olduğundan eski mesajlar bu yanıta dahil edilmedi. Yer açmak için sohbeti özetleyin.",
+      "reply_cut_tokens": "Yanıt, modelin belirteç sınırına ulaştığı için yarıda kesildi.",
+      "summarize": "Sohbeti özetle"
     }
   },
   "quick_context": {
@@ -859,7 +859,7 @@
     "dev_shortcut_hint_other": "Geliştirici araçlarını açmak için {{count}} kez daha basın",
     "thread_menu": {
       "options": "İş parçacığı seçenekleri",
-      "new_thread": null,
+      "new_thread": "Yeni İş Parçacığı",
       "export_failed": "İş parçacığı dışa aktarılamadı: {{error}}",
       "share_failed": "Paylaş sayfası açılamadı: {{error}}",
       "unknown_error": "bilinmeyen hata",
@@ -894,42 +894,42 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "Bağlam penceresi",
+    "usage": "{{used}} / {{window}} belirteç",
+    "estimates": "Belirteç sayıları tahminidir.",
+    "not_available": "Bağlam kullanımı henüz mevcut değil.",
+    "button_label": "Bağlam penceresi, {{percent}} kullanıldı",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "Sistem istemi",
+      "tools": "Araç tanımları",
+      "chat": "Sohbet mesajları",
+      "files": "Dosyalar ve belgeler",
+      "other": "Diğer (araç ve arama sonuçları, anılar)"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_one": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "Yer açmak için sohbeti özetle",
+    "summarized": "Sohbet özetlendi",
+    "tokens": "~{{tokens}} belirteç",
+    "summarizing": "Sohbet özetleniyor...",
+    "summarizing_step": "Sohbet özetleniyor ({{step}} / {{steps}})...",
+    "title": "Sohbet özeti",
+    "description": "Bu noktanın üstündeki mesajlar hâlâ gösterilir, ancak modele onların yerine bu özet verilir.",
+    "chats_summarized": "Özetlenen sohbetler",
+    "tokens_saved": "Kazanılan belirteçler",
+    "before": "Önce",
+    "after": "Sonra",
+    "view_summary": "Sohbet özetini görüntüle",
+    "view_summary_description_one": "{{count}} sohbet özetlendi · ~{{tokens}} belirteç kazanıldı",
+    "view_summary_description_other": "{{count}} sohbet özetlendi · ~{{tokens}} belirteç kazanıldı",
+    "stopped": "Özetleme durduruldu. Sohbetiniz değiştirilmedi.",
+    "failed": "Sohbet özetlenemedi.",
+    "failed_with_error": "Sohbet özetlenemedi: {{error}}",
+    "nothing_to_summarize": "Bu sohbette henüz özetlenecek bir şey yok.",
+    "nothing_new_to_summarize": "Bu sohbet en son sıkıştırıldığından beri özetlenecek yeni mesaj yok.",
+    "busy": "Özetlemeden önce mevcut yanıtın bitmesini bekleyin.",
+    "done": "Sohbet özetlendi.",
+    "already_summarizing": "Bu sohbet zaten özetleniyor."
   },
   "drawer": {
     "workspaces": "Çalışma Alanları",

@@ -518,10 +518,10 @@
       "unavailable": "Żadna aplikacja na tym telefonie nie może tego otworzyć"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "Odpowiedź została przerwana, ponieważ okno kontekstu jest pełne. Podsumuj czat, aby zwolnić miejsce, a następnie poproś model o kontynuację.",
+      "history_dropped": "Okno kontekstu jest pełne, więc starsze wiadomości zostały pominięte w tej odpowiedzi. Podsumuj czat, aby zwolnić miejsce.",
+      "reply_cut_tokens": "Odpowiedź została przerwana, ponieważ osiągnęła limit tokenów modelu.",
+      "summarize": "Podsumuj czat"
     }
   },
   "quick_context": {
@@ -923,7 +923,7 @@
     "dev_shortcut_hint_other": "Naciśnij {{count}} razy więcej, aby otworzyć narzędzia programistyczne",
     "thread_menu": {
       "options": "Opcje wątku",
-      "new_thread": null,
+      "new_thread": "Nowy wątek",
       "export_failed": "Nie można wyeksportować wątku: {{error}}",
       "share_failed": "Nie można otworzyć arkusza udostępniania: {{error}}",
       "unknown_error": "nieznany błąd",
@@ -958,44 +958,44 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "Okno kontekstu",
+    "usage": "{{used}} / {{window}} tokenów",
+    "estimates": "Liczba tokenów jest szacunkowa.",
+    "not_available": "Użycie kontekstu nie jest jeszcze dostępne.",
+    "button_label": "Okno kontekstu, wykorzystano {{percent}}",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "Prompt systemowy",
+      "tools": "Definicje narzędzi",
+      "chat": "Wiadomości czatu",
+      "files": "Pliki i dokumenty",
+      "other": "Inne (wyniki narzędzi i wyszukiwania, wspomnienia)"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_few": null,
-    "view_summary_description_many": null,
-    "view_summary_description_one": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "Podsumuj czat, aby zwolnić miejsce",
+    "summarized": "Czat podsumowany",
+    "tokens": "~{{tokens}} tokenów",
+    "summarizing": "Podsumowywanie czatu...",
+    "summarizing_step": "Podsumowywanie czatu ({{step}} z {{steps}})...",
+    "title": "Podsumowanie czatu",
+    "description": "Wiadomości powyżej tego miejsca są nadal widoczne, ale model otrzymuje zamiast nich to podsumowanie.",
+    "chats_summarized": "Podsumowane czaty",
+    "tokens_saved": "Zaoszczędzone tokeny",
+    "before": "Przed",
+    "after": "Po",
+    "view_summary": "Zobacz podsumowanie czatu",
+    "view_summary_description_few": "{{count}} podsumowane czaty · zaoszczędzono ~{{tokens}} tokenów",
+    "view_summary_description_many": "{{count}} podsumowanych czatów · zaoszczędzono ~{{tokens}} tokenów",
+    "view_summary_description_one": "{{count}} podsumowany czat · zaoszczędzono ~{{tokens}} tokenów",
+    "view_summary_description_other": "{{count}} podsumowanego czatu · zaoszczędzono ~{{tokens}} tokenów",
+    "stopped": "Podsumowywanie zostało zatrzymane. Twój czat nie został zmieniony.",
+    "failed": "Nie udało się podsumować czatu.",
+    "failed_with_error": "Nie udało się podsumować czatu: {{error}}",
+    "nothing_to_summarize": "W tym czacie nie ma jeszcze nic do podsumowania.",
+    "nothing_new_to_summarize": "Od ostatniego podsumowania tego czatu nie ma nowych wiadomości do podsumowania.",
+    "busy": "Poczekaj na zakończenie bieżącej odpowiedzi przed podsumowaniem.",
+    "done": "Czat podsumowany.",
+    "already_summarizing": "Ten czat jest już podsumowywany."
   },
   "drawer": {
     "workspaces": "Obszary robocze",

@@ -479,10 +479,10 @@
       "unavailable": "此手机上没有可以打开它的应用"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "上下文窗口已满，回复被截断。请总结聊天以腾出空间，然后让模型继续。",
+      "history_dropped": "上下文窗口已满，因此本次回复未包含较早的消息。请总结聊天以腾出空间。",
+      "reply_cut_tokens": "回复已达到模型的令牌上限，因此被截断。",
+      "summarize": "总结聊天"
     }
   },
   "quick_context": {
@@ -827,7 +827,7 @@
     "dev_shortcut_hint_other": "再按 {{count}} 次打开开发者工具",
     "thread_menu": {
       "options": "线程选项",
-      "new_thread": null,
+      "new_thread": "新线程",
       "export_failed": "无法导出线程：{{error}}",
       "share_failed": "无法打开共享表：{{error}}",
       "unknown_error": "未知错误",
@@ -862,41 +862,41 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "上下文窗口",
+    "usage": "{{used}} / {{window}} 个令牌",
+    "estimates": "令牌数量为估算值。",
+    "not_available": "上下文用量暂不可用。",
+    "button_label": "上下文窗口，已使用 {{percent}}",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "系统提示词",
+      "tools": "工具定义",
+      "chat": "聊天消息",
+      "files": "文件和文档",
+      "other": "其他（工具和搜索结果、记忆）"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "总结聊天以腾出空间",
+    "summarized": "聊天已总结",
+    "tokens": "~{{tokens}} 个令牌",
+    "summarizing": "正在总结聊天...",
+    "summarizing_step": "正在总结聊天（{{step}}/{{steps}}）...",
+    "title": "聊天总结",
+    "description": "此处以上的消息仍会显示，但提供给模型的是这份总结，而不是这些消息。",
+    "chats_summarized": "已总结的聊天",
+    "tokens_saved": "节省的令牌",
+    "before": "之前",
+    "after": "之后",
+    "view_summary": "查看聊天总结",
+    "view_summary_description_other": "已总结 {{count}} 个聊天 · 节省 ~{{tokens}} 个令牌",
+    "stopped": "总结已停止。您的聊天未被更改。",
+    "failed": "无法总结此聊天。",
+    "failed_with_error": "无法总结此聊天：{{error}}",
+    "nothing_to_summarize": "此聊天中暂时没有可总结的内容。",
+    "nothing_new_to_summarize": "自上次压缩此聊天以来，没有需要总结的新消息。",
+    "busy": "请等待当前回复完成后再进行总结。",
+    "done": "聊天已总结。",
+    "already_summarizing": "此聊天正在总结中。"
   },
   "drawer": {
     "workspaces": "工作区",

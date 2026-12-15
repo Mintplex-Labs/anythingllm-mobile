@@ -492,10 +492,10 @@
       "unavailable": "Keine App auf diesem Telefon kann das öffnen"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "Die Antwort wurde abgebrochen, weil das Kontextfenster voll ist. Fassen Sie den Chat zusammen, um Platz zu schaffen, und bitten Sie das Modell dann, fortzufahren.",
+      "history_dropped": "Das Kontextfenster ist voll, daher wurden ältere Nachrichten in dieser Antwort weggelassen. Fassen Sie den Chat zusammen, um Platz zu schaffen.",
+      "reply_cut_tokens": "Die Antwort wurde abgebrochen, weil das Token-Limit des Modells erreicht wurde.",
+      "summarize": "Chat zusammenfassen"
     }
   },
   "quick_context": {
@@ -859,7 +859,7 @@
     "dev_shortcut_hint_other": "Drücken Sie {{count}} Mal mehr, um Entwicklertools zu öffnen",
     "thread_menu": {
       "options": "Thread-Optionen",
-      "new_thread": null,
+      "new_thread": "Neuer Thread",
       "export_failed": "Thread konnte nicht exportiert werden: {{error}}",
       "share_failed": "Freigabeblatt konnte nicht geöffnet werden: {{error}}",
       "unknown_error": "unbekannter Fehler",
@@ -894,42 +894,42 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "Kontextfenster",
+    "usage": "{{used}} / {{window}} Token",
+    "estimates": "Token-Zahlen sind Schätzwerte.",
+    "not_available": "Die Kontextnutzung ist noch nicht verfügbar.",
+    "button_label": "Kontextfenster, {{percent}} belegt",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "System-Prompt",
+      "tools": "Tool-Definitionen",
+      "chat": "Chat-Nachrichten",
+      "files": "Dateien & Dokumente",
+      "other": "Sonstiges (Tool- & Suchergebnisse, Erinnerungen)"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_one": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "Chat zusammenfassen, um Platz zu schaffen",
+    "summarized": "Chat zusammengefasst",
+    "tokens": "~{{tokens}} Token",
+    "summarizing": "Chat wird zusammengefasst...",
+    "summarizing_step": "Chat wird zusammengefasst ({{step}} von {{steps}})...",
+    "title": "Chat-Zusammenfassung",
+    "description": "Die Nachrichten oberhalb dieser Stelle werden weiterhin angezeigt, aber das Modell erhält stattdessen diese Zusammenfassung.",
+    "chats_summarized": "Zusammengefasste Chats",
+    "tokens_saved": "Eingesparte Token",
+    "before": "Vorher",
+    "after": "Nachher",
+    "view_summary": "Chat-Zusammenfassung anzeigen",
+    "view_summary_description_one": "{{count}} Chat zusammengefasst · ~{{tokens}} Token eingespart",
+    "view_summary_description_other": "{{count}} Chats zusammengefasst · ~{{tokens}} Token eingespart",
+    "stopped": "Das Zusammenfassen wurde gestoppt. Ihr Chat wurde nicht verändert.",
+    "failed": "Der Chat konnte nicht zusammengefasst werden.",
+    "failed_with_error": "Der Chat konnte nicht zusammengefasst werden: {{error}}",
+    "nothing_to_summarize": "In diesem Chat gibt es noch nichts zusammenzufassen.",
+    "nothing_new_to_summarize": "Seit der letzten Zusammenfassung dieses Chats gibt es keine neuen Nachrichten.",
+    "busy": "Warten Sie, bis die aktuelle Antwort fertig ist, bevor Sie zusammenfassen.",
+    "done": "Chat zusammengefasst.",
+    "already_summarizing": "Dieser Chat wird bereits zusammengefasst."
   },
   "drawer": {
     "workspaces": "Workspaces",

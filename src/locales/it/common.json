@@ -505,10 +505,10 @@
       "unavailable": "Nessuna app su questo telefono può aprirlo"
     },
     "limits": {
-      "reply_cut_context": null,
-      "history_dropped": null,
-      "reply_cut_tokens": null,
-      "summarize": null
+      "reply_cut_context": "La risposta è stata interrotta perché la finestra di contesto è piena. Riassumi la chat per liberare spazio, poi chiedi al modello di continuare.",
+      "history_dropped": "La finestra di contesto è piena, quindi i messaggi più vecchi sono stati esclusi da questa risposta. Riassumi la chat per liberare spazio.",
+      "reply_cut_tokens": "La risposta è stata interrotta perché ha raggiunto il limite di token del modello.",
+      "summarize": "Riassumi chat"
     }
   },
   "quick_context": {
@@ -891,7 +891,7 @@
     "dev_shortcut_hint_other": "Premi {{count}} altre volte per aprire gli strumenti di sviluppo",
     "thread_menu": {
       "options": "Opzioni thread",
-      "new_thread": null,
+      "new_thread": "Nuovo Thread",
       "export_failed": "Impossibile esportare il thread: {{error}}",
       "share_failed": "Impossibile aprire il foglio di condivisione: {{error}}",
       "unknown_error": "errore sconosciuto",
@@ -926,43 +926,43 @@
     }
   },
   "context_window": {
-    "title": null,
-    "usage": null,
-    "estimates": null,
-    "not_available": null,
-    "button_label": null,
+    "title": "Finestra di contesto",
+    "usage": "{{used}} / {{window}} token",
+    "estimates": "Il conteggio dei token è una stima.",
+    "not_available": "L'utilizzo del contesto non è ancora disponibile.",
+    "button_label": "Finestra di contesto, {{percent}} usato",
     "parts": {
-      "system": null,
-      "tools": null,
-      "chat": null,
-      "files": null,
-      "other": null
+      "system": "Prompt di sistema",
+      "tools": "Definizioni degli strumenti",
+      "chat": "Messaggi della chat",
+      "files": "File e documenti",
+      "other": "Altro (risultati di strumenti e ricerche, ricordi)"
     }
   },
   "compaction": {
-    "compact_chat": null,
-    "summarized": null,
-    "tokens": null,
-    "summarizing": null,
-    "summarizing_step": null,
-    "title": null,
-    "description": null,
-    "chats_summarized": null,
-    "tokens_saved": null,
-    "before": null,
-    "after": null,
-    "view_summary": null,
-    "view_summary_description_many": null,
-    "view_summary_description_one": null,
-    "view_summary_description_other": null,
-    "stopped": null,
-    "failed": null,
-    "failed_with_error": null,
-    "nothing_to_summarize": null,
-    "nothing_new_to_summarize": null,
-    "busy": null,
-    "done": null,
-    "already_summarizing": null
+    "compact_chat": "Riassumi la chat per liberare spazio",
+    "summarized": "Chat riassunta",
+    "tokens": "~{{tokens}} token",
+    "summarizing": "Riassunto della chat in corso...",
+    "summarizing_step": "Riassunto della chat in corso ({{step}} di {{steps}})...",
+    "title": "Riassunto della chat",
+    "description": "I messaggi sopra questo punto restano visibili, ma al modello viene fornito questo riassunto al loro posto.",
+    "chats_summarized": "Chat riassunte",
+    "tokens_saved": "Token risparmiati",
+    "before": "Prima",
+    "after": "Dopo",
+    "view_summary": "Visualizza riassunto della chat",
+    "view_summary_description_many": "{{count}} di chat riassunte · ~{{tokens}} token risparmiati",
+    "view_summary_description_one": "{{count}} chat riassunta · ~{{tokens}} token risparmiati",
+    "view_summary_description_other": "{{count}} chat riassunte · ~{{tokens}} token risparmiati",
+    "stopped": "Il riassunto è stato interrotto. La tua chat non è stata modificata.",
+    "failed": "Impossibile riassumere la chat.",
+    "failed_with_error": "Impossibile riassumere la chat: {{error}}",
+    "nothing_to_summarize": "Non c'è ancora nulla da riassumere in questa chat.",
+    "nothing_new_to_summarize": "Non ci sono nuovi messaggi da riassumere dall'ultima volta che questa chat è stata riassunta.",
+    "busy": "Attendi che la risposta attuale sia terminata prima di riassumere.",
+    "done": "Chat riassunta.",
+    "already_summarizing": "Questa chat è già in fase di riassunto."
   },
   "drawer": {
     "workspaces": "Workspace",

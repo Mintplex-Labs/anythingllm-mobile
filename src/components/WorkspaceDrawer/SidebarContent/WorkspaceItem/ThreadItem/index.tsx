@@ -1,6 +1,7 @@
 import React, { useRef, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { BottomSheetModal, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { useTranslation } from 'react-i18next';
 import UnreadDot from '@/components/UnreadDot';
 import { ATTENTION_YELLOW, CTA_BLUE } from '@/utils/theme';

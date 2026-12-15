@@ -256,14 +256,19 @@ export default function PromptInput({ attachmentHandler }: PromptInputProps) {
       presentSheet(BOTTOM_SHEET_NAMES.PRIMARY_PROMPT_INPUT, true);
   }, [activeSheet, currentRoute]);
 
-  // Disable the back button when the input is focused
-  // to prevent page navigation while in full screen
+  // The prompt input is never closed, so the back button shrinks it from full screen instead. It also
+  // does nothing while the input is focused, to prevent page navigation.
   useEffect(() => {
-    const backHandler = BackHandler.addEventListener("hardwareBackPress", () =>
-      isInputFocused ? true : false,
-    );
+    const backHandler = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (isFullScreen) {
+        bottomSheetRef.current?.snapToIndex(0);
+        Keyboard.dismiss();
+        return true;
+      }
+      return isInputFocused;
+    });
     return () => backHandler.remove();
-  }, [isInputFocused]);
+  }, [isInputFocused, isFullScreen]);
 
   // Handle the keyboard dismissing while in the half-open state
   useEffect(() => {

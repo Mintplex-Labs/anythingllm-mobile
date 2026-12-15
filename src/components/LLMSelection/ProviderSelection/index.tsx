@@ -10,10 +10,10 @@ import { ISelection } from '@/screens/Onboarding/ModelSelection';
 import { X, MagnifyingGlass, CaretDown, Circle, CheckCircle } from 'phosphor-react-native';
 import { AVAILABLE_LLM_PROVIDERS, groupProvidersForPicker } from '@/utils/llmproviders';
 import {
-  BottomSheetModal,
   BottomSheetBackdrop,
   BottomSheetScrollView,
 } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@/components/BottomSheetModal';
 import { useTranslation } from 'react-i18next';
 import ExperimentalBadge from '@/components/LLMSelection/ExperimentalBadge';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';

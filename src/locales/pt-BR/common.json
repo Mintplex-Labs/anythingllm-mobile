@@ -503,6 +503,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Não foi possível abrir o aplicativo",
       "unavailable": "Nenhum aplicativo deste telefone consegue abrir isso"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -885,6 +891,7 @@
     "dev_shortcut_hint_other": "Toque {{count}} repetidamente para abrir as ferramentas de desenvolvedor",
     "thread_menu": {
       "options": "Opções de tópico",
+      "new_thread": null,
       "export_failed": "Não foi possível exportar a conversa: {{error}}",
       "share_failed": "Não foi possível abrir o menu de compartilhamento: {{error}}",
       "unknown_error": "Erro desconhecido",
@@ -917,6 +924,45 @@
       "new_memory": "Nova memória",
       "delete_memory": "Excluir memória"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_many": null,
+    "view_summary_description_one": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "Espaços de Trabalho",

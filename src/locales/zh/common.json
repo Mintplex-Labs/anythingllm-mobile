@@ -477,6 +477,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "无法打开应用",
       "unavailable": "此手机上没有可以打开它的应用"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -821,6 +827,7 @@
     "dev_shortcut_hint_other": "再按 {{count}} 次打开开发者工具",
     "thread_menu": {
       "options": "线程选项",
+      "new_thread": null,
       "export_failed": "无法导出线程：{{error}}",
       "share_failed": "无法打开共享表：{{error}}",
       "unknown_error": "未知错误",
@@ -853,6 +860,43 @@
       "new_memory": "新记忆",
       "delete_memory": "删除记忆"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "工作区",

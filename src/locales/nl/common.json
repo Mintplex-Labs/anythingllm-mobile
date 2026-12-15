@@ -490,6 +490,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Kon de app niet openen",
       "unavailable": "Geen enkele app op dit toestel kan dit openen"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -853,6 +859,7 @@
     "dev_shortcut_hint_other": "Druk {{count}} meer keren om ontwikkelaarshulpmiddelen te openen",
     "thread_menu": {
       "options": "Draadje-opties",
+      "new_thread": null,
       "export_failed": "Kon draadje niet exporteren: {{error}}",
       "share_failed": "Kon deelblad niet openen: {{error}}",
       "unknown_error": "onbekende fout",
@@ -885,6 +892,44 @@
       "new_memory": "Nieuwe herinnering",
       "delete_memory": "Herinnering verwijderen"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_one": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "Werkruimten",

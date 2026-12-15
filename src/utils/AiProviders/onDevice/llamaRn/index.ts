@@ -28,6 +28,14 @@ export type NativeLlamaChatMessage = {
 
 export type ILlamaRnStreamCallback = (token: string) => void;
 
+/** One llama.rn round, with what `runCompletion` worked out around it. */
+type RoundResult = NativeCompletionResult & {
+  /** The reply was capped to the room left in the window */
+  cappedByContext: boolean;
+  /** Tokens of the whole rendered prompt, after it was fitted to the window */
+  promptTokens: number;
+};
+
 export type OnDeviceRuntimeInfo = {
   runtime: 'llama.rn';
   /** ggml devices the context runs on. Always CPU - Hexagon/OpenCL offload is deliberately not used (too slow in practice). */
@@ -226,7 +234,8 @@ export default class LlamaRnWrapper {
           contextWindow: this.contextLength,
           promptBudget: this.promptBudget,
           countTokens: (messages) => this.countTokens(messages),
-          complete: (messages, { maxTokens }) => this.completeUtility(messages, maxTokens),
+          complete: (messages, { maxTokens, signal }) => this.completeUtility(messages, maxTokens, signal),
+          owner: this.parent,
           log: (message, ...args) => this.log(message, ...args),
         }),
       };
@@ -524,10 +533,11 @@ export default class LlamaRnWrapper {
 
   /**
    * One-off, tool-free completion for housekeeping (eg: context summaries). Queued behind
-   * any running generation and never aborted by the user's stop button.
+   * any running generation and never aborted by the user's stop button - only by `signal`.
+   * `maxTokens` defaults to `nPredict`.
    */
-  async completeUtility(messages: CompactionChatMessage[], maxTokens: number): Promise<string> {
-    const result = await this.runCompletion(messages as any, [], undefined, null, { nPredict: maxTokens });
+  async completeUtility(messages: CompactionChatMessage[], maxTokens?: number, signal: AbortSignal | null = null): Promise<string> {
+    const result = await this.runCompletion(messages as any, [], undefined, signal, maxTokens ? { nPredict: maxTokens } : {});
     return result.content ?? result.text ?? '';
   }
 
@@ -576,7 +586,7 @@ export default class LlamaRnWrapper {
     return { messages: working, promptTokens, dropped };
   }
 
-  private toCompleteResponse(result: NativeCompletionResult & { cappedByContext?: boolean }): ICompleteResponse {
+  private toCompleteResponse(result: RoundResult): ICompleteResponse {
     // Either llama.cpp filled the window, or we shrank n_predict to the remaining room and the model used all of it.
     const truncatedByContext = !!result.context_full || (!!result.cappedByContext && !!result.stopped_limit && !result.stopped_eos && !result.stopped_word);
     if (truncatedByContext) this.log('Reply hit the context window limit and was cut short. Consider raising the workspace context length.');
@@ -592,6 +602,8 @@ export default class LlamaRnWrapper {
         total_tokens: result.timings.prompt_n + result.timings.predicted_n,
         outputTps: result.timings.predicted_per_second,
         duration: result.timings.predicted_ms,
+        // `prompt_n` only counts the tokens evaluated after KV cache reuse - the window holds the whole prompt.
+        context_tokens: result.promptTokens + result.timings.predicted_n,
       },
     };
   }
@@ -613,7 +625,7 @@ export default class LlamaRnWrapper {
     onToken?: (data: TokenData) => void,
     signal?: AbortSignal | null,
     options: { nPredict?: number } = {},
-  ): Promise<NativeCompletionResult & { cappedByContext: boolean }> {
+  ): Promise<RoundResult> {
     return this.runExclusive(() => this.runCompletionUnlocked(messages, availableTools, onToken, signal, options));
   }
 
@@ -623,7 +635,7 @@ export default class LlamaRnWrapper {
     onToken: ((data: TokenData) => void) | undefined,
     signal: AbortSignal | null | undefined,
     options: { nPredict?: number },
-  ): Promise<NativeCompletionResult & { cappedByContext: boolean }> {
+  ): Promise<RoundResult> {
     this.keepAlive();
     throwIfAborted(signal); // may have been stopped while queued behind another round
     if (this.reloadRequested) {
@@ -676,7 +688,7 @@ export default class LlamaRnWrapper {
         },
         onToken,
       );
-      return { ...result, cappedByContext };
+      return { ...result, cappedByContext, promptTokens };
     } finally {
       if (stopTimer) clearInterval(stopTimer);
       this.isGenerating = false;

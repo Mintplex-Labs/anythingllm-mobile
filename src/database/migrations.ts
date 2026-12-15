@@ -2,6 +2,27 @@ import { schemaMigrations, addColumns, createTable } from '@nozbe/watermelondb/S
 
 export default schemaMigrations({
   migrations: [
+    // v7 -> v8: thread summaries made by chat compaction (see utils/chat/compaction)
+    {
+      toVersion: 8,
+      steps: [
+        createTable({
+          name: 'workspace_chat_summaries',
+          columns: [
+            { name: 'uuid', type: 'string', isIndexed: true },
+            { name: 'workspace_slug', type: 'string', isIndexed: true },
+            { name: 'thread_slug', type: 'string', isIndexed: true },
+            { name: 'summary', type: 'string' },
+            { name: 'last_chat_uuid', type: 'string' },
+            { name: 'marker_chat_uuid', type: 'string', isOptional: true },
+            { name: 'chat_count', type: 'number' },
+            { name: 'original_tokens', type: 'number' },
+            { name: 'summary_tokens', type: 'number' },
+            { name: 'created_at', type: 'number' },
+          ],
+        }),
+      ],
+    },
     // v6 -> v7: unread marker for threads whose reply finished while they were not open
     {
       toVersion: 7,

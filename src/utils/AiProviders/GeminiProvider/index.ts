@@ -1,5 +1,32 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { MODEL_LIST_TTL, MODEL_MAP, fetchJSON, sharedContextWindowCache } from "../contextWindows";
+
+/**
+ * Model id -> `inputTokenLimit` for every chat model on Gemini's native model list, from both the
+ * stable (v1) and the preview (v1beta) API - the same requests `GeminiLLM.fetchModels` makes in the
+ * desktop server. The key goes in the `x-goog-api-key` header rather than the URL.
+ */
+async function geminiContextWindows(apiKey: string | null): Promise<Record<string, number>> {
+  if (!apiKey) return {};
+  const limits: Record<string, number> = {};
+  const results = await Promise.allSettled(['v1', 'v1beta'].map((version) =>
+    fetchJSON(`https://generativelanguage.googleapis.com/${version}/models?pageSize=1000`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    })));
+  for (const result of results) {
+    if (result.status !== 'fulfilled') continue;
+    for (const model of result.value?.models ?? []) {
+      if (!model?.supportedGenerationMethods?.includes('generateContent')) continue;
+      const id = String(model.name ?? '').split('/').pop();
+      const limit = Number(model.inputTokenLimit);
+      if (id && limit > 0) limits[id] ??= limit;
+    }
+  }
+  if (results.every((result) => result.status === 'rejected')) throw new Error('Could not list Gemini models');
+  return limits;
+}
 
 export interface GeminiProviderConfig {
   provider: string;
@@ -58,6 +85,32 @@ class GeminiProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * Same sources as the desktop server, most reliable first:
+   * 1. `inputTokenLimit` from Gemini's own model list (the OpenAI-compatible listing the picker uses
+   *    does not carry it), cached for an hour and shared by every instance with the same key.
+   * 2. The Gemini model map - see `contextWindows/modelMap`.
+   * The map answers right away while the model list is still loading. Null when neither knows the model.
+   */
+  override async contextWindow(): Promise<number | null> {
+    try {
+      const cache = sharedContextWindowCache('gemini', this.apiKey ?? '', () => ({
+        ttl: MODEL_LIST_TTL,
+        fetchAll: () => geminiContextWindows(this.apiKey),
+      }));
+      const listed = cache.get(this.model);
+      const ensuring = cache.ensure(this.model);
+      if (listed) return listed;
+
+      const mapped = await MODEL_MAP.get('gemini', this.model, { wait: false });
+      if (mapped) return mapped;
+      await ensuring;
+      return cache.get(this.model) ?? await MODEL_MAP.get('gemini', this.model);
+    } catch {
+      return null;
+    }
   }
 
   async loadNewModel(model: string) {

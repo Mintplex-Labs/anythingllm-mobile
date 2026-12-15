@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { MODEL_MAP } from "../contextWindows";
 
 export interface MoonshotProviderConfig {
   provider: string;
@@ -55,6 +56,13 @@ class MoonshotProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * Moonshot model map - see `contextWindows/modelMap`. Null for a model the map does not know.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return MODEL_MAP.get('moonshot', this.model);
   }
 
   async loadNewModel(model: string) {

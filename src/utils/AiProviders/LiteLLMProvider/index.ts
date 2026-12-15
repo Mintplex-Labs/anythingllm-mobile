@@ -51,6 +51,14 @@ class LiteLLMProvider extends BaseOpenAILikeProvider {
       });
   }
 
+  /**
+   * The desktop server only knows the window from a limit the user sets (LITE_LLM_MODEL_TOKEN_LIMIT)
+   * and the app has no such setting, so it is unknown.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return null;
+  }
+
   async loadNewModel(model: string) {
     this.model = model;
   }

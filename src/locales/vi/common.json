@@ -477,6 +477,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Không thể mở ứng dụng",
       "unavailable": "Không có ứng dụng nào trên điện thoại này mở được nội dung này"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -821,6 +827,7 @@
     "dev_shortcut_hint_other": "Nhấn {{count}} lần nữa để mở công cụ nhà phát triển",
     "thread_menu": {
       "options": "Tùy chọn luồng",
+      "new_thread": null,
       "export_failed": "Không thể xuất luồng: {{error}}",
       "share_failed": "Không thể mở bảng chia sẻ: {{error}}",
       "unknown_error": "lỗi không xác định",
@@ -853,6 +860,43 @@
       "new_memory": "Bộ nhớ mới",
       "delete_memory": "Xóa bộ nhớ"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "Không gian làm việc",

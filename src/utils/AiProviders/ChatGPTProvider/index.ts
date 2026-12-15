@@ -1,6 +1,7 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import ResponsesLite from "@/utils/openaiResponses";
 import chatgptAuth from "@/utils/chatgpt/auth";
+import { MODEL_MAP } from "../contextWindows";
 
 export interface ChatGPTProviderConfig {
   provider: string;
@@ -51,6 +52,14 @@ class ChatGPTProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * ChatGPT plan models are OpenAI models, so this uses the OpenAI model map - see `contextWindows/modelMap`.
+   * Null for a model the map does not know.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return MODEL_MAP.get('openai', this.model);
   }
 
   async loadNewModel(model: string) {

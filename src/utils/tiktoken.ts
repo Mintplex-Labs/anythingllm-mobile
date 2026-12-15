@@ -22,7 +22,6 @@ export default class TokenManager {
 
   constructor(model = "gpt-3.5-turbo") {
     if (TokenManager.instance && TokenManager.currentModel === model) {
-      this.log("Returning existing instance for model:", model);
       return TokenManager.instance;
     }
 

@@ -516,6 +516,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Nie udało się uruchomić aplikacji",
       "unavailable": "Żadna aplikacja na tym telefonie nie może tego otworzyć"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -917,6 +923,7 @@
     "dev_shortcut_hint_other": "Naciśnij {{count}} razy więcej, aby otworzyć narzędzia programistyczne",
     "thread_menu": {
       "options": "Opcje wątku",
+      "new_thread": null,
       "export_failed": "Nie można wyeksportować wątku: {{error}}",
       "share_failed": "Nie można otworzyć arkusza udostępniania: {{error}}",
       "unknown_error": "nieznany błąd",
@@ -949,6 +956,46 @@
       "new_memory": "Nowe wspomnienie",
       "delete_memory": "Usuń wspomnienie"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_few": null,
+    "view_summary_description_many": null,
+    "view_summary_description_one": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "Obszary robocze",

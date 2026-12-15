@@ -33,6 +33,8 @@ export const GLOBAL_EVENTS = {
   MESSAGE_ACTIONS_FOCUSED: 'MESSAGE_ACTIONS_FOCUSED',
   /** A text or email draft card wants to pick an app - payload is `{ kind, draft }` - opens the draft sheet */
   DRAFT_FOCUSED: 'DRAFT_FOCUSED',
+  /** A compaction marker in the chat was tapped - payload is `{ summary }` - opens the context window sheet on that summary */
+  CHAT_SUMMARY_FOCUSED: 'CHAT_SUMMARY_FOCUSED',
   SUBMIT_PROMPT: 'SUBMIT_PROMPT',
   REFRESH_WORKSPACES: 'REFRESH_WORKSPACES',
   CHAT_HISTORY_REFRESHED: 'CHAT_HISTORY_REFRESHED',

@@ -7,6 +7,7 @@ import WorkspaceThread, { WorkspaceThreadType } from './WorkspaceThread';
 import Document from './Document';
 import uiStore from '@/store/UIStore';
 import Memory from './Memory';
+import WorkspaceChatSummary from './WorkspaceChatSummary';
 import AnythingLLMExternal from '@/utils/AnythingLLMExternal';
 import Telemetry from '@/utils/Telemetry';
 import { getDefaultContextLength } from '@/utils/contextLength';
@@ -315,6 +316,8 @@ export default class Workspace extends Model {
       // Documents cascade to their vectors and the processed text on disk.
       for (const wsSlug of workspaceSlugs) {
         await WorkspaceThread.delete([{ field: 'workspace_slug', value: wsSlug }]);
+        // Threads take their summaries with them - this catches any left by a thread deleted earlier.
+        await WorkspaceChatSummary.delete([{ field: 'workspace_slug', value: wsSlug }]);
         await Document.delete([{ field: 'workspace_slug', value: wsSlug }], true);
       }
       await Memory.deleteForWorkspaces(workspaceSlugs);
@@ -334,6 +337,7 @@ export default class Workspace extends Model {
       this.log(`deleting ${workspaces.length} workspaces`);
       await database.batch(workspaces.map((ws) => ws.prepareDestroyPermanently()));
     });
+    await WorkspaceChatSummary.deleteAll();
     return true;
   }
 

@@ -516,6 +516,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Не удалось открыть приложение",
       "unavailable": "Ни одно приложение на этом телефоне не может это открыть"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -917,6 +923,7 @@
     "dev_shortcut_hint_other": "Нажмите ещё {{count}} раз, чтобы открыть инструменты разработчика",
     "thread_menu": {
       "options": "Параметры потока",
+      "new_thread": null,
       "export_failed": "Не удалось экспортировать поток: {{error}}",
       "share_failed": "Не удалось открыть лист общего доступа: {{error}}",
       "unknown_error": "неизвестная ошибка",
@@ -949,6 +956,46 @@
       "new_memory": "Новое воспоминание",
       "delete_memory": "Удалить воспоминание"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_few": null,
+    "view_summary_description_many": null,
+    "view_summary_description_one": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "Рабочие пространства",

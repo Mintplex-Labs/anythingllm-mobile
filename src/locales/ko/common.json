@@ -477,6 +477,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "앱을 열 수 없습니다.",
       "unavailable": "이 휴대폰에는 이것을 열 수 있는 앱이 없습니다"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -821,6 +827,7 @@
     "dev_shortcut_hint_other": "개발자 도구를 열기 위해 {{count}}회 더 누르세요",
     "thread_menu": {
       "options": "스레드 옵션",
+      "new_thread": null,
       "export_failed": "스레드를 내보낼 수 없음: {{error}}",
       "share_failed": "공유 시트를 열 수 없음: {{error}}",
       "unknown_error": "알 수 없는 오류",
@@ -853,6 +860,43 @@
       "new_memory": "새 메모리",
       "delete_memory": "메모리 삭제"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "워크스페이스",

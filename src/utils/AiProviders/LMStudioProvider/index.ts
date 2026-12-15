@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { LOADED_MODEL_TTL, authHeaders, cachedContextWindow, fetchJSON, originOf } from "../contextWindows";
 
 export interface LMStudioProviderConfig {
   provider: string;
@@ -71,6 +72,30 @@ class LMStudioProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * The context length the model is currently loaded with in LM Studio (`loaded_context_length` on
+   * `/api/v0/models`), same as the desktop server. This is the real limit of a loaded model, whatever
+   * the most it supports is. Null when the model is not loaded or LM Studio could not be asked.
+   */
+  override async contextWindow(): Promise<number | null> {
+    const origin = originOf(this.baseURL);
+    if (!origin) return null;
+    return cachedContextWindow('lmstudio', `${origin}|${this.apiKey ?? ''}`, this.model, () => ({
+      // The loaded length changes whenever the model is reloaded in LM Studio.
+      ttl: LOADED_MODEL_TTL,
+      fetchAll: async () => {
+        const { data: models = [] } = await fetchJSON(`${origin}/api/v0/models`, { headers: authHeaders(this.apiKey) });
+        const limits: Record<string, number | null> = {};
+        for (const model of models ?? []) {
+          if (!model?.id || model.type === 'embeddings') continue;
+          // A model that is no longer loaded forgets its old length.
+          limits[model.id] = Number(model.loaded_context_length) > 0 ? Number(model.loaded_context_length) : null;
+        }
+        return limits;
+      },
+    }));
   }
 
   async loadNewModel(model: string) {

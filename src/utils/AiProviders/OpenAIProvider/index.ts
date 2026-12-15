@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import ResponsesLite from "@/utils/openaiResponses";
+import { MODEL_MAP, openAIBaseModel } from "../contextWindows";
 
 export interface OpenAIProviderConfig {
   provider: string;
@@ -44,6 +45,14 @@ class OpenAIProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * OpenAI model map - see `contextWindows/modelMap`. Null for a model the map does not know.
+   * Fine-tunes use their base model's window.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return MODEL_MAP.get('openai', openAIBaseModel(this.model));
   }
 
   async loadNewModel(model: string) {

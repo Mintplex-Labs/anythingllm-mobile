@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { MODEL_LIST_TTL, cachedContextWindow, contextWindowsFromModels, withTimeout } from "../contextWindows";
 
 export interface FireworksAIProviderConfig {
   provider: string;
@@ -49,6 +50,18 @@ class FireworksAIProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * `context_length` from Fireworks' model list, same as the desktop server. The list is cached for an
+   * hour and shared by every instance with the same key. Null when the list has no such model or could
+   * not be fetched.
+   */
+  override async contextWindow(): Promise<number | null> {
+    return cachedContextWindow('fireworksai', this.apiKey ?? '', this.model, () => ({
+      ttl: MODEL_LIST_TTL,
+      fetchAll: async () => contextWindowsFromModels((await withTimeout(this.client.models.list())).data, 'context_length'),
+    }));
   }
 
   async loadNewModel(model: string) {

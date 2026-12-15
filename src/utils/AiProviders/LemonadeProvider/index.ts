@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IAvailableModel } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { LOADED_MODEL_TTL, authHeaders, cachedContextWindow, fetchJSON } from "../contextWindows";
 
 export interface LemonadeProviderConfig {
   provider: string;
@@ -69,6 +70,28 @@ class LemonadeProvider extends BaseOpenAILikeProvider {
         this.log(`Error fetching models: ${error}`);
         return [];
       });
+  }
+
+  /**
+   * The `ctx_size` Lemonade loaded the model with, from `/api/v1/health` (the route the desktop server
+   * reads loaded models from). The desktop server instead uses a limit the user sets, which the app has
+   * no setting for. Null until the model has been loaded once on this connection (eg: before the first
+   * reply); after that the last known value is kept while Lemonade unloads it.
+   */
+  override async contextWindow(): Promise<number | null> {
+    if (!this.baseURL) return null;
+    return cachedContextWindow('lemonade', `${this.baseURL}|${this.apiKey ?? ''}`, this.model, () => ({
+      ttl: LOADED_MODEL_TTL,
+      fetchAll: async () => {
+        const { all_models_loaded = [] } = await fetchJSON(`${this.baseURL.replace(/\/+$/, '')}/health`, { headers: authHeaders(this.apiKey) });
+        const limits: Record<string, number> = {};
+        for (const model of all_models_loaded ?? []) {
+          const limit = Number(model?.recipe_options?.ctx_size);
+          if (model?.model_name && limit > 0) limits[model.model_name] = limit;
+        }
+        return limits;
+      },
+    }));
   }
 
   async loadNewModel(model: string) {

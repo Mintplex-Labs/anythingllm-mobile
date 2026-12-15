@@ -3,18 +3,13 @@ import {
   View,
   Image,
   TouchableOpacity,
-  NativeEventEmitter,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { List } from 'phosphor-react-native';
 import useDevShortcut from './useDevShortcut';
-import NewThreadIcon from '@/assets/new-thread.svg';
-import WorkspaceThread from '@/database/models/WorkspaceThread';
-import { PATHS } from '@/utils/paths';
 import ModelChip from './ModelChip';
 import ThreadMenuSheet, { ThreadMenuIcon } from './ThreadMenu';
-import uiStore from '@/store/UIStore';
 import useUnreadThreads from '@/hooks/useUnreadThreads';
 import UnreadDot from '@/components/UnreadDot';
 import useActiveChatTurns from '@/hooks/useActiveChatTurns';
@@ -22,16 +17,37 @@ import { ATTENTION_YELLOW } from '@/utils/theme';
 import { useTranslation } from 'react-i18next';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import useWideLayout from '@/hooks/useWideLayout';
+import ContextUsageRing from '@/components/ContextWindow/ContextUsageRing';
+import { toPercentString } from '@/utils/formatters';
 
 /** Left and right clusters share a width so the logo stays centered regardless of how many actions are shown */
 const SIDE_WIDTH = 72;
 
+/**
+ * The context window ring in the top bar. Tapping it opens the context window details.
+ */
+export function ContextUsageButton({ ratio, known, onPress }: { ratio: number; known: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      hitSlop={{ top: 10, bottom: 10, left: 8, right: 4 }}
+      accessibilityRole="button"
+      accessibilityLabel={known ? t('context_window.button_label', { percent: toPercentString(ratio) }) : t('context_window.title')}>
+      <ContextUsageRing ratio={ratio} known={known} size={28} />
+    </TouchableOpacity>
+  );
+}
+
 export default function TopBar({
   workspace,
   thread,
+  contextUsage,
 }: {
   workspace?: any;
   thread?: any;
+  /** Shows the context window ring left of the thread menu */
+  contextUsage?: { ratio: number; known: boolean; onPress: () => void };
 }) {
   const navigation = useNavigation<DrawerNavigationProp<any>>();
   const { registerPress, showDebug } = useDevShortcut({ workspace, thread });
@@ -46,33 +62,6 @@ export default function TopBar({
   const hasUnreadElsewhere = Array.from(unreadThreads.threads).some((slug) => slug !== thread?.slug);
   // A reply in another thread is stopped until the user answers its tool approval - that outranks an unread reply.
   const needsApprovalElsewhere = useActiveChatTurns().some((turn) => turn.awaitingApproval && turn.threadSlug !== thread?.slug);
-
-  function handleNewThread() {
-    const eventEmitter = new NativeEventEmitter();
-    WorkspaceThread.create({ workspaceSlug: workspace.slug }).then(thread => {
-      eventEmitter.emit('workspaceUpdate', {
-        type: 'add-thread',
-        details: {
-          workspaceSlug: workspace.slug,
-          thread,
-        },
-      });
-      uiStore.emitter.emit(uiStore.globalEvents.REDIRECT, {
-        path: PATHS.workspace_chat,
-        params: { wsSlug: workspace.slug, threadSlug: thread.slug },
-      });
-      navigation.reset({
-        index: 0,
-        // @ts-ignore
-        routes: [
-          {
-            name: PATHS.workspace_chat,
-            params: { wsSlug: workspace.slug, threadSlug: thread.slug },
-          },
-        ],
-      });
-    });
-  }
 
   return (
     <View className="flex flex-row items-center justify-between h-fit min-h-[50px] pb-2">
@@ -110,9 +99,7 @@ export default function TopBar({
       <View style={{ width: SIDE_WIDTH, gap: 4 }} className="flex flex-row items-center justify-end">
         {canMakeThread && (
           <>
-            <TouchableOpacity onPress={handleNewThread}>
-              <NewThreadIcon width={32} height={32} fill={palette.icon} />
-            </TouchableOpacity>
+            {contextUsage && <ContextUsageButton ratio={contextUsage.ratio} known={contextUsage.known} onPress={contextUsage.onPress} />}
             <ThreadMenuIcon />
           </>
         )}

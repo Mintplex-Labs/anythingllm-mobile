@@ -19,6 +19,12 @@ import LowMemoryModal from "@/components/LowMemoryModal";
 import i18n from "@/i18n";
 import ActiveChatTurns, { type ActiveChatTurn } from "@/utils/chat/activeTurns";
 import useActiveChatTurns from "@/hooks/useActiveChatTurns";
+import useActiveCompaction from "@/hooks/useActiveCompaction";
+import useTableChanges, { changesInclude } from "@/hooks/useTableChanges";
+import WorkspaceChatSummary, { type ChatSummaryType } from "@/database/models/WorkspaceChatSummary";
+import ActiveCompactions from "@/utils/chat/compaction/registry";
+import { compactThread, isCompactCommand, isCompactionMarker, pendingCompactionMarker, withSummaryMarkers, type ChatListItem, type CompactionOutcome } from "@/utils/chat/compaction";
+import { showToast } from "@/utils/Notification";
 
 type LowMemoryWarning = { status: LowMemoryStatus; resolve: (proceed: boolean) => void };
 
@@ -58,8 +64,14 @@ export interface ChatHandlerInterface {
     /**
      * Stop the reply currently being generated. Aborts the model (on-device, external API
      * or remote instance) and discards the unfinished chat - nothing is saved.
+     * While the thread is being summarized it stops that instead, and nothing is saved either.
      */
     abortChat: () => void;
+    /**
+     * Summarize the thread so far (the Compact button and /compact) and tell the user how it went.
+     * Does nothing for ephemeral handlers and remote threads.
+     */
+    compactChat: () => Promise<void>;
     /**
      * Remove a user/assistant pair from the thread - both from the on-screen history
      * and the database. Chats still being generated cannot be deleted (abort instead).
@@ -88,13 +100,18 @@ export interface ChatHandlerInterface {
 export interface ChatHistoryInterface {
     /** The current chat history for the workspace thread */
     chats: DynamicChatMessage[];
+    /**
+     * What the chat list shows: the chats, with a marker after the chat each summary was made at, and
+     * a pending marker at the end while the thread is being summarized.
+     */
+    items: ChatListItem[];
     /** Whether the chat history is loading */
     isLoadingChats: boolean;
     /** The error if the chat history fails to load */
     errorLoadingChats: Error | null;
     /** Whether the chat history can be scrolled */
     canScrollChatHistory: boolean;
-    /** Whether a reply is being generated */
+    /** Whether a reply is being generated or the thread is being summarized */
     isWorking: boolean;
     /** Fetch the chats from the database wrt to the thread that is available in the context */
     fetchChats: () => Promise<void>;
@@ -123,6 +140,10 @@ export const CHAT_HANDLER_EVENTS = {
     ENABLE_PROMPT_INPUT: 'enable_prompt_input',
     RESET_CHAT: 'reset_chat',
     NEW_CHAT_STARTED: 'new_chat_started',
+    /** Summarize a thread - payload `{ threadSlug }`. Sent by the context window sheet, which lives outside the handler. */
+    COMPACT_CHAT: 'compact_chat',
+    /** Stop summarizing a thread - payload `{ threadSlug }` */
+    STOP_COMPACTION: 'stop_compaction',
 }
 
 function debug(text: string, ...args: any[]) {
@@ -151,7 +172,15 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
     const activeTurns = useActiveChatTurns();
     const ownTurn = ephemeral ? null : activeTurns.find((turn) => turn.threadSlug === thread?.slug) ?? null;
     const replyingElsewhere = isRemote ? null : activeTurns.find((turn) => turn.provider === llmProvider && (ephemeral || turn.threadSlug !== thread?.slug)) ?? null;
-    const isWorking = isSubmitting || !!ownTurn;
+    // A compaction also outlives its screen (see utils/chat/compaction/registry), so read it from the
+    // registry: one started before the screen was reopened still holds the thread.
+    const activeCompaction = useActiveCompaction(thread?.slug);
+    const ownCompaction = ephemeral ? null : activeCompaction;
+    // Only a summary the user asked for holds the thread. While the on-device model makes room on its
+    // own, sending stays open and the prompt waits for it.
+    const isWorking = isSubmitting || !!ownTurn || ownCompaction?.kind === 'manual';
+    /** Saved summaries of this thread, oldest first - shown as markers in the chat list */
+    const [summaries, setSummaries] = useState<ChatSummaryType[]>([]);
 
     // Keep the latest chatsMap in a ref to avoid stale closures inside callbacks
     const chatsMapRef = useRef(chatsMap);
@@ -178,6 +207,15 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             return newMap;
         });
     }, []);
+
+    /** Requests of `loadSummaries` started - an older one finishing late is ignored */
+    const summariesRequestRef = useRef(0);
+    const loadSummaries = useCallback(async () => {
+        if (ephemeral || !thread?.slug) return;
+        const request = ++summariesRequestRef.current;
+        const loaded = await WorkspaceChatSummary.forThread(thread.slug);
+        if (request === summariesRequestRef.current) setSummaries(loaded);
+    }, [ephemeral, thread?.slug]);
 
     const removeChat = useCallback((uuid: string) => {
         setChatsMap((prevMap) => {
@@ -206,8 +244,10 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         if (ephemeral) return true;
         const deleted = await WorkspaceChat.delete([{ field: 'uuid', value: uuid }]);
         debug('Deleted chat', { uuid, deleted });
+        // A summary whose last chat was this one no longer applies - reloading drops it.
+        loadSummaries();
         return deleted;
-    }, [removeChat, ephemeral]);
+    }, [removeChat, ephemeral, loadSummaries]);
 
     /**
      * Controller for the turn currently being generated. Its signal is handed to the
@@ -220,6 +260,12 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         if (controller && !controller.signal.aborted) {
             debug('Aborting current chat generation');
             return controller.abort();
+        }
+        // An automatic compaction runs inside or after a reply - the stop button is for the reply then.
+        const compaction = ephemeral ? null : ActiveCompactions.get(thread?.slug);
+        if (compaction?.kind === 'manual') {
+            debug('Stopping the compaction of this thread');
+            return compaction.abort();
         }
         // The reply was started by an earlier visit to this thread - stop it through the registry.
         if (!ephemeral && thread?.slug && ActiveChatTurns.get(thread.slug)) {
@@ -235,10 +281,13 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         try {
             setIsLoadingChats(true);
             if (!thread?.slug || ephemeral) return;
-            const chats = await WorkspaceChat.find(
-                [{ field: 'workspace_thread_slug', value: thread.slug }],
-                [{ field: 'created_at', direction: 'asc' }]
-            );
+            const [chats] = await Promise.all([
+                WorkspaceChat.find(
+                    [{ field: 'workspace_thread_slug', value: thread.slug }],
+                    [{ field: 'created_at', direction: 'asc' }]
+                ),
+                loadSummaries(),
+            ]);
             setChatsMap((prev) => {
                 const next = new Map<string, DynamicChatMessage>(chats.map(chat => [chat.uuid, { ...chat, isLoading: false }]));
                 // A reply still generating is not saved yet, and one that finished while the query ran
@@ -258,7 +307,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         } finally {
             setIsLoadingChats(false);
         }
-    }, [thread?.slug, ephemeral]);
+    }, [thread?.slug, ephemeral, loadSummaries]);
 
     const disablePromptInput = useCallback(() => {
         _setPromptDisabled(true);
@@ -274,7 +323,12 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             setIsLoadingChats(true);
             setChatsMap(new Map());
             if (ephemeral) return;
+            // A summary of the chats being wiped has nothing left to stand in for.
+            ActiveCompactions.get(thread.slug)?.abort();
+            summariesRequestRef.current++;
+            setSummaries([]);
             await WorkspaceChat.delete([{ field: 'workspace_thread_slug', value: thread.slug }]);
+            await WorkspaceChatSummary.delete([{ field: 'thread_slug', value: thread.slug }]);
             if (!isRemote) return;
             if (remoteThreadSlugRef.current) {
                 await DelegatedProvider.sendCommand(workspace.remoteConfig, 'reset-chat', { workspaceSlug: workspace.remoteConfig.slug, threadSlug: remoteThreadSlugRef.current });
@@ -340,9 +394,12 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
      * Whether a new reply must wait: this thread is already replying, or another reply holds this model
      * instance. Reads the registry, not render state, so it is right the moment a reply starts.
      */
-    const isBlocked = useCallback(() => ActiveChatTurns.all().some((turn) =>
-        (!isRemote && turn.provider === llmProvider) || (!ephemeral && turn.threadSlug === thread?.slug)
-    ), [llmProvider, ephemeral, isRemote, thread?.slug]);
+    const isBlocked = useCallback(() => {
+        // A compaction holds its thread and its provider instance just like a reply does.
+        const holds = (entry: { provider: unknown; threadSlug: string }) =>
+            (!isRemote && entry.provider === llmProvider) || (!ephemeral && entry.threadSlug === thread?.slug);
+        return ActiveChatTurns.all().some(holds) || ActiveCompactions.all().some((compaction) => compaction.kind === 'manual' && holds(compaction));
+    }, [llmProvider, ephemeral, isRemote, thread?.slug]);
 
     /**
      * Process a chat and add it to the chat history
@@ -555,8 +612,51 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         return !isLoadingChats && chatsArray.length > 0;
     }, [isLoadingChats, chatsArray]);
 
+    /** Tell the user how a compaction went. */
+    const announceCompaction = useCallback((outcome: CompactionOutcome) => {
+        switch (outcome.status) {
+            case 'compacted': return showToast(i18n.t('compaction.done'));
+            case 'nothing': return showToast(outcome.alreadyCompacted ? i18n.t('compaction.nothing_new_to_summarize') : i18n.t('compaction.nothing_to_summarize'));
+            case 'busy': return showToast(outcome.reason === 'compacting' ? i18n.t('compaction.already_summarizing') : i18n.t('compaction.busy'));
+            case 'cancelled': return showToast(i18n.t('compaction.stopped'));
+            case 'failed': return showToast(outcome.error ? i18n.t('compaction.failed_with_error', { error: outcome.error }) : i18n.t('compaction.failed'), 'long');
+        }
+    }, []);
+
+    const compactChat = useCallback(async () => {
+        // Remote threads are answered (and compacted) by the remote server; ephemeral ones are never saved.
+        if (ephemeral || isRemote || !workspace || !thread?.slug || !llmProvider) return;
+        let keepingAwake = false;
+        try {
+            activateKeepAwake();
+            keepingAwake = true;
+        } catch (err) {
+            debug('Error keeping the screen awake while compacting', err);
+        }
+        try {
+            debug('Compacting thread', thread.slug);
+            const outcome = await compactThread({ workspace, thread, provider: llmProvider });
+            debug('Compaction finished', outcome.status);
+            announceCompaction(outcome);
+            Telemetry.logEvent(Telemetry.CUSTOM_EVENTS.ACTIONS.CHAT_COMPACTED, {
+                status: outcome.status,
+                llmProvider: llmProvider.name,
+                llmModel: llmProvider.model,
+            });
+        } finally {
+            if (keepingAwake) deactivateKeepAwake();
+        }
+    }, [ephemeral, isRemote, workspace, thread, llmProvider, announceCompaction]);
+
     const submitPrompt = useCallback(async (promptToSubmit?: string, attachments: IAttachment[] = []) => {
         if (!promptToSubmit) promptToSubmit = prompt;
+        // /compact summarizes the thread instead of being sent. A remote thread sends it to the remote
+        // server as typed, and an ephemeral exchange has nothing saved to summarize.
+        if (!ephemeral && !isRemote && isCompactCommand(promptToSubmit.trim())) {
+            _setPrompt('');
+            Keyboard.dismiss();
+            return compactChat();
+        }
         // Read the registry, not render state, so a prompt sent by event right after a reply started is
         // still refused. Keep the text in the input so it is not lost.
         if (isBlocked()) {
@@ -592,7 +692,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             enablePromptInput();
             setIsSubmitting(false);
         }
-    }, [prompt, _processChat, disablePromptInput, enablePromptInput, isRemote, llmProvider, isBlocked]);
+    }, [prompt, _processChat, disablePromptInput, enablePromptInput, isRemote, llmProvider, isBlocked, ephemeral, compactChat]);
 
     const setPrompt = useCallback((promptToSet: string, autoSubmit: boolean = false) => {
         _setPrompt(promptToSet);
@@ -681,13 +781,27 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         };
     }, [thread?.slug, ephemeral, upsertChat, removeChat]);
 
+    // Every summary saved for this thread reaches the list this way, whoever made it: /compact here,
+    // a compaction started before the screen was reopened, or the on-device model compacting by itself.
+    useTableChanges([WorkspaceChatSummary.table], (changes) => {
+        if (!ephemeral && changesInclude(changes, 'thread_slug', thread?.slug)) loadSummaries();
+    });
+
     /**
      * Listen for events from the UI store to manage the prompt state
      */
     useEffect(() => {
         // Remove only this handler's subscriptions on cleanup: the Quick Actions card runs its own chat
         // handler in the same runtime, and removeAllListeners would have torn down the other one's too.
+        // The context window sheet lives outside this handler and names the thread it means.
+        const isThisThread = (event?: { threadSlug?: string }) => !ephemeral && !!thread?.slug && event?.threadSlug === thread.slug;
         const subscriptions = [
+            uiStore.emitter.addListener(CHAT_HANDLER_EVENTS.COMPACT_CHAT, (event?: { threadSlug?: string }) => {
+                if (isThisThread(event)) compactChat();
+            }),
+            uiStore.emitter.addListener(CHAT_HANDLER_EVENTS.STOP_COMPACTION, (event?: { threadSlug?: string }) => {
+                if (isThisThread(event)) ActiveCompactions.get(thread.slug)?.abort();
+            }),
             uiStore.emitter.addListener(CHAT_HANDLER_EVENTS.DISABLE_PROMPT_INPUT, disablePromptInput),
             uiStore.emitter.addListener(CHAT_HANDLER_EVENTS.ENABLE_PROMPT_INPUT, enablePromptInput),
             uiStore.emitter.addListener(CHAT_HANDLER_EVENTS.RESET_CHAT, reset),
@@ -699,7 +813,7 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
             uiStore.emitter.addListener(uiStore.globalEvents.WORKSPACE_REATTACH_REQUESTED, attachWorkspace),
         ];
         return () => subscriptions.forEach((subscription) => subscription.remove());
-    }, [reset, disablePromptInput, enablePromptInput, hideKeyboard, attachWorkspace]);
+    }, [reset, disablePromptInput, enablePromptInput, hideKeyboard, attachWorkspace, compactChat, ephemeral, thread?.slug]);
 
     const handler = useMemo<ChatHandlerInterface>(() => ({
         isWorking,
@@ -710,20 +824,36 @@ function useChatHandler({ workspace, thread, llmProvider, ephemeral = false }: I
         setPrompt,
         submitPrompt,
         abortChat,
+        compactChat,
         deleteChat,
         retryChat,
         isRemote,
         replyingElsewhere,
-    }), [isWorking, fetchChats, reset, prompt, _promptDisabled, setPrompt, submitPrompt, abortChat, deleteChat, retryChat, isRemote, replyingElsewhere]);
+    }), [isWorking, fetchChats, reset, prompt, _promptDisabled, setPrompt, submitPrompt, abortChat, compactChat, deleteChat, retryChat, isRemote, replyingElsewhere]);
+
+    const pendingStep = ownCompaction?.step ?? 0;
+    const pendingSteps = ownCompaction?.steps ?? 0;
+    const isCompacting = !!ownCompaction;
+    const items = useMemo<ChatListItem[]>(() => {
+        const listed = withSummaryMarkers(chatsArray, summaries);
+        if (!isCompacting) return listed;
+        const pending = pendingCompactionMarker(pendingStep, pendingSteps);
+        // The on-device model can compact while it prepares a reply: the summary is of what came before
+        // the message being answered, so the marker goes above it.
+        const last = listed[listed.length - 1];
+        if (last && !isCompactionMarker(last) && last.isLoading) return [...listed.slice(0, -1), pending, last];
+        return [...listed, pending];
+    }, [chatsArray, summaries, isCompacting, pendingStep, pendingSteps]);
 
     const history = useMemo<ChatHistoryInterface>(() => ({
         chats: chatsArray,
+        items,
         isLoadingChats,
         errorLoadingChats,
         canScrollChatHistory,
         isWorking,
         fetchChats,
-    }), [chatsArray, isLoadingChats, errorLoadingChats, canScrollChatHistory, isWorking, fetchChats]);
+    }), [chatsArray, items, isLoadingChats, errorLoadingChats, canScrollChatHistory, isWorking, fetchChats]);
 
     return { handler, history, lowMemoryWarning };
 }

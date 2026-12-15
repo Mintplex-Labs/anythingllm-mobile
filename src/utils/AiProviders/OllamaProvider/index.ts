@@ -1,5 +1,6 @@
 import BaseOpenAILikeProvider, { IStreamableResponse } from "../baseOpenAILikeProvider";
 import OpenAILite from "@/utils/openai";
+import { LOADED_MODEL_TTL, cachedContextWindow, ollamaLoadedContextWindows, originOf } from "../contextWindows";
 
 export interface OllamaProviderConfig {
   provider: string;
@@ -97,6 +98,23 @@ class OllamaProvider extends BaseOpenAILikeProvider {
     }
   }
 
+  /**
+   * The context length Ollama loaded the model with, from `/api/ps`. We chat over `/v1`, which cannot
+   * set `num_ctx`, so this - not the most the model supports - is the real limit.
+   * Null until the model has been loaded once on this connection (eg: before the first reply); after
+   * that the last known value is kept while Ollama unloads the model between chats.
+   */
+  override async contextWindow(): Promise<number | null> {
+    const origin = originOf(this.baseURL);
+    if (!origin) return null;
+    return cachedContextWindow('ollama', `${origin}|${this.apiKey ?? ''}`, this.model, () => ({
+      ttl: LOADED_MODEL_TTL,
+      // Ollama resolves an untagged model name to its :latest tag.
+      normalize: (model) => model.split('/').pop()?.includes(':') ? model : `${model}:latest`,
+      fetchAll: () => ollamaLoadedContextWindows(origin, this.apiKey),
+    }));
+  }
+
   async loadNewModel(model: string) {
     this.model = model;
   }
@@ -170,14 +188,14 @@ class OllamaProvider extends BaseOpenAILikeProvider {
    * to see if the model supports tools. We must remove the tools from the request
    * if the model does not support tools or else Ollama will throw an error.
   */
-  override async streamGetChatCompletion(messages: any[] = [], availableTools: any[] = []): Promise<IStreamableResponse> {
+  override async streamGetChatCompletion(messages: any[] = [], availableTools: any[] = [], signal?: AbortSignal | null): Promise<IStreamableResponse> {
     let tools = availableTools;
     if (availableTools.length > 0 && !(await this.checkToolSupport())) {
       this.log(`Model ${this.model} does not support tools, removing them from request.`);
       tools = [];
     }
 
-    return super.streamGetChatCompletion(messages, tools);
+    return super.streamGetChatCompletion(messages, tools, signal);
   }
 }
 

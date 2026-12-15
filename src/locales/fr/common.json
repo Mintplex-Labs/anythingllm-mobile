@@ -503,6 +503,12 @@
       "open_label": "{{cta}}: {{title}}",
       "open_failed": "Impossible d'ouvrir l'application",
       "unavailable": "Aucune application sur ce téléphone ne peut ouvrir ceci"
+    },
+    "limits": {
+      "reply_cut_context": null,
+      "history_dropped": null,
+      "reply_cut_tokens": null,
+      "summarize": null
     }
   },
   "quick_context": {
@@ -885,6 +891,7 @@
     "dev_shortcut_hint_other": "Appuyez {{count}} fois de plus pour ouvrir les outils de développeur",
     "thread_menu": {
       "options": "Options de fil",
+      "new_thread": null,
       "export_failed": "Impossible d'exporter le fil : {{error}}",
       "share_failed": "Impossible d'ouvrir la feuille de partage : {{error}}",
       "unknown_error": "erreur inconnue",
@@ -917,6 +924,45 @@
       "new_memory": "Nouveau souvenir",
       "delete_memory": "Supprimer le souvenir"
     }
+  },
+  "context_window": {
+    "title": null,
+    "usage": null,
+    "estimates": null,
+    "not_available": null,
+    "button_label": null,
+    "parts": {
+      "system": null,
+      "tools": null,
+      "chat": null,
+      "files": null,
+      "other": null
+    }
+  },
+  "compaction": {
+    "compact_chat": null,
+    "summarized": null,
+    "tokens": null,
+    "summarizing": null,
+    "summarizing_step": null,
+    "title": null,
+    "description": null,
+    "chats_summarized": null,
+    "tokens_saved": null,
+    "before": null,
+    "after": null,
+    "view_summary": null,
+    "view_summary_description_many": null,
+    "view_summary_description_one": null,
+    "view_summary_description_other": null,
+    "stopped": null,
+    "failed": null,
+    "failed_with_error": null,
+    "nothing_to_summarize": null,
+    "nothing_new_to_summarize": null,
+    "busy": null,
+    "done": null,
+    "already_summarizing": null
   },
   "drawer": {
     "workspaces": "Espaces de travail",

@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 export default appSchema({
-  version: 7,
+  version: 8,
   tables: [
     tableSchema({
       name: 'workspaces',
@@ -97,6 +97,25 @@ export default appSchema({
         { name: 'completed_at', type: 'number', isOptional: true },
         // null = the user has not opened this run yet
         { name: 'read_at', type: 'number', isOptional: true },
+      ],
+    }),
+    tableSchema({
+      // Summaries that stand in for the oldest chats of a thread (manual /compact and on-device
+      // auto compaction) - see utils/chat/compaction. Only the newest one is sent to the model.
+      name: 'workspace_chat_summaries',
+      columns: [
+        { name: 'uuid', type: 'string', isIndexed: true },
+        { name: 'workspace_slug', type: 'string', isIndexed: true },
+        { name: 'thread_slug', type: 'string', isIndexed: true },
+        { name: 'summary', type: 'string' },
+        // Chats of the thread up to and including this one are summarized
+        { name: 'last_chat_uuid', type: 'string' },
+        // Chat the UI shows the marker below, when that is not last_chat_uuid
+        { name: 'marker_chat_uuid', type: 'string', isOptional: true },
+        { name: 'chat_count', type: 'number' },
+        { name: 'original_tokens', type: 'number' },
+        { name: 'summary_tokens', type: 'number' },
+        { name: 'created_at', type: 'number' },
       ],
     }),
     tableSchema({

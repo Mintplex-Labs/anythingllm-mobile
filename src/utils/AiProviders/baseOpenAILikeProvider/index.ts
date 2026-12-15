@@ -16,6 +16,10 @@ import MemoryManager, { type PromptMemories } from "@/utils/Memories";
 import Document from "@/database/models/Document";
 import { estimateTokens, formatDocumentsBlock, type FullContextDocument } from "@/utils/documents/fullContext";
 import i18n from "@/i18n";
+import WorkspaceChatSummary, { type ChatSummaryType } from "@/database/models/WorkspaceChatSummary";
+import { chatsAfterSummary } from "@/utils/chat/compaction";
+import TokenManager from "@/utils/tiktoken";
+import { contextLimitFlags } from "@/utils/chat/contextLimit";
 
 interface BaseLLMProviderConfig {
   provider: string;
@@ -26,6 +30,8 @@ export type ICompleteResponse = {
   textResponse: string;
   /** True when the reply stopped because the context window was full rather than because the model finished. */
   truncatedByContext?: boolean;
+  /** True when the provider said the reply stopped at a token limit (`finish_reason: "length"`). */
+  hitTokenLimit?: boolean;
   toolCalls?: {
     type: 'function'
     function: {
@@ -42,6 +48,17 @@ export type ICompleteResponse = {
     total_tokens: number;
     outputTps: number;
     duration: number;
+    /**
+     * Size of the context window after this turn: the prompt of the turn's last completion plus its
+     * reply. A turn with tool calls makes several completions, and `prompt_tokens` is only the first.
+     */
+    context_tokens?: number;
+    /** Token estimate of the tool definitions sent with the turn. */
+    tool_tokens?: number;
+    /** The reply stopped at a token limit instead of where the model meant to end it. */
+    truncated?: boolean;
+    /** The context window was full: it cut the reply off, or older messages were left out of the prompt. */
+    context_full?: boolean;
   },
 }
 
@@ -138,7 +155,20 @@ export type PromptShape = {
   contextTexts: string[];
   /** Summary of earlier chats that `history` no longer contains - rendered into the system prompt. */
   summary: string | null;
+  /** The saved summary `summary` comes from, when there is one (see `WorkspaceChatSummary`). */
+  summaryRecord?: ChatSummaryType | null;
 };
+
+/** Options for `utilityCompletion`. */
+export type UtilityCompletionOptions = {
+  /** Cancels the completion. The turn's own abort signal (`attachAbortSignal`) does not. */
+  signal?: AbortSignal | null;
+  /** Most tokens to generate. Only the on-device provider applies it. */
+  maxTokens?: number;
+};
+
+/** How long the end of a reply waits to learn the model's context window before going on without it. */
+const CONTEXT_WINDOW_WAIT_MS = 1_500;
 
 class SilentError extends Error {
   constructor(message: string) {
@@ -176,6 +206,14 @@ export default abstract class BaseOpenAILikeProvider {
    */
   attachAbortSignal(signal: AbortSignal | null = null) {
     this.abortSignal = signal;
+  }
+
+  /**
+   * Total tokens the selected model can see (prompt + reply), or null when it cannot be determined.
+   * Providers override this - see `utils/AiProviders/contextWindows`.
+   */
+  async contextWindow(): Promise<number | null> {
+    return null;
   }
 
   static DEFAULT_SYSTEM_MESSAGE = 'You are a helpful assistant that can answer questions and help with tasks.';
@@ -504,8 +542,10 @@ export default abstract class BaseOpenAILikeProvider {
     });
 
     const threadSlug = userPrompt.workspaceThreadSlug ?? history[0]?.workspaceThreadSlug ?? null;
+    // A compacted thread is sent as its newest summary and the chats after it.
+    const summaryRecord = await this.latestSummary(threadSlug);
     const shaped = await this.shapePrompt(
-      { history, contextTexts, summary: null },
+      { history: chatsAfterSummary(history, summaryRecord), contextTexts, summary: summaryRecord?.summary ?? null, summaryRecord },
       { threadSlug, onStatus },
     );
 
@@ -528,6 +568,17 @@ export default abstract class BaseOpenAILikeProvider {
         memories,
         documentsBlock: formatDocumentsBlock(fullDocuments),
       }),
+    }
+  }
+
+  /** The summary that stands in for the oldest chats of the thread. A failed lookup sends the full history. */
+  private async latestSummary(threadSlug: string | null): Promise<ChatSummaryType | null> {
+    if (!threadSlug) return null;
+    try {
+      return await WorkspaceChatSummary.latest(threadSlug);
+    } catch (e) {
+      this.log('Could not load the thread summary - sending the full history:', e);
+      return null;
     }
   }
 
@@ -621,13 +672,18 @@ export default abstract class BaseOpenAILikeProvider {
       );
     }
     this.log(`Streaming ${this.model} with ${availableTools.length} available tools`);
+    // Counted before the tool loop adds its rounds to the history.
+    const estimatedMessageTokens = LLMPerformanceMonitor.countTokens(formattedMessages);
+    // Asked for now so it is usually there when the reply ends: a local server can take a while to
+    // say what its window is, and the end of a reply must not wait on that.
+    const windowLookup = this.contextWindow().catch(() => null);
     const { stream, abortController } = await this.streamGetChatCompletion(formattedMessages, availableTools);
     const fullResult = await this.handleDefaultStreamResponse(stream, onStream, abortController);
     // A user abort resolves the stream handler with whatever was generated so far - never
     // treat that as a finished reply (no tool calls, no completion event).
     throwIfAborted(this.abortSignal);
 
-    await ToolsManager.toolCallLoop({
+    const finalResult = await ToolsManager.toolCallLoop({
       currentResponse: fullResult,
       runStreamCompletion: async (messages: any[], _callback: IStreamCallback, availableTools: any[]) => {
         const { stream, abortController } = await this.streamGetChatCompletion(messages, availableTools);
@@ -645,9 +701,46 @@ export default abstract class BaseOpenAILikeProvider {
     });
 
     throwIfAborted(this.abortSignal);
-    if (fullResult.metrics) onStream('report_metrics', fullResult.metrics);
+    if (fullResult.metrics) {
+      // The prompt of the last round holds every earlier round too, so it is what fills the window.
+      const contextTokens = (finalResult.metrics?.prompt_tokens ?? 0) + (finalResult.metrics?.completion_tokens ?? 0);
+      const toolTokens = availableTools.length ? new TokenManager().countFromString(JSON.stringify(availableTools)) : 0;
+      onStream('report_metrics', {
+        ...fullResult.metrics,
+        context_tokens: contextTokens,
+        tool_tokens: toolTokens,
+        ...contextLimitFlags({
+          hitTokenLimit: !!finalResult.hitTokenLimit,
+          contextWindow: await Promise.race([windowLookup, new Promise<null>((resolve) => setTimeout(() => resolve(null), CONTEXT_WINDOW_WAIT_MS))]),
+          contextTokens,
+          estimatedPromptTokens: estimatedMessageTokens + toolTokens,
+          reportedPromptTokens: fullResult.metrics.prompt_tokens,
+        }),
+      });
+    }
     if (citations) onStream('report_citations', citations);
     onStream('complete', '');
+  }
+
+  /**
+   * A tool-free completion for housekeeping (eg: chat summaries), streamed because some providers
+   * refuse or time out long non-streamed requests. Nothing it generates is shown. Returns the text
+   * with any reasoning still in it - callers strip it.
+   * Cancelled by `options.signal` only: it neither reads nor disturbs the turn's `abortSignal`.
+   * @throws when the request fails, times out or is cancelled
+   */
+  async utilityCompletion(messages: { role: string; content: string }[], options: UtilityCompletionOptions = {}): Promise<string> {
+    const signal = options.signal ?? null;
+    throwIfAborted(signal);
+
+    const { stream, abortController } = await this.streamGetChatCompletion(messages, [], signal);
+    let timedOut = false;
+    const result = await this.handleDefaultStreamResponse(stream, (event) => {
+      if (event === 'timed_out') timedOut = true;
+    }, abortController);
+    throwIfAborted(signal);
+    if (timedOut) throw new Error('The request timed out before a response was received.');
+    return result.textResponse ?? '';
   }
 
   /**
@@ -705,11 +798,15 @@ export default abstract class BaseOpenAILikeProvider {
     };
   }
 
-  async streamGetChatCompletion(messages: any[] = [], availableTools: any[] = []): Promise<IStreamableResponse> {
+  /**
+   * `signal` cancels the request in place of the turn's `abortSignal` (null: nothing cancels it).
+   * Left out, the turn's signal applies. Overrides must pass it on.
+   */
+  async streamGetChatCompletion(messages: any[] = [], availableTools: any[] = [], signal?: AbortSignal | null): Promise<IStreamableResponse> {
     // One controller per request (the stream handler uses it for its own timeout), chained
     // to the turn-level signal so the stop button tears this request down too.
     const abortController = new AbortController();
-    linkAbortSignal(abortController, this.abortSignal);
+    linkAbortSignal(abortController, signal === undefined ? this.abortSignal : signal);
     const stream = await LLMPerformanceMonitor.measureStream(
       // @ts-ignore
       this.client.chat.completions.create({
@@ -736,6 +833,7 @@ export default abstract class BaseOpenAILikeProvider {
     // Set once `finish_reason` arrives. OpenAI-style APIs send `usage` in a trailing chunk after
     // it (empty `choices`), so the stream is drained a little longer to pick that up.
     let finished = false;
+    let hitTokenLimit = false;
     let finishedAt: number | undefined;
     let trailingTimeout: NodeJS.Timeout | null = null;
     let toolToCall: { type: 'function', id?: string, extra_content?: any, function: { name: string, arguments: string } } | null = null;
@@ -778,6 +876,7 @@ export default abstract class BaseOpenAILikeProvider {
         textResponse: fullText,
         toolCalls: toolToCall ? [toolToCall] : [],
         metrics: finalizeMetrics(),
+        hitTokenLimit,
       });
 
       const handleAbort = () => {
@@ -887,6 +986,7 @@ export default abstract class BaseOpenAILikeProvider {
           // Check for completion. Generation time stops here even if we keep draining for usage.
           if (finishReason && !finished) {
             finished = true;
+            hitTokenLimit = finishReason === 'length';
             finishedAt = Date.now();
             // A tool-call-only round can end with reasoning and no content - close the tag.
             closeReasoning();

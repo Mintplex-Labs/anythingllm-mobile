@@ -894,7 +894,7 @@
   },
   "models": {
     "recommended": "Direkomendasikan",
-    "draft_model": null,
+    "draft_model": "File ini adalah pelengkap untuk model yang lebih besar dan tidak bisa berjalan sendiri. Pilih model lengkapnya.",
     "memory_fit": {
       "tight": "Mungkin tidak sesuai di memori",
       "tight_compact": "Mungkin tidak sesuai",

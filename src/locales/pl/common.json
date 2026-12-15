@@ -996,7 +996,7 @@
   },
   "models": {
     "recommended": "Rekomendowany",
-    "draft_model": null,
+    "draft_model": "Ten plik jest dodatkiem do większego modelu i nie może działać samodzielnie. Wybierz zamiast niego pełny model.",
     "memory_fit": {
       "tight": "Może nie zmieścić się w pamięci",
       "tight_compact": "Może nie zmieścić",

@@ -894,7 +894,7 @@
   },
   "models": {
     "recommended": "推荐",
-    "draft_model": null,
+    "draft_model": "此文件是较大模型的附加部分，无法单独运行。请改选完整模型。",
     "memory_fit": {
       "tight": "可能无法装入内存",
       "tight_compact": "可能无法装入",

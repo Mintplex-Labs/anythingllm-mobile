@@ -928,7 +928,7 @@
   },
   "models": {
     "recommended": "Aanbevolen",
-    "draft_model": null,
+    "draft_model": "Dit bestand is een aanvulling op een groter model en kan niet zelfstandig draaien. Kies in plaats daarvan het volledige model.",
     "memory_fit": {
       "tight": "Mogelijk niet in geheugen",
       "tight_compact": "Mogelijk niet geschikt",

@@ -962,7 +962,7 @@
   },
   "models": {
     "recommended": "Recomendado",
-    "draft_model": null,
+    "draft_model": "Este archivo es un complemento de un modelo más grande y no puede ejecutarse por sí solo. Elija el modelo completo en su lugar.",
     "memory_fit": {
       "tight": "Puede que no quepa en memoria",
       "tight_compact": "Puede que no quepa",

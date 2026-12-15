@@ -894,7 +894,7 @@
   },
   "models": {
     "recommended": "推薦",
-    "draft_model": null,
+    "draft_model": "此檔案是較大模型的附加部分，無法單獨執行。請改選完整模型。",
     "memory_fit": {
       "tight": "可能不適合記憶",
       "tight_compact": "可能不適合",

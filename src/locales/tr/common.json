@@ -928,7 +928,7 @@
   },
   "models": {
     "recommended": "Önerilen",
-    "draft_model": null,
+    "draft_model": "Bu dosya daha büyük bir modelin ek parçasıdır ve tek başına çalışamaz. Bunun yerine tam modeli seçin.",
     "memory_fit": {
       "tight": "Bellek kapasitesine sığmayabilir",
       "tight_compact": "Uygun olmayabilir",

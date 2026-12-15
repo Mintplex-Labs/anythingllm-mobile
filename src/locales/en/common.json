@@ -928,6 +928,7 @@
   },
   "models": {
     "recommended": "Recommended",
+    "draft_model": "This file is an add-on for a larger model and can't run on its own. Choose the full model instead.",
     "memory_fit": {
       "tight": "May not fit in memory",
       "tight_compact": "May not fit",

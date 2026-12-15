@@ -962,6 +962,7 @@
   },
   "models": {
     "recommended": "Consigliato",
+    "draft_model": "Questo file è un componente aggiuntivo di un modello più grande e non può essere eseguito da solo. Scegli invece il modello completo.",
     "memory_fit": {
       "tight": "Potrebbe non stare in memoria",
       "tight_compact": "Potrebbe non stare",

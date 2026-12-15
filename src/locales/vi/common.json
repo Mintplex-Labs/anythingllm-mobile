@@ -894,6 +894,7 @@
   },
   "models": {
     "recommended": "Được đề xuất",
+    "draft_model": "Tệp này là phần bổ sung cho một mô hình lớn hơn và không thể chạy riêng. Hãy chọn mô hình đầy đủ.",
     "memory_fit": {
       "tight": "Có thể không vừa với bộ nhớ",
       "tight_compact": "Có thể không vừa",

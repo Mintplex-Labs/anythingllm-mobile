@@ -894,6 +894,7 @@
   },
   "models": {
     "recommended": "권장",
+    "draft_model": "이 파일은 더 큰 모델의 추가 파일이라 단독으로 실행할 수 없습니다. 대신 전체 모델을 선택하세요.",
     "memory_fit": {
       "tight": "메모리에 맞지 않을 수 있음",
       "tight_compact": "맞지 않을 수 있음",

@@ -16,7 +16,9 @@ import { getDefaultContextLength } from '@/utils/contextLength';
 import ContextCompactor, { type CompactionChatMessage, truncateMiddle } from '@/utils/chat/contextCompaction';
 import { throwIfAborted } from '@/utils/chat/abort';
 import { ChatMemoryEstimate, enableAllocationLogging, estimateChatMemory, readGgufShape } from '@/utils/models/memoryEstimate';
+import { isDraftModel } from '@/utils/models/draftModel';
 import Telemetry from '@/utils/Telemetry';
+import i18n from '@/i18n';
 
 export type NativeLlamaChatMessage = {
   role: string;
@@ -335,6 +337,9 @@ export default class LlamaRnWrapper {
       try {
         if (!this.ggufFilePath) await this.determineGgufFilePath();
         if (!this.ggufFilePath) throw new Error(`LlamaRnWrapper::initialize: No gguf file found for model ${this.model}`);
+
+        // Catalog models are known to load. Only files the user added can be a draft.
+        if (!this.modelDefinition && (await isDraftModel(this.ggufFilePath))) throw new Error(i18n.t('models.draft_model'));
 
         this.log(`Loading ${this.model} @ ${this.contextLength} context length`);
         const mmprojPath = await this.availableMmprojPath();

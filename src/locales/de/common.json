@@ -928,6 +928,7 @@
   },
   "models": {
     "recommended": "Empfohlen",
+    "draft_model": "Diese Datei ist eine Ergänzung für ein größeres Modell und kann nicht allein ausgeführt werden. Wählen Sie stattdessen das vollständige Modell.",
     "memory_fit": {
       "tight": "Passt möglicherweise nicht in den Speicher",
       "tight_compact": "Passt möglicherweise nicht",

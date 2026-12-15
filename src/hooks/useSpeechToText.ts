@@ -117,6 +117,31 @@ function normalizeVolume(raw: number): number {
     return Math.min(1, Math.max(0, scaled));
 }
 
+interface SpeechSession {
+    onSpeechResults: (e: SpeechResultsEvent) => void;
+    onSpeechPartialResults: (e: SpeechResultsEvent) => void;
+    onSpeechEnd: (e: SpeechEndEvent) => void;
+    onSpeechError: (e: SpeechErrorEvent) => void;
+    onSpeechVolumeChanged: (e: SpeechVolumeChangeEvent) => void;
+    /** Reset to not listening. */
+    finish: () => void;
+}
+
+/**
+ * The chat, Quick Actions and the assistant overlay can be mounted together, but there is one Voice
+ * and it only picks up its handlers on the first start. So Voice gets one fixed set of handlers, which
+ * pass each event to the hook that started dictation last.
+ */
+let activeSession: SpeechSession | null = null;
+/** Voice drops its listeners once a destroy completes, so a start has to wait for a pending one. */
+let pendingDestroy: Promise<unknown> = Promise.resolve();
+
+Voice.onSpeechResults = e => activeSession?.onSpeechResults(e);
+Voice.onSpeechPartialResults = e => activeSession?.onSpeechPartialResults(e);
+Voice.onSpeechEnd = e => activeSession?.onSpeechEnd(e);
+Voice.onSpeechError = e => activeSession?.onSpeechError(e);
+Voice.onSpeechVolumeChanged = e => activeSession?.onSpeechVolumeChanged(e);
+
 export default function useSpeechToText(
     onTranscript: (text: string) => void,
 ): SpeechToTextInterface {
@@ -137,6 +162,7 @@ export default function useSpeechToText(
     // closes); only an error that leaves the user with nothing at all is worth telling them about.
     const sessionOpen = useRef(false);
     const heardSpeech = useRef(false);
+    const session = useRef<SpeechSession | null>(null);
 
     const clearSilenceTimer = useCallback(() => {
         if (silenceTimer.current) {
@@ -148,10 +174,12 @@ export default function useSpeechToText(
     const stopListening = useCallback(async () => {
         sessionOpen.current = false;
         clearSilenceTimer();
-        try {
-            await Voice.stop();
-        } catch {
-            // already stopped
+        if (activeSession === session.current) {
+            try {
+                await Voice.stop();
+            } catch {
+                // already stopped
+            }
         }
         volume.value = 0;
         setIsListening(false);
@@ -241,15 +269,23 @@ export default function useSpeechToText(
             if (typeof e.value === 'number') volume.value = normalizeVolume(e.value);
         }
 
-        Voice.onSpeechResults = onSpeechResults;
-        Voice.onSpeechPartialResults = onSpeechPartialResults;
-        Voice.onSpeechEnd = onSpeechEnd;
-        Voice.onSpeechError = onSpeechError;
-        Voice.onSpeechVolumeChanged = onSpeechVolumeChanged;
+        const own: SpeechSession = {
+            onSpeechResults,
+            onSpeechPartialResults,
+            onSpeechEnd,
+            onSpeechError,
+            onSpeechVolumeChanged,
+            finish,
+        };
+        session.current = own;
 
         return () => {
-            clearSilenceTimer();
-            Voice.destroy().then(Voice.removeAllListeners);
+            finish();
+            session.current = null;
+            // Another screen may be dictating by now; only the one that started last owns Voice.
+            if (activeSession !== own) return;
+            activeSession = null;
+            pendingDestroy = Voice.destroy().catch(() => undefined);
         };
     }, [clearSilenceTimer, resetSilenceTimer, volume]);
 
@@ -262,7 +298,11 @@ export default function useSpeechToText(
             );
             return;
         }
+        // Unmounted while the permission dialog was open.
+        if (!session.current) return;
 
+        if (activeSession !== session.current) activeSession?.finish();
+        activeSession = session.current;
         committedText.current = '';
         segmentText.current = '';
         heardSpeech.current = false;
@@ -274,13 +314,17 @@ export default function useSpeechToText(
             // Unset uses Google's recognizer; our patch of @react-native-voice/voice falls back to the
             // system default only when no Google recognizer is installed.
             const recognizer = Platform.OS === 'android' ? await getSavedSpeechRecognizer() : null;
+            await pendingDestroy;
+            // Closed, or another screen started dictating, in the meantime.
+            if (!sessionOpen.current) return;
             await Voice.start(
                 speechLanguage.current,
                 Platform.OS === 'android'
                     ? { ...ANDROID_START_OPTIONS, ...(recognizer ? { RECOGNIZER_COMPONENT: recognizer } : {}) }
                     : undefined,
             );
-            setIsListening(true);
+            // An error that arrived before start resolved has already ended the session.
+            if (sessionOpen.current) setIsListening(true);
         } catch (err) {
             console.warn('[STT] failed to start', err);
             sessionOpen.current = false;

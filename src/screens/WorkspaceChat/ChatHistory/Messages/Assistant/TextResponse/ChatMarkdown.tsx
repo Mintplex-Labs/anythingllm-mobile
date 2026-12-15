@@ -45,7 +45,7 @@ function isSameNode(a: Node, b: Node): boolean {
 }
 
 /** Parses `source` into its top-level blocks, handing back the block from `previous` wherever nothing changed. */
-export function parseBlocks(source: string, previous: Node[] = []): Node[] {
+function parseBlocks(source: string, previous: Node[] = []): Node[] {
   const blocks = parser(source, (nodes: unknown) => nodes as any, markdownIt) as unknown as Node[];
   assignStableKeys(blocks);
   return blocks.map((block, index) => (previous[index] && isSameNode(previous[index], block) ? previous[index] : block));

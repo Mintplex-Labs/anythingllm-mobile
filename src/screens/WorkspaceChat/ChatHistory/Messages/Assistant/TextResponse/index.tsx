@@ -1,19 +1,12 @@
 import { memo, useMemo, useState } from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
-import Markdown, { MarkdownIt } from 'react-native-markdown-display';
 import { type WorkspaceChatResponseType } from '@/database/models/WorkspaceChat';
+import ChatMarkdown from './ChatMarkdown';
 import { markdownTheme } from './rules';
 import { useAppColorScheme } from '@/hooks/usePalette';
 import { useTranslation } from 'react-i18next';
 import useWideLayout from '@/hooks/useWideLayout';
 import { formatDuration, formatGroupedNumber, formatNumber } from '@/utils/formatters';
-import mathPlugin from '@/utils/markdown/mathPlugin';
-
-/**
- * One parser for every message. The library builds a fresh MarkdownIt instance
- * per render when none is supplied, which is wasted work on every stream flush.
- */
-const markdownIt = MarkdownIt({ typographer: true, linkify: true }).use(mathPlugin);
 
 /** Images fill the message width, which suits a phone. The wide layout's column would blow them up, so cap them there. */
 const WIDE_IMAGE_MAX_WIDTH = 480;
@@ -54,7 +47,7 @@ export default memo(function TextResponseContainer({
         delayLongPress={500}
         activeOpacity={0.7}
         style={{ width: '100%' }}>
-        <Markdown markdownit={markdownIt} rules={markdownRules} style={markdownStyles} mergeStyle={false}>{textResponse}</Markdown>
+        <ChatMarkdown rules={markdownRules} style={markdownStyles}>{textResponse}</ChatMarkdown>
         {showMetrics && !!metrics && (
           <View className="flex flex-row w-full px-2 justify-end items-center gap-1">
             <Text className="text-sm text-gray-500 light:text-[#9CA3AF]">

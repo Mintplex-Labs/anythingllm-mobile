@@ -1063,8 +1063,8 @@
       "granite_4_2_3b": "(Q4_K_M) Granite 4.2 3B is het nieuwste kleine Granite-model met sterker redeneren en hulpmiddeloproepen. Grotere download.",
       "lfm2_5_1_2b_instruct": "(Q8_0) LFM2.5 1.2B is een zeer snel klein model afgestemd op chat op het apparaat, hulpmiddeloproepen en 16 talen. Volledige kwaliteit kwantisering.",
       "lfm2_5_2_6b": "(Q5_K_M) LFM2.5 2.6B is het meest capabele Liquid-model voor telefoons met sterke instructievolging, hulpmiddeloproepen en redeneren.",
-      "lfm3_1_7b": null,
-      "lfm3_vl_2b": null,
+      "lfm3_1_7b": "(QAD Q4_0) LFM3 1.7B is het nieuwste kleine model van Liquid. Snel op telefoons, met hulpmiddeloproepen en 16 talen in een download van 1 GB.",
+      "lfm3_vl_2b": "(QAD Q4_0) LFM3-VL 2B is een compact visiemodel dat vragen beantwoordt over foto's, documenten, grafieken en screenshots.",
       "gemma_4_e2b": "(QAT Q2_K_XL) Gemma 4 E2B is Google's mobiel-eerst model met effectieve 2B-parameters. Kwantisering-bewust getraind voor deze grootte.",
       "gemma_4_e4b": "(QAT Q2_K_XL) Gemma 4 E4B is het meest capabele Gemma dat op een telefoon past. Grote download, heeft een recent apparaat met veel geheugen nodig."
     },

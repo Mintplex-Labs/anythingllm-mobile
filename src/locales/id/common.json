@@ -1024,8 +1024,8 @@
       "granite_4_2_3b": "(Q4_K_M) Granite 4.2 3B adalah model Granite kecil terbaru dengan penalaran yang lebih kuat dan pemanggilan alat. Unduhan yang lebih besar.",
       "lfm2_5_1_2b_instruct": "(Q8_0) LFM2.5 1.2B adalah model kecil yang sangat cepat disesuaikan untuk obrolan on-device, pemanggilan alat, dan 16 bahasa. Quant kualitas penuh.",
       "lfm2_5_2_6b": "(Q5_K_M) LFM2.5 2.6B adalah model Liquid yang paling capable untuk ponsel dengan mengikuti instruksi yang kuat, pemanggilan alat, dan penalaran.",
-      "lfm3_1_7b": null,
-      "lfm3_vl_2b": null,
+      "lfm3_1_7b": "(QAD Q4_0) LFM3 1.7B adalah model kecil terbaru dari Liquid. Cepat di ponsel, dengan pemanggilan alat dan 16 bahasa dalam unduhan 1 GB.",
+      "lfm3_vl_2b": "(QAD Q4_0) LFM3-VL 2B adalah model vision yang ringkas dan menjawab pertanyaan tentang foto, dokumen, bagan, dan tangkapan layar.",
       "gemma_4_e2b": "(QAT Q2_K_XL) Gemma 4 E2B adalah model mobile-first Google dengan parameter 2B yang efektif. Dilatih dengan kesadaran kuantisasi untuk ukuran ini.",
       "gemma_4_e4b": "(QAT Q2_K_XL) Gemma 4 E4B adalah Gemma yang paling capable yang muat di ponsel. Unduhan besar, memerlukan perangkat high-memory terbaru."
     },

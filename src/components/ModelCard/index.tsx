@@ -5,7 +5,7 @@ import MODEL_CARDS from '@/utils/models/defaults';
 import { findMonoProviderIcon } from '@/components/MonoProviderIcon';
 import truncate from 'truncate';
 import { DownloadRing } from '@/components/DownloadSurface';
-import { MemoryFitBadge, RecommendedBadge, recommendedColors } from '@/components/ModelCard/FitBadges';
+import { MemoryFitBadge, RecommendedBadge } from '@/components/ModelCard/FitBadges';
 import type { MemoryFit } from '@/utils/models/memoryFit';
 import { useTranslation } from 'react-i18next';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
@@ -97,10 +97,9 @@ export default function ModelCard({
       disabled={!!modelDownloadUrl && modelDownloadUrl !== model.downloadUrl}
       onPress={isDownloading && onCancelDownload ? onCancelDownload : onSelect}
       style={{
-        // Selection wins; otherwise the recommended row gets a thin accent border so it
-        // stands out in the list even before the user reads the badge.
-        borderWidth: isSelected ? 2 : isRecommended ? 1 : 0,
-        borderColor: isSelected ? palette.accent : isRecommended ? recommendedColors(isLight).color : 'transparent',
+        // Only the selected row is outlined. The recommended row has its badge.
+        borderWidth: isSelected ? 2 : 0,
+        borderColor: isSelected ? palette.accent : 'transparent',
         backgroundColor: isSelected ? palette.accentSurface : isLight ? '#E2E7EE' : '#2A2A2E',
       }}
       className="w-full p-4 rounded-xl flex-row items-center justify-between">

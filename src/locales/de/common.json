@@ -1063,6 +1063,8 @@
       "granite_4_2_3b": "(Q4_K_M) Granite 4.2 3B ist das neueste kleine Granite-Modell mit stärkerer Argumentation und Toolaufrufen. Größerer Download.",
       "lfm2_5_1_2b_instruct": "(Q8_0) LFM2.5 1.2B ist ein sehr schnelles kleines Modell, das für lokale Chats, Toolaufrufe und 16 Sprachen optimiert ist. Quant in voller Qualität.",
       "lfm2_5_2_6b": "(Q5_K_M) LFM2.5 2.6B ist das fähigste Liquid-Modell für Telefone mit starker Anleitung, Toolaufrufen und Argumentation.",
+      "lfm3_1_7b": null,
+      "lfm3_vl_2b": null,
       "gemma_4_e2b": "(QAT Q2_K_XL) Gemma 4 E2B ist das mobile-first Modell von Google mit effektiven 2B-Parametern. Quantisierungsbewusst trainiert für diese Größe.",
       "gemma_4_e4b": "(QAT Q2_K_XL) Gemma 4 E4B ist das fähigste Gemma, das auf ein Telefon passt. Großer Download, erfordert ein aktuelles Gerät mit hohem Speicher."
     },

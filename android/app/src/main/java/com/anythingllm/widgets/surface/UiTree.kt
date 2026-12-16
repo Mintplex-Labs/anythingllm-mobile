@@ -2,11 +2,12 @@ package com.anythingllm.widgets.surface
 
 import android.util.Log
 import com.anythingllm.widgets.WIDGET_ICON_NAMES
+import com.anythingllm.widgets.WidgetLimits
 import com.anythingllm.widgets.canvas.CanvasCommand
 import com.anythingllm.widgets.canvas.CanvasCommands
+import com.anythingllm.widgets.runtime.WidgetLinks
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.ceil
 
 /*
  * The saved layout tree, read into plain Kotlin before anything is composed. Compose cannot catch
@@ -35,6 +36,9 @@ sealed class UiNode {
         val fill: Boolean,
         /** Whether the script set `align`: centring a root stack leaves an explicit choice alone. */
         val alignSet: Boolean = false,
+        val tap: UiTap? = null,
+        /** Root only: a drawing that covers the whole widget behind the content, outside the padding and the fit. */
+        val backdrop: Canvas? = null,
     ) : UiNode() {
         enum class Kind { VERTICAL, HORIZONTAL, LAYERED }
         override val fills get() = fill
@@ -54,11 +58,12 @@ sealed class UiNode {
         val color: String?,
         val maxLines: Int?,
         val align: UiAlign?,
+        val tap: UiTap? = null,
     ) : UiNode() {
         enum class Weight { NORMAL, MEDIUM, BOLD }
     }
 
-    data class Icon(val name: String, val size: Int, val color: String?) : UiNode()
+    data class Icon(val name: String, val size: Int, val color: String?, val tap: UiTap? = null) : UiNode()
 
     /** [scale] multiplies the bar's fixed thickness; set only by [UiFit]. */
     data class Progress(val value: Float, val color: String?, val trackColor: String?, val scale: Float = 1f) : UiNode()
@@ -66,9 +71,7 @@ sealed class UiNode {
     data class Button(
         val label: String?,
         val icon: String?,
-        val actionId: String,
-        /** The payload as JSON text, or null when the node has none. */
-        val payloadJson: String?,
+        val tap: UiTap,
         val bg: String?,
         val color: String?,
         val radius: Int,
@@ -97,8 +100,7 @@ sealed class UiNode {
         /** Set only when the node animates and has more than one frame. */
         val durationMs: Int?,
         val fill: Boolean,
-        val actionId: String?,
-        val payloadJson: String?,
+        val tap: UiTap?,
         /**
          * Shown at [widthDp] × [heightDp] times this. The drawing's own coordinates stay in the
          * unscaled size, so only the displayed size changes; set only by [UiFit].
@@ -112,7 +114,7 @@ sealed class UiNode {
         val frameMs: Int get() = durationMs?.let { CanvasCommands.frameMs(it.toDouble(), frames.size) } ?: 0
         val source: Canvas get() = origin ?: this
 
-        fun scaled(factor: Float) = Canvas(widthDp, heightDp, frames, frameKeys, durationMs, fill, actionId, payloadJson, scale * factor, source)
+        fun scaled(factor: Float) = Canvas(widthDp, heightDp, frames, frameKeys, durationMs, fill, tap, scale * factor, source)
     }
 
     /** Space between two children of a stack with `gap`. Not a tree node. */
@@ -126,6 +128,12 @@ sealed class UiNode {
         override val fills get() = children.any { it.fills }
     }
 }
+
+/**
+ * A tap: open [url], or run the script's onAction with [actionId] and the payload ([payloadJson], as
+ * JSON text, null when there is none).
+ */
+data class UiTap(val actionId: String?, val payloadJson: String?, val url: String?)
 
 /** Defaults from the contract's "Layout tree" section, shared with the in-app preview. */
 object UiDefaults {
@@ -185,6 +193,8 @@ object UiTree {
         radius = dp(o, "radius"),
         fill = o.optBoolean("fill", false),
         alignSet = align(o) != null,
+        tap = tap(o),
+        backdrop = (o.opt("backdrop") as? JSONObject)?.let(::canvas),
     )
 
     private fun children(o: JSONObject): List<UiNode> {
@@ -210,32 +220,26 @@ object UiTree {
             color = color(o, "color"),
             maxLines = number(o, "maxLines")?.toInt()?.takeIf { it > 0 },
             align = align(o),
+            tap = tap(o),
         )
     }
 
     private fun icon(o: JSONObject): UiNode? {
         val name = o.optString("name").takeIf { it in ICONS } ?: return null
-        return UiNode.Icon(name, number(o, "size")?.toInt()?.coerceIn(1, 400) ?: UiDefaults.ICON_SIZE, color(o, "color"))
+        return UiNode.Icon(name, number(o, "size")?.toInt()?.coerceIn(1, 400) ?: UiDefaults.ICON_SIZE, color(o, "color"), tap(o))
     }
 
     private fun button(o: JSONObject): UiNode? {
-        val actionId = (o.opt("actionId") as? String)?.takeIf { it.isNotEmpty() } ?: return null
+        val tap = tap(o) ?: return null
         val label = (o.opt("label") as? String)?.takeIf { it.isNotEmpty() }
         val icon = (o.opt("icon") as? String)?.takeIf { it in ICONS }
         if (label == null && icon == null) return null
-        val payload = when (val p = o.opt("payload")) {
-            null -> null
-            JSONObject.NULL -> "null"
-            is String -> JSONObject.quote(p)
-            is JSONObject, is JSONArray, is Number, is Boolean -> p.toString()
-            else -> null
-        }
-        return UiNode.Button(label, icon, actionId, payload, color(o, "bg"), color(o, "color"), number(o, "radius")?.toInt()?.coerceAtLeast(0) ?: UiDefaults.BUTTON_RADIUS)
+        return UiNode.Button(label, icon, tap, color(o, "bg"), color(o, "color"), number(o, "radius")?.toInt()?.coerceAtLeast(0) ?: UiDefaults.BUTTON_RADIUS)
     }
 
-    private fun canvas(o: JSONObject): UiNode? {
-        val w = number(o, "width")?.toFloat()?.coerceIn(1f, 400f) ?: return null
-        val h = number(o, "height")?.toFloat()?.coerceIn(1f, 400f) ?: return null
+    private fun canvas(o: JSONObject): UiNode.Canvas? {
+        val w = number(o, "width")?.toFloat()?.coerceIn(1f, WidgetLimits.CANVAS_MAX_DP.toFloat()) ?: return null
+        val h = number(o, "height")?.toFloat()?.coerceIn(1f, WidgetLimits.CANVAS_MAX_DP.toFloat()) ?: return null
         val raw = CanvasCommands.frames(o)?.takeIf { it.isNotEmpty() } ?: return null
         val duration = (o.opt("animate") as? JSONObject)?.let { number(it, "durationMs") }?.toInt()?.coerceIn(1, 10_000)
         return UiNode.Canvas(
@@ -245,8 +249,7 @@ object UiTree {
             frameKeys = raw.map { contentKey(it.toString()) },
             durationMs = duration?.takeIf { raw.size > 1 },
             fill = o.optBoolean("fill", false),
-            actionId = (o.opt("actionId") as? String)?.takeIf { it.isNotEmpty() },
-            payloadJson = payload(o.opt("payload")),
+            tap = tap(o),
         )
     }
 
@@ -258,6 +261,17 @@ object UiTree {
             h *= 0x100000001b3L
         }
         return java.lang.Long.toHexString(h)
+    }
+
+    /** What tapping [o] does, or null when it is not tappable. A link wins over an action. */
+    private fun tap(o: JSONObject): UiTap? {
+        val url = (o.opt("url") as? String)?.let(WidgetLinks::parse)
+        val actionId = (o.opt("actionId") as? String)?.takeIf { it.isNotEmpty() }
+        return when {
+            url != null -> UiTap(null, null, url)
+            actionId != null -> UiTap(actionId, payload(o.opt("payload")), null)
+            else -> null
+        }
     }
 
     private fun payload(p: Any?): String? = when (p) {
@@ -345,30 +359,17 @@ object UiLayout {
     }
 
     /**
-     * The children of a row or column with gap spacers inserted, split into nested groups so that no
-     * container ends up with more than [MAX_CHILDREN] children. Ten children with a gap make 19
-     * items, which become two groups of the same direction.
+     * The children of a row or column with gap spacers between them. When that is more than
+     * [MAX_CHILDREN], each spacer is grouped with the child after it instead, which brings the count
+     * back to the number of children (the validator allows at most [MAX_CHILDREN]). One child per
+     * group also keeps `fill` fair: every filling child still gets one equal share of the space.
      */
     fun mainAxisItems(children: List<UiNode>, gap: Int, vertical: Boolean, align: UiAlign): List<UiNode> {
-        val items = if (gap > 0 && children.size > 1) {
-            buildList {
-                children.forEachIndexed { i, child ->
-                    if (i > 0) add(UiNode.Gap(gap))
-                    add(child)
-                }
-            }
-        } else children
-        return fit(items, vertical, align)
-    }
-
-    private fun fit(items: List<UiNode>, vertical: Boolean, align: UiAlign): List<UiNode> {
-        if (items.size <= MAX_CHILDREN) return items
-        val groupCount = ceil(items.size / MAX_CHILDREN.toDouble()).toInt()
-        val perGroup = ceil(items.size / groupCount.toDouble()).toInt()
-        val groups = items.chunked(perGroup).map { chunk ->
-            chunk.singleOrNull() ?: UiNode.Group(vertical, chunk, align)
+        if (gap <= 0 || children.size < 2) return children
+        if (children.size * 2 - 1 <= MAX_CHILDREN) {
+            return children.flatMapIndexed { i, child -> if (i > 0) listOf(UiNode.Gap(gap), child) else listOf(child) }
         }
-        return fit(groups, vertical, align)
+        return children.mapIndexed { i, child -> if (i > 0) UiNode.Group(vertical, listOf(UiNode.Gap(gap), child), align) else child }
     }
 }
 

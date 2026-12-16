@@ -115,7 +115,18 @@ export type WidgetIconName = (typeof WIDGET_ICON_NAMES)[number];
 
 type Align = 'start' | 'center' | 'end';
 
-interface StackProps {
+/**
+ * Makes a node tappable: open a web page, or run onAction. `url` wins when both are set. Nothing
+ * else on a widget reacts to taps.
+ */
+interface TapProps {
+    /** http(s) address, opened in the browser. */
+    url?: string;
+    actionId?: string;
+    payload?: unknown;
+}
+
+interface StackProps extends TapProps {
     /** dp between children. The renderer inserts spacers; they do not count as nodes. */
     gap?: number;
     /** Cross-axis alignment of children. */
@@ -127,16 +138,18 @@ interface StackProps {
     radius?: number;
     /** Take a share of the leftover space along the parent's main axis. */
     fill?: boolean;
+    /** Root only: a still canvas drawn edge to edge behind the content. */
+    backdrop?: WidgetCanvasNode;
     children: WidgetNode[];
 }
 
 export type WidgetNode =
     | ({ type: 'vstack' } & StackProps)
     | ({ type: 'hstack' } & StackProps)
-    | { type: 'zstack'; align?: Align; padding?: number; bg?: WidgetColor; radius?: number; fill?: boolean; children: WidgetNode[] }
+    | ({ type: 'zstack' } & Omit<StackProps, 'gap'>)
     | { type: 'list'; gap?: number; children: WidgetNode[] }
     | { type: 'spacer'; size?: number; fill?: boolean }
-    | {
+    | (TapProps & {
           type: 'text';
           value: string;
           /** sp. Default 14. */
@@ -146,19 +159,17 @@ export type WidgetNode =
           color?: WidgetColor;
           maxLines?: number;
           align?: Align;
-      }
-    | { type: 'icon'; name: WidgetIconName; size?: number; color?: WidgetColor }
+      })
+    | (TapProps & { type: 'icon'; name: WidgetIconName; size?: number; color?: WidgetColor })
     | { type: 'progress'; value: number; color?: WidgetColor; trackColor?: WidgetColor }
-    | {
+    | (TapProps & {
           type: 'button';
           label?: string;
           icon?: WidgetIconName;
-          actionId: string;
-          payload?: unknown;
           bg?: WidgetColor;
           color?: WidgetColor;
           radius?: number;
-      }
+      })
     | {
           type: 'timer';
           mode: 'up' | 'down';
@@ -181,7 +192,7 @@ export type WidgetNode =
  * script, so functions never cross the bridge. Native code rasterises the commands at draw time,
  * which is why colour tokens inside a drawing still follow the theme.
  */
-export interface WidgetCanvasNode {
+export interface WidgetCanvasNode extends TapProps {
     type: 'canvas';
     /** Logical size in dp. `draw` works in these units; `g.width` and `g.height` repeat them. */
     width: number;
@@ -195,9 +206,6 @@ export interface WidgetCanvasNode {
     animate?: { durationMs: number; fps: number };
     /** Scale to fit the space the parent gives it, keeping the aspect ratio. */
     fill?: boolean;
-    /** Makes the whole drawing a tap target. */
-    actionId?: string;
-    payload?: unknown;
 }
 
 export const WIDGET_NODE_TYPES = [
@@ -218,9 +226,14 @@ export const WIDGET_NODE_TYPES = [
 export const WIDGET_LIMITS = {
     codeBytes: 32 * 1024,
     cpuMsPerCall: 1500,
-    requestsPerLoad: 4,
+    /** Across all rounds of load(). */
+    requestsPerRefresh: 12,
+    /** Times load() is called in one refresh, each seeing the responses so far. */
+    loadRounds: 3,
     requestTimeoutMs: 5000,
     responseBytes: 256 * 1024,
+    /** All response bodies of one refresh together. */
+    dataBytes: 512 * 1024,
     stateBytes: 64 * 1024,
     treeDepth: 8,
     treeNodes: 80,
@@ -232,7 +245,7 @@ export const WIDGET_LIMITS = {
     defaultRefreshMins: 30,
     nameLength: 40,
     canvasPerTree: 4,
-    canvasMaxDp: 400,
+    canvasMaxDp: 1200,
     canvasOpsPerFrame: 600,
     canvasFrames: 24,
     canvasMaxFps: 15,
@@ -317,7 +330,7 @@ export interface UpdateWidgetInput {
     defaultSize?: WidgetSize;
 }
 
-export type WidgetValidationPhase = 'params' | 'compile' | 'load' | 'render' | 'validate';
+export type WidgetValidationPhase = 'params' | 'compile' | 'load' | 'onData' | 'render' | 'validate' | 'onAction';
 
 export interface WidgetValidationResult {
     ok: boolean;

@@ -309,7 +309,7 @@
             <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
         </intent-filter>
       </activity>
-      <!-- Invisible hop from a widget tap to the app's edit page (sets the pending open request first) -->
+      <!-- Invisible hop from a widget tap to the browser or the app's edit page -->
       <activity
         android:name=".widgets.surface.WidgetOpenActivity"
         android:theme="@android:style/Theme.Translucent.NoTitleBar"

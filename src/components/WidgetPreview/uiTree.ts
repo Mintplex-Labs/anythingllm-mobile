@@ -4,11 +4,14 @@
  * (android/app/src/main/java/com/anythingllm/widgets/surface/), which the home screen uses; names
  * and rules match it one for one, so change both together. No React imports.
  */
-import { WIDGET_ICON_NAMES, type WidgetCanvasNode, type WidgetIconName, type WidgetNode } from '@/utils/Widgets/types';
+import { WIDGET_ICON_NAMES, WIDGET_LIMITS, type WidgetCanvasNode, type WidgetIconName, type WidgetNode } from '@/utils/Widgets/types';
 
 export type UiAlign = 'start' | 'center' | 'end';
 /** Which way the parent lays out a node, for the choices that depend on it. */
 export type UiAxis = 'row' | 'column' | 'none';
+
+/** A tap: open `url`, or run the script's onAction. */
+export interface UiTap { url: string | null; actionId: string | null; payload: unknown }
 
 export interface UiStack {
     type: 'vstack' | 'hstack' | 'zstack';
@@ -22,6 +25,9 @@ export interface UiStack {
     fill: boolean;
     /** Whether the script set `align`: centring a root stack leaves an explicit choice alone. */
     alignSet: boolean;
+    tap: UiTap | null;
+    /** Root only: covers the whole widget behind the content, outside the padding and the fit. */
+    backdrop: WidgetCanvasNode | null;
 }
 export interface UiList { type: 'list'; children: UiNode[]; gap: number }
 export interface UiSpacer { type: 'spacer'; size: number; fill: boolean }
@@ -34,17 +40,17 @@ export interface UiText {
     color: unknown;
     maxLines: number | null;
     align: UiAlign | null;
+    tap: UiTap | null;
 }
 export type UiWeight = 'normal' | 'medium' | 'bold';
-export interface UiIcon { type: 'icon'; name: WidgetIconName; size: number; color: unknown }
+export interface UiIcon { type: 'icon'; name: WidgetIconName; size: number; color: unknown; tap: UiTap | null }
 /** `scale` multiplies the bar's fixed thickness; set only by UiFit. */
 export interface UiProgress { type: 'progress'; value: number; color: unknown; trackColor: unknown; scale: number }
 export interface UiButton {
     type: 'button';
     label: string | null;
     icon: WidgetIconName | null;
-    actionId: string;
-    payload: unknown;
+    tap: UiTap;
     bg: unknown;
     color: unknown;
     radius: number;
@@ -65,6 +71,7 @@ export interface UiCanvas {
     width: number;
     height: number;
     fill: boolean;
+    tap: UiTap | null;
     /** Shown at width x height times this; the drawing's own coordinates do not change. */
     scale: number;
     /** The node as the script returned it: the same object at every scale, which is what is rasterised. */
@@ -87,6 +94,24 @@ const dp = (value: unknown): number => coerceIn(Math.trunc(number(value) ?? 0), 
 const align = (value: unknown): UiAlign | null => (value === 'start' || value === 'center' || value === 'end' ? value : null);
 const textSize = (value: unknown): number => coerceIn(number(value) ?? UiDefaults.TEXT_SIZE, 1, 200);
 const filledString = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
+
+const WEB_LINK = /^https?:\/\/[^\s/?#@]+([/?#]\S*)?$/i;
+
+/** What tapping a node does, or null when it is not tappable. Same rules as WidgetLinks in SavedResponses.kt. */
+function tap(o: { url?: unknown; actionId?: unknown; payload?: unknown }): UiTap | null {
+    const url = filledString(o.url)?.trim();
+    if (url && url.length <= 2048 && WEB_LINK.test(url)) return { url, actionId: null, payload: undefined };
+    const actionId = filledString(o.actionId);
+    return actionId ? { url: null, actionId, payload: o.payload } : null;
+}
+
+/** Size of a recorded drawing, or null when it cannot be drawn. */
+function canvasSize(o: WidgetCanvasNode): { width: number; height: number } | null {
+    const width = number(o.width);
+    const height = number(o.height);
+    if (width === null || height === null || !Array.isArray(o.frames) || o.frames.length === 0) return null;
+    return { width: coerceIn(width, 1, WIDGET_LIMITS.canvasMaxDp), height: coerceIn(height, 1, WIDGET_LIMITS.canvasMaxDp) };
+}
 
 /** Only accepts `never`, so a node type without a case in `node` is a compile error. */
 function unhandledNode(_node: never): null {
@@ -116,6 +141,8 @@ function node(o: WidgetNode): UiNode | null {
                 radius: dp(o.radius),
                 fill: o.fill === true,
                 alignSet: align(o.align) !== null,
+                tap: tap(o),
+                backdrop: o.backdrop && canvasSize(o.backdrop) ? o.backdrop : null,
             };
         }
         case 'list':
@@ -134,26 +161,26 @@ function node(o: WidgetNode): UiNode | null {
                 color: o.color,
                 maxLines: maxLines > 0 ? maxLines : null,
                 align: align(o.align),
+                tap: tap(o),
             };
         }
         case 'icon': {
             if (!ICONS.has(o.name)) return null;
-            return { type: 'icon', name: o.name, size: coerceIn(Math.trunc(number(o.size) ?? UiDefaults.ICON_SIZE), 1, 400), color: o.color };
+            return { type: 'icon', name: o.name, size: coerceIn(Math.trunc(number(o.size) ?? UiDefaults.ICON_SIZE), 1, 400), color: o.color, tap: tap(o) };
         }
         case 'progress':
             return { type: 'progress', value: coerceIn(number(o.value) ?? 0, 0, 1), color: o.color, trackColor: o.trackColor, scale: 1 };
         case 'button': {
-            const actionId = filledString(o.actionId);
+            const onTap = tap(o);
             const label = filledString(o.label);
             const icon = o.icon && ICONS.has(o.icon) ? o.icon : null;
-            if (!actionId || (!label && !icon)) return null;
+            if (!onTap || (!label && !icon)) return null;
             const radius = number(o.radius);
             return {
                 type: 'button',
                 label,
                 icon,
-                actionId,
-                payload: o.payload,
+                tap: onTap,
                 bg: o.bg,
                 color: o.color,
                 radius: radius === null ? UiDefaults.BUTTON_RADIUS : Math.max(0, Math.trunc(radius)),
@@ -174,10 +201,8 @@ function node(o: WidgetNode): UiNode | null {
             };
         }
         case 'canvas': {
-            const width = number(o.width);
-            const height = number(o.height);
-            if (width === null || height === null || !Array.isArray(o.frames) || o.frames.length === 0) return null;
-            return { type: 'canvas', width: coerceIn(width, 1, 400), height: coerceIn(height, 1, 400), fill: o.fill === true, scale: 1, source: o };
+            const size = canvasSize(o);
+            return size && { type: 'canvas', ...size, fill: o.fill === true, tap: tap(o), scale: 1, source: o };
         }
         default:
             return unhandledNode(o);

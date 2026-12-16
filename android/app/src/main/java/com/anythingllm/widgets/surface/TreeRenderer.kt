@@ -14,6 +14,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.Action
 import androidx.glance.action.actionParametersOf
+import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.LinearProgressIndicator
@@ -45,15 +46,35 @@ import com.anythingllm.R
  * Draws a parsed layout tree with Glance, making the same visual choices as the in-app preview
  * (src/components/WidgetPreview): same defaults, button and progress metrics, and timer text.
  *
- * [openApp] is attached to list rows so that tapping a row (anywhere but a button) opens the app,
- * like tapping the rest of the widget does. [art] holds the bitmaps of canvas nodes, made off the
+ * Only what the script makes tappable reacts to a tap; the rest of the widget does nothing. [art] holds the bitmaps of canvas nodes, made off the
  * main thread before composition (see [CanvasArtwork]).
  */
 class TreeRenderer(
     private val widgetId: String,
-    private val openApp: Action,
     private val art: Map<UiNode.Canvas, CanvasArt> = emptyMap(),
 ) {
+
+    /** Covers the widget behind [Root], edge to edge. */
+    @Composable
+    fun Backdrop(node: UiNode.Canvas) {
+        val still = art[node] as? CanvasArt.Still ?: return
+        AndroidRemoteViews(CanvasViews.still(LocalContext.current, still, R.layout.widget_canvas_backdrop), GlanceModifier.fillMaxSize())
+    }
+
+    /** What a tap does, for a container drawn outside this renderer (the widget frame, for the root). */
+    fun action(tap: UiTap): Action = if (tap.url != null) {
+        actionStartActivity<WidgetOpenActivity>(actionParametersOf(WidgetOpenActivity.LINK to tap.url))
+    } else {
+        actionRunCallback<WidgetActionCallback>(
+            actionParametersOf(
+                WidgetActionCallback.WIDGET_ID to widgetId,
+                WidgetActionCallback.ACTION_ID to tap.actionId.orEmpty(),
+                *listOfNotNull(tap.payloadJson?.let { WidgetActionCallback.PAYLOAD to it }).toTypedArray(),
+            ),
+        )
+    }
+
+    private fun GlanceModifier.tappable(tap: UiTap?): GlanceModifier = if (tap == null) this else clickable(action(tap))
 
     /** The root fills the widget; its background is painted by the widget frame, not here. */
     @Composable
@@ -113,6 +134,7 @@ class TreeRenderer(
             if (node.bg != null) modifier = modifier.background(WidgetColors.resolve(node.bg, TRANSPARENT))
             if (node.radius > 0) modifier = modifier.cornerRadius(node.radius.dp)
             node.padding?.takeIf { it > 0 }?.let { modifier = modifier.padding(it.dp) }
+            modifier = modifier.tappable(node.tap)
         }
         when (node.kind) {
             UiNode.Stack.Kind.VERTICAL -> Linear(true, UiLayout.mainAxisItems(node.children, node.gap, true, node.align), node.align, modifier)
@@ -201,7 +223,7 @@ class TreeRenderer(
             node.children.forEachIndexed { index, child ->
                 item(index.toLong()) {
                     val spacing = if (index > 0 && node.gap > 0) GlanceModifier.padding(top = node.gap.dp) else GlanceModifier
-                    Box(spacing.fillMaxWidth().clickable(openApp)) {
+                    Box(spacing.fillMaxWidth()) {
                         Node(child, GlanceModifier, UiAxis.COLUMN)
                     }
                 }
@@ -215,7 +237,7 @@ class TreeRenderer(
         val modifier = if (node.align != null && node.align != UiAlign.START && parent != UiAxis.ROW) outer.fillMaxWidth() else outer
         Text(
             text = node.value,
-            modifier = modifier,
+            modifier = modifier.tappable(node.tap),
             style = TextStyle(
                 color = WidgetColors.resolve(node.color, GlanceTheme.colors.onSurface),
                 fontSize = node.size.sp,
@@ -241,7 +263,7 @@ class TreeRenderer(
         Image(
             provider = ImageProvider(res),
             contentDescription = null,
-            modifier = outer.size(node.size.dp),
+            modifier = outer.size(node.size.dp).tappable(node.tap),
             colorFilter = ColorFilter.tint(WidgetColors.resolve(node.color, GlanceTheme.colors.onSurface)),
         )
     }
@@ -264,11 +286,6 @@ class TreeRenderer(
     @Composable
     private fun ButtonNode(node: UiNode.Button, outer: GlanceModifier) {
         val color = WidgetColors.resolve(node.color, GlanceTheme.colors.onPrimary)
-        val params = actionParametersOf(
-            WidgetActionCallback.WIDGET_ID to widgetId,
-            WidgetActionCallback.ACTION_ID to node.actionId,
-            *listOfNotNull(node.payloadJson?.let { WidgetActionCallback.PAYLOAD to it }).toTypedArray(),
-        )
         // Metrics shared with the size estimate (UiMeasure), times the fit factor.
         val s = node.scale
         val padH = if (node.label != null) UiMeasure.BUTTON_PAD_LABEL_DP else UiMeasure.BUTTON_PAD_ICON_DP
@@ -276,7 +293,7 @@ class TreeRenderer(
             .background(WidgetColors.resolve(node.bg, GlanceTheme.colors.primary))
             .cornerRadius(node.radius.dp)
             .padding(horizontal = (padH * s).dp, vertical = (UiMeasure.BUTTON_PAD_V_DP * s).dp)
-        modifier = modifier.clickable(actionRunCallback<WidgetActionCallback>(params))
+        modifier = modifier.tappable(node.tap)
         Row(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
             val icon = WidgetIcons.resource(node.icon)
             if (icon != null) {
@@ -328,14 +345,7 @@ class TreeRenderer(
             node.fill && parent == UiAxis.COLUMN -> outer.fillMaxWidth()
             else -> outer.width((node.widthDp * node.scale).dp).height((node.heightDp * node.scale).dp)
         }
-        if (node.actionId != null) {
-            val params = actionParametersOf(
-                WidgetActionCallback.WIDGET_ID to widgetId,
-                WidgetActionCallback.ACTION_ID to node.actionId,
-                *listOfNotNull(node.payloadJson?.let { WidgetActionCallback.PAYLOAD to it }).toTypedArray(),
-            )
-            modifier = modifier.clickable(actionRunCallback<WidgetActionCallback>(params))
-        }
+        modifier = modifier.tappable(node.tap)
         val views = when (val a = art[node.source]) {
             null -> null
             is CanvasArt.Still -> CanvasViews.still(context, a)

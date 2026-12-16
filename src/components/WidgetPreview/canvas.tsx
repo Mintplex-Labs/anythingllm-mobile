@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, PixelRatio, TouchableOpacity, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { WidgetsNative } from '@/utils/Widgets/native';
-import { WIDGET_COLOR_TOKENS, type WidgetAction, type WidgetCanvasImages, type WidgetCanvasNode, type WidgetColorToken } from '@/utils/Widgets/types';
+import { WIDGET_COLOR_TOKENS, type WidgetCanvasImages, type WidgetCanvasNode, type WidgetColorToken } from '@/utils/Widgets/types';
 import { type WidgetTokenColors } from './colors';
 
 /** Rasterised drawings kept in memory. Small: a preview shows at most a few canvases per size. */
@@ -95,7 +95,7 @@ export function CanvasNode({
     fill = node.fill === true,
     style,
     tokens,
-    onAction,
+    onPress,
     playKey,
     playOnMount,
 }: {
@@ -107,7 +107,8 @@ export function CanvasNode({
     /** How the parent lays it out. */
     style?: ViewStyle;
     tokens: WidgetTokenColors;
-    onAction?: (action: WidgetAction) => void;
+    /** Set when the drawing is tappable. */
+    onPress?: () => void;
     playKey: number;
     playOnMount: boolean;
 }) {
@@ -239,14 +240,8 @@ export function CanvasNode({
         </View>
     );
 
-    const actionId = typeof node.actionId === 'string' && node.actionId ? node.actionId : null;
-    const content = actionId ? (
-        <TouchableOpacity
-            activeOpacity={0.7}
-            disabled={!onAction}
-            onPress={() => onAction?.({ id: actionId, payload: node.payload })}
-            accessibilityRole="button"
-            accessibilityLabel={actionId}>
+    const content = onPress ? (
+        <TouchableOpacity activeOpacity={0.7} onPress={onPress} accessibilityRole="button">
             {drawing}
         </TouchableOpacity>
     ) : drawing;

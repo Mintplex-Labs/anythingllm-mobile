@@ -13,6 +13,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.anythingllm.widgets.WidgetTelemetry
 import com.anythingllm.widgets.runtime.WidgetRunner
 import com.anythingllm.widgets.runtime.WidgetUserError
 import org.json.JSONObject
@@ -28,6 +29,7 @@ class WidgetActionCallback : ActionCallback {
             val widgetId = parameters[WIDGET_ID] ?: return
             val actionId = parameters[ACTION_ID] ?: return
             val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(glanceId)
+            WidgetTelemetry.tapped(context, isLink = false)
             WidgetActionWorker.enqueue(context, widgetId, actionId, parameters[PAYLOAD], appWidgetId)
         } catch (e: Exception) {
             Log.e(TAG, "Could not queue a widget tap", e)
@@ -39,22 +41,6 @@ class WidgetActionCallback : ActionCallback {
         val WIDGET_ID = ActionParameters.Key<String>("widgetId")
         val ACTION_ID = ActionParameters.Key<String>("actionId")
         val PAYLOAD = ActionParameters.Key<String>("payload")
-    }
-}
-
-/** The host-drawn reload button: refresh now, rate limited (see [WidgetRefresh.refreshNow]). */
-class WidgetReloadCallback : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        try {
-            val widgetId = parameters[WidgetActionCallback.WIDGET_ID] ?: return
-            WidgetRefresh.refreshNow(context, widgetId)
-        } catch (e: Exception) {
-            Log.e(TAG, "Could not queue a widget reload", e)
-        }
-    }
-
-    private companion object {
-        const val TAG = "WidgetReloadCallback"
     }
 }
 

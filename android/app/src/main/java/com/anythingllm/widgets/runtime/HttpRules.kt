@@ -19,6 +19,10 @@ data class HttpRequestSpec(
 ) {
     /** Identity for reusing one response across the three dry-run sizes. */
     val dedupeKey: String get() = listOf(method, url, headers.toSortedMap().toString(), body ?: "").joinToString("\u0000")
+
+    /** [dedupeKey] as a short hash, for storing. Made from the script's own text, so it holds no secret values. */
+    val storageKey: String get() = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(dedupeKey.toByteArray()).take(12).joinToString("") { "%02x".format(it) }
 }
 
 /** What a script sees in `ctx.data[id]`. */
@@ -29,6 +33,10 @@ data class HttpResultData(
     /** Parsed body: JSONObject, JSONArray, a primitive, JSONObject.NULL, or null when not JSON. */
     val json: Any?,
     val error: String?,
+    /** [HttpRequestSpec.storageKey] of the request that got it, so a later failure can fall back to it. */
+    val key: String? = null,
+    /** The request failed and this is the last good answer. */
+    val stale: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("ok", ok)
@@ -36,9 +44,23 @@ data class HttpResultData(
         put("text", text)
         put("json", json ?: JSONObject.NULL)
         if (error != null) put("error", error)
+        if (key != null) put(KEY, key)
+        if (stale) put("stale", true)
     }
 
     companion object {
+        private const val KEY = "_request"
+
+        /** Reads back what [toJson] wrote. */
+        fun fromJson(o: JSONObject) = HttpResultData(
+            ok = o.optBoolean("ok"),
+            status = o.optInt("status"),
+            text = o.optString("text"),
+            json = o.opt("json").takeIf { it != JSONObject.NULL },
+            error = if (o.has("error")) o.optString("error") else null,
+            key = if (o.has(KEY)) o.optString(KEY) else null,
+        )
+
         fun failed(error: String) = HttpResultData(ok = false, status = 0, text = "", json = null, error = error)
     }
 }
@@ -202,8 +224,8 @@ object HttpRules {
         if (value !is JSONArray) {
             return emptyList<HttpRequestSpec>() to "load() must return an array of requests like [{ id: 'main', url: 'https://...' }], it returned ${TreeValidator.describe(value)}"
         }
-        if (value.length() > WidgetLimits.REQUESTS_PER_LOAD) {
-            return emptyList<HttpRequestSpec>() to "load() returned ${value.length()} requests, the limit is ${WidgetLimits.REQUESTS_PER_LOAD}; combine or drop some"
+        if (value.length() > WidgetLimits.REQUESTS_PER_REFRESH) {
+            return emptyList<HttpRequestSpec>() to "load() returned ${value.length()} requests, the limit is ${WidgetLimits.REQUESTS_PER_REFRESH}; combine or drop some"
         }
         val out = mutableListOf<HttpRequestSpec>()
         val ids = mutableSetOf<String>()

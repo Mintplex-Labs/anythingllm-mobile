@@ -47,6 +47,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 94
         versionName "1.4.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // arm64 only unless asked otherwise, eg. -PreactNativeArchitectures=x86_64 to run natively on an emulator
             abiFilters(*(project.findProperty("reactNativeArchitectures") ?: "arm64-v8a").split(","))
@@ -158,9 +159,17 @@ dependencies {
     implementation "androidx.glance:glance-appwidget:1.2.0"
     implementation "androidx.glance:glance-material3:1.2.0"
 
+    // For events from home screen widgets, which run without JS (WidgetTelemetry.kt). Same version as @react-native-firebase.
+    def firebaseBom = new groovy.json.JsonSlurper().parse(file("../../node_modules/@react-native-firebase/app/package.json")).sdkVersions.android.firebase
+    implementation platform("com.google.firebase:firebase-bom:$firebaseBom")
+    implementation "com.google.firebase:firebase-analytics"
+
     testImplementation "junit:junit:4.13.2"
     // android.jar only has stubs of org.json; the widget validator tests need the real thing
     testImplementation "org.json:json:20240303"
+    // Tests that need a real device (src/androidTest)
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test.ext:junit:1.2.1"
 }
 
 // apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)

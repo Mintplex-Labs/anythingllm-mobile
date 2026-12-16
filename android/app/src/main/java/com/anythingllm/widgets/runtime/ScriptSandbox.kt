@@ -30,9 +30,10 @@ import java.util.concurrent.ExecutionException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** The three script entry points. */
+/** The script entry points. */
 enum class ScriptFunction(val jsName: String) {
     LOAD("load"),
+    ON_DATA("onData"),
     RENDER("render"),
     ON_ACTION("onAction"),
 }

@@ -34,7 +34,6 @@ sealed class WidgetSnapshot {
         /** Null while the first render has not produced a tree yet. */
         val tree: UiNode?,
         val needsSetup: Boolean,
-        val hasHosts: Boolean,
         val hasError: Boolean,
         val widthDp: Int,
         val heightDp: Int,
@@ -67,7 +66,6 @@ sealed class WidgetSnapshot {
                         name = record.optString("name"),
                         tree = tree,
                         needsSetup = record.optBoolean("needsSetup", false),
-                        hasHosts = (record.optJSONArray("hosts")?.length() ?: 0) > 0,
                         hasError = hasError,
                         widthDp = instance.widthDp,
                         heightDp = instance.heightDp,
@@ -85,7 +83,7 @@ sealed class WidgetSnapshot {
             lastGoodTree[appWidgetId]?.let { tree ->
                 val (w, h) = WidgetPlacement.sizeOf(context, appWidgetId) ?: (WidgetSize.MEDIUM.widthDp to WidgetSize.MEDIUM.heightDp)
                 Ready(
-                    appWidgetId, "", "", tree, needsSetup = false, hasHosts = false, hasError = true, widthDp = 0, heightDp = 0,
+                    appWidgetId, "", "", tree, needsSetup = false, hasError = true, widthDp = 0, heightDp = 0,
                     art = art(context, appWidgetId, tree, w, h, mayAnimate = false, WidgetFitting.largestFactor(context, appWidgetId, "", tree, w, h)),
                 )
             } ?: Unassigned(appWidgetId)
@@ -180,7 +178,7 @@ internal object WidgetFitting {
 
     fun fit(context: Context, widgetId: String, tree: UiNode, widthDp: Float, heightDp: Float): FittedTree = try {
         val fontScale = context.resources.configuration.fontScale
-        UiFit.fit(tree, widthDp, heightDp, fontScale, System.currentTimeMillis()).also {
+        UiFit.fit(tree, widthDp, heightDp - UiWatermark.reserve(tree), fontScale, System.currentTimeMillis()).also {
             if (it.clipped && logged.add("$widgetId@${widthDp.toInt()}x${heightDp.toInt()}")) {
                 Log.d(TAG, "Widget $widgetId does not fit ${widthDp.toInt()}x${heightDp.toInt()} dp even at ${UiFit.MIN_FACTOR}x; it may clip")
             }

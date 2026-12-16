@@ -24,7 +24,7 @@ class WidgetPinReceiver : BroadcastReceiver() {
         surfaceScope.launch {
             try {
                 val (w, h) = WidgetPlacement.sizeOrDefault(app, appWidgetId, requested)
-                WidgetRunner.get(app).attachInstance(appWidgetId, widgetId, w, h)
+                WidgetRunner.get(app).attachInstance(appWidgetId, widgetId, w, h, fromApp = true)
                 AppWidgetSurface.updateCopies(app, listOf(appWidgetId))
             } catch (e: Exception) {
                 // The copy shows "Choose a widget" and can still be assigned from there.

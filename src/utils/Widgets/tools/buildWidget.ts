@@ -18,6 +18,7 @@ import {
     type StreamEmitter,
 } from './shared';
 import i18n from '@/i18n';
+import Telemetry from '@/utils/Telemetry';
 
 type ThreadModule = typeof import('@/utils/Widgets/thread');
 
@@ -158,6 +159,7 @@ const tool = {
                 threadSlug,
             });
             createdThreadSlug = null;
+            Telemetry.logEvent(Telemetry.CUSTOM_EVENTS.ACTIONS.WIDGET_CREATED, { source: session ? 'editor' : 'chat', usesApi: widget.hosts.length > 0 });
 
             if (session) {
                 session.widgetId = widget.id;

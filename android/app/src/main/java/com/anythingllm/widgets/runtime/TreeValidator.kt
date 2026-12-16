@@ -25,6 +25,7 @@ object TreeValidator {
     private val WEIGHTS = listOf("normal", "medium", "bold")
     private val TIMER_MODES = listOf("up", "down")
     private val STACK_TYPES = setOf("vstack", "hstack", "zstack")
+    private val TAPPABLE = STACK_TYPES + setOf("text", "icon", "button", "canvas")
 
     /** Common names from other UI systems, mapped to the node a model most likely meant. */
     private val TYPE_HINTS: Map<String, String> = mapOf(
@@ -148,6 +149,7 @@ object TreeValidator {
                 return
             }
 
+            if (typeValue in TAPPABLE) tap(node, typeValue, path)
             when (typeValue) {
                 "vstack", "hstack", "zstack" -> stack(node, typeValue, path, depth)
                 "list" -> list(node, path, depth, parentPath, parentType)
@@ -193,9 +195,8 @@ object TreeValidator {
                     color(node, "trackColor", path)
                 }
                 "button" -> {
-                    val actionId = node.opt("actionId")
-                    if (actionId !is String || actionId.isBlank()) {
-                        error("$path: button needs an 'actionId' string; onAction receives it as action.id")
+                    if (isAbsent(node, "actionId") && isAbsent(node, "url")) {
+                        error("$path: button needs an 'actionId' string (onAction receives it as action.id) or a 'url' to open")
                     }
                     val label = node.opt("label")
                     val icon = node.opt("icon")
@@ -234,6 +235,35 @@ object TreeValidator {
             }
         }
 
+        private fun isAbsent(node: JSONObject, key: String) = node.opt(key).let { it == null || it == JSONObject.NULL }
+
+        private fun tap(node: JSONObject, type: String, path: String) {
+            if (!isAbsent(node, "actionId")) {
+                val actionId = node.opt("actionId")
+                if (actionId !is String || actionId.isBlank()) {
+                    error("$path: $type.actionId must be a non-empty string; onAction receives it as action.id")
+                }
+            }
+            if (!isAbsent(node, "url")) {
+                val url = node.opt("url")
+                if (url !is String || WidgetLinks.parse(url) == null) {
+                    error("$path: $type.url must be a full web address like 'https://example.com/page', got ${describe(url)}")
+                }
+            }
+        }
+
+        private fun backdrop(node: JSONObject, path: String, depth: Int) {
+            if (isAbsent(node, "backdrop")) return
+            val drawing = node.opt("backdrop") as? JSONObject
+            when {
+                path != "root" -> error("$path: backdrop only works on the root stack")
+                drawing?.opt("type") != "canvas" ->
+                    error("$path: backdrop must be a canvas node: { type: 'canvas', width: ctx.size.widthDp, height: ctx.size.heightDp, draw(g) { ... } }")
+                !isAbsent(drawing, "animate") -> error("$path: a backdrop cannot animate; remove animate, or animate a canvas in children")
+                else -> node(drawing, "$path.backdrop", depth + 1, path, "backdrop")
+            }
+        }
+
         private fun canvas(node: JSONObject, path: String) {
             canvases++
             for (key in listOf("width", "height")) {
@@ -243,12 +273,6 @@ object TreeValidator {
                 }
             }
             bool(node, "fill", path, "canvas")
-            if (node.has("actionId") && node.opt("actionId") != JSONObject.NULL) {
-                val actionId = node.opt("actionId")
-                if (actionId !is String || actionId.isBlank()) {
-                    error("$path: canvas.actionId must be a non-empty string; onAction receives it as action.id")
-                }
-            }
             val animate = node.opt("animate")
             val animated = animate != null && animate != JSONObject.NULL
             if (animated) {
@@ -310,6 +334,7 @@ object TreeValidator {
             color(node, "bg", path)
             nonNegativeNumber(node, "radius", path, type)
             bool(node, "fill", path, type)
+            backdrop(node, path, depth)
             val children = children(node, type, path) ?: return
             if (children.length() > WidgetLimits.CHILDREN_PER_STACK) {
                 error(

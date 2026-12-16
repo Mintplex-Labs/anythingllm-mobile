@@ -43,9 +43,9 @@ class CanvasValidatorTest {
 
     @Test
     fun sizeLimits() {
-        val e = errors(JSONObject("""{ "type": "canvas", "width": 0, "height": 500, "frames": [[]] }"""))
-        assertEquals("root: canvas.width must be a number from 1 to 400 (dp), got the number 0", e[0])
-        assertTrue(e[1].contains("canvas.height must be a number from 1 to 400"))
+        val e = errors(JSONObject("""{ "type": "canvas", "width": 0, "height": 1500, "frames": [[]] }"""))
+        assertEquals("root: canvas.width must be a number from 1 to 1200 (dp), got the number 0", e[0])
+        assertTrue(e[1].contains("canvas.height must be a number from 1 to 1200"))
     }
 
     @Test

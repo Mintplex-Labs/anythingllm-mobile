@@ -72,25 +72,40 @@ function render(ctx) {
     { type: 'icon', name: 'warning', color: 'warning' },
     { type: 'text', value: r && r.error === 'secret_missing' ? 'Add your API key in the app' : 'Usage unavailable',
       color: 'muted', align: 'center', maxLines: 2 }] };
-  var frac = Math.min(1, u.used / u.limit), d = b === 'large' ? 150 : 110;
+  var frac = Math.min(1, u.used / u.limit), d = b === 'large' ? 150 : 110, W = ctx.size.widthDp, H = ctx.size.heightDp;
+  var sky = { type: 'canvas', width: W, height: H, draw(g) { // its own colours, so hex text below
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#1B1464'); bg.addColorStop(1, '#6A1B9A');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.06)'; g.beginPath(); g.arc(W, 0, H * 0.8, 0, Math.PI * 2); g.fill(); } };
   var dial = { type: 'zstack', align: 'center', children: [
     { type: 'canvas', width: d, height: d, animate: { durationMs: 800, fps: 15 }, draw(g, t) {
       var c = d / 2, end = -Math.PI / 2 + Math.PI * 2 * frac * (1 - Math.pow(1 - t, 3));
       g.lineWidth = 10; g.lineCap = 'round';
-      g.strokeStyle = 'muted'; g.globalAlpha = 0.2; // tokens work in drawings
+      g.strokeStyle = '#FFFFFF'; g.globalAlpha = 0.15;
       g.beginPath(); g.arc(c, c, c - 7, 0, Math.PI * 2); g.stroke();
-      g.globalAlpha = 1; g.strokeStyle = frac > 0.9 ? 'critical' : 'accent';
+      g.globalAlpha = 1; g.strokeStyle = frac > 0.9 ? '#FF6B6B' : '#5EEAD4';
       g.beginPath(); g.arc(c, c, c - 7, -Math.PI / 2, end); g.stroke(); } },
-    { type: 'text', value: Math.round(frac * 100) + '%', size: Math.round(d / 4), weight: 'bold' }] };
-  if (b === 'small') return dial;
-  return { type: 'hstack', padding: 16, gap: 16, align: 'center', children: [dial, { type: 'vstack', gap: 4, children: [
-    { type: 'text', value: 'API usage', size: 12, color: 'muted' },
-    { type: 'text', value: u.used + ' of ' + u.limit, size: 18, weight: 'bold', maxLines: 1 },
-    { type: 'button', icon: 'arrows-clockwise', label: 'Refresh', actionId: 'refresh' }] }] };
+    { type: 'text', value: Math.round(frac * 100) + '%', size: Math.round(d / 4), weight: 'bold', color: '#FFFFFF' }] };
+  if (b === 'small') return { type: 'vstack', align: 'center', backdrop: sky, actionId: 'refresh', children: [dial] };
+  return { type: 'hstack', padding: 16, gap: 16, align: 'center', backdrop: sky, actionId: 'refresh', children: [dial, { type: 'vstack', gap: 4, children: [
+    { type: 'text', value: 'API usage', size: 12, color: '#C7B8F5' },
+    { type: 'text', value: u.used + ' of ' + u.limit, size: 18, weight: 'bold', maxLines: 1, color: '#FFFFFF' },
+    { type: 'text', value: 'Open dashboard', size: 12, color: '#5EEAD4', url: 'https://example.com/usage' }] }] };
 }
 function onAction(ctx, action) {
   if (action.id === 'refresh') return { reload: true };
 }`;
+
+const CHAIN_EXAMPLE = `function load(ctx) {
+  var top = ctx.data.top;
+  if (!top) return [{ id: 'top', url: 'https://hacker-news.firebaseio.com/v0/topstories.json' }];
+  if (!top.ok || !Array.isArray(top.json)) return [];
+  return top.json.slice(0, 5).map(function (n) { return { id: 'story' + n, url: 'https://hacker-news.firebaseio.com/v0/item/' + n + '.json' }; });
+}`;
+
+/** Shows load() building requests from an earlier response; exported for the tests. */
+export const WIDGET_GUIDE_CHAIN_EXAMPLE = CHAIN_EXAMPLE;
 
 /** The worked examples, exported so tests can run them against the node and canvas contracts. */
 export const WIDGET_GUIDE_EXAMPLES = { coin: COIN_EXAMPLE, data: DATA_EXAMPLE } as const;
@@ -105,26 +120,33 @@ A widget is a plain JavaScript script (no import/export) run in a native sandbox
 
 ## Functions (top-level declarations)
 - render(ctx), required: returns the root node. Runs after load results arrive and after every tap. Same ctx, same tree: put randomness in onAction and save it in state.
-- load(ctx), optional: returns up to ${L.requestsPerLoad} requests [{ id, url, method?: "GET"|"POST", headers?, body? }]. Runs before each refresh (every refresh_interval_mins, min ${L.minRefreshMins}) and when an action reloads. ctx.data is {} here.
+- load(ctx), optional: returns requests [{ id, url, method?: "GET"|"POST", headers?, body? }]. Runs on each refresh (every refresh_interval_mins, min ${L.minRefreshMins}) and when an action reloads. To build a request from an earlier response, see Chaining.
+- onData(ctx), optional: runs once per refresh after all responses arrive, before render. Return { state } to keep something between refreshes (a previous price, a history array you trim) or nothing. Skip saving when a request failed.
 - onAction(ctx, action), optional: runs on a tap with action = { id, payload } from the tapped node. Return { state?, reload? } or nothing. state REPLACES saved state (Object.assign({}, ctx.state, {...}) keeps other keys). reload: true reruns load first; otherwise render reuses the last data.
 
 ctx = { size: { widthDp, heightDp, bucket: "small"|"medium"|"large" }, now (epoch ms), locale, timezone, state (read-only, starts as initial_state), data: { [request id]: { ok, status, text, json, error? } } }
 
-Requests: https only, to allowed_hosts the user approved; ${L.requestTimeoutMs / 1000} s timeout; body cut at ${kb(L.responseBytes)}; json is null if not JSON. Any request can fail (ok: false, error "host_not_approved", "secret_missing", "timeout", "network", "dry_run"...) or be missing. render must never throw on that; show a short fallback.
+Requests: https only, to allowed_hosts the user approved; ${L.requestTimeoutMs / 1000} s timeout; body cut at ${kb(L.responseBytes)}; json is null if not JSON. When a request fails the host retries, then gives you its last good response with ok: true and stale: true, so don't build caching. With none saved it stays failed (ok: false, error "host_not_approved", "secret_missing", "timeout", "network", "data_too_large", "dry_run"...) or is missing. render must never throw on that; show a short fallback.
+
+Chaining: load is called again with the responses so far in ctx.data, up to ${L.loadRounds} rounds, until it returns no new id; ids already in ctx.data are not sent again. Requests in one round run in parallel. At most ${L.requestsPerRefresh} requests and ${kb(L.dataBytes)} of responses per refresh, so ask for few, small responses. ctx.data is {} in the first round. Parse and reshape responses with plain JavaScript in any function.
+${CHAIN_EXAMPLE}
 
 Secrets: never put a key in code or ask for one in chat. Declare { name, label, host } in secrets (name like WEATHER_KEY) and write {{secret:NAME}} in the url, a header value or the body; the host fills it in only for requests to that host. The user enters the value in the app; you never see it.
 
+## Taps
+Give url (http/https, opens the browser) or actionId + payload (runs onAction) to any stack, text, icon, button or canvas to make it tappable, so a whole row can be a link: { type: 'hstack', url: story.url, children: [...] }. Nothing else reacts to taps, and the host adds no buttons of its own. When items have web pages, link them.
+
 ## Nodes: { type, ...props }, only these ${WIDGET_NODE_TYPES.length} types
-- vstack/hstack: children (required), gap, align ("start"|"center"|"end", cross-axis), padding, bg, radius, fill (equal share of leftover space along the parent's axis).
+- vstack/hstack: children (required), gap, align ("start"|"center"|"end", cross-axis), padding, bg, radius, fill (equal share of leftover space along the parent's axis). On the root stack only: backdrop, a canvas node drawn edge to edge behind everything (width: ctx.size.widthDp, height: ctx.size.heightDp, no animate).
 - zstack: children layered, the first sets the size; align, padding, bg, radius, fill. Puts native text over a drawing.
 - list: children, gap. Scrolls. Only as the root or a direct child of the root stack.
 - spacer: size or fill: true.
 - text: value (required string), size (default 14), weight ("normal"|"medium"|"bold"), mono, color, maxLines, align.
 - icon: name (required), size (default 20), color.
 - progress: value 0..1 (required), color, trackColor. A flat bar.
-- button: actionId (required), label and/or icon, payload, bg (default accent), color (default onAccent), radius (default 12).
+- button: actionId or url (required), label and/or icon, payload, bg (default accent), color (default onAccent), radius (default 12).
 - timer: mode "up"|"down", at (epoch ms), running, pausedMs (shown as m:ss when not running), size, color. Ticks natively every second.
-- canvas: width, height (required, dp, max ${L.canvasMaxDp}), draw(g, t) (required), animate, fill (scale to the space given, keeping aspect), actionId, payload. See Drawing.
+- canvas: width, height (required, dp, max ${L.canvasMaxDp}), draw(g, t) (required), animate, fill (scale to the space given, keeping aspect). See Drawing.
 
 Colours: a token or "#RRGGBB"/"#AARRGGBB". Tokens follow the user's theme and dark mode; hex does not. ${WIDGET_COLOR_TOKENS.join(', ')}. surface = background (default), onSurface = main text (default), muted = secondary text, accent = primary, onAccent = text on accent, good/warning/critical = status.
 
@@ -142,16 +164,24 @@ All frames are drawn up front, so draw must be pure and fast: no timers, request
 Per tree: ${L.canvasPerTree} canvases, one animated; ${L.canvasFrames} frames (durationMs / 1000 * fps); ${L.canvasOpsPerFrame} drawing calls per frame.
 
 ## Design
+Give every widget its own look, taken from its subject. The lazy default is a plain surface card with an icon, a bold title and a Refresh button on top, and rows of grey text under it: do not produce that. Decide these first, differently each time:
+- Background: a backdrop scene or gradient (a court with its lines, a sky that follows the hour, paper grain, a departures board), a solid signature colour, or plain surface when the content is the picture.
+- Palette: 2-3 colours that belong to the subject.
+- Voice: one giant number, a mono ticker, an editorial headline, a dense numbered list, a dial.
+- Composition: off-centre, split, edge to edge, or anchored to a corner. Skip the title when the content says what it is.
+Words from the user about style win over all of this.
+
 A widget is glanced at from arm's length over a wallpaper, so it must read in a second:
 - One focal element: one large thing; supporting details small (11-13) and muted.
 - Generous padding (12-16) and few elements; space is what makes it look calm.
-- Tokens for surfaces and text so it matches light and dark; save saturated colour for the meaningful part of the drawing.
+- On surface use tokens for text, so it works in light and dark. On your own background use hex for everything on it (tokens flip with dark mode and can vanish) and keep strong contrast.
 - Depth, not flat fills: a gradient body, a soft shadow and a highlight.
+- The host puts a small AnythingLLM mark in the bottom left corner of every widget; keep important details of a backdrop or edge-to-edge drawing out of there.
 - Short eased animations (600-1200 ms), e.g. ease-out e = 1 - Math.pow(1 - t, 3).
-- Branch on ctx.size.bucket (~${dp('small')}, ~${dp('medium')}, ~${dp('large')} dp); on small drop secondary content instead of shrinking everything. Check that heights add up.
+- Branch on ctx.size.bucket (~${dp('small')}, ~${dp('medium')}, ~${dp('large')} dp); on small drop secondary content instead of shrinking everything. Content is shrunk to fit only down to 75%; a widget that still overflows is refused, so for 3+ rows on small or medium use maxLines: 1 or a list.
 - render runs only on refresh and taps: use a timer node for anything that ticks.
 
-Saving dry-runs every size, then again with all requests failed. On an error, fix that spot and retry.
+Saving dry-runs every size, again with all requests failed, then each button. On an error, fix that spot and retry. Until the user approves a host its requests fail in the dry run, so chained rounds are untested: handle them carefully.
 
 ## Example: coin flip
 ${COIN_EXAMPLE}

@@ -34,7 +34,9 @@ class WidgetSpecSyncTest {
     fun limits() {
         assertEquals(limit("codeBytes"), WidgetLimits.CODE_BYTES)
         assertEquals(limit("cpuMsPerCall").toLong(), WidgetLimits.CPU_MS_PER_CALL)
-        assertEquals(limit("requestsPerLoad"), WidgetLimits.REQUESTS_PER_LOAD)
+        assertEquals(limit("requestsPerRefresh"), WidgetLimits.REQUESTS_PER_REFRESH)
+        assertEquals(limit("loadRounds"), WidgetLimits.LOAD_ROUNDS)
+        assertEquals(limit("dataBytes"), WidgetLimits.DATA_BYTES)
         assertEquals(limit("requestTimeoutMs").toLong(), WidgetLimits.REQUEST_TIMEOUT_MS)
         assertEquals(limit("responseBytes"), WidgetLimits.RESPONSE_BYTES)
         assertEquals(limit("stateBytes"), WidgetLimits.STATE_BYTES)

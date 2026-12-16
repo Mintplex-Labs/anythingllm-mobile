@@ -112,8 +112,8 @@ class HttpRulesTest {
         val (ok, err) = HttpRules.parseRequests(JSONArray("""[{"id":"a","url":"https://x.com"},{"id":"b","url":"https://x.com","method":"post","body":"{}"}]"""))
         assertNull(err)
         assertEquals(listOf("GET", "POST"), ok.map { it.method })
-        assertTrue(HttpRules.parseRequests(JSONArray((0 until 5).map { org.json.JSONObject().put("id", "$it").put("url", "https://x.com") })).second!!
-            .contains("the limit is 4"))
+        assertTrue(HttpRules.parseRequests(JSONArray((0 until 13).map { org.json.JSONObject().put("id", "$it").put("url", "https://x.com") })).second!!
+            .contains("the limit is 12"))
         assertTrue(HttpRules.parseRequests(JSONArray("""[{"id":"a","url":"https://x.com"},{"id":"a","url":"https://x.com"}]""")).second!!.contains("reuses id"))
         assertTrue(HttpRules.parseRequests(JSONArray("""[{"id":"a","url":"https://x.com","headers":{"Host":"y"}}]""")).second!!.contains("Host"))
         assertTrue(HttpRules.parseRequests(JSONArray("""[{"id":"a","url":"https://x.com","body":"x"}]""")).second!!.contains("method: 'POST'"))

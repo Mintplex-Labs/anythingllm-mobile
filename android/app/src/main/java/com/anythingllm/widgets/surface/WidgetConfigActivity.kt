@@ -172,7 +172,7 @@ class WidgetConfigActivity : ComponentActivity() {
             try {
                 withContext(Dispatchers.IO) {
                     val (w, h) = WidgetPlacement.sizeOrDefault(applicationContext, appWidgetId, choice.defaultSize)
-                    WidgetRunner.get(applicationContext).attachInstance(appWidgetId, choice.id, w, h)
+                    WidgetRunner.get(applicationContext).attachInstance(appWidgetId, choice.id, w, h, fromApp = false)
                     // The launcher sends no update after a configure activity; the copy must be drawn here.
                     AppWidgetSurface.updateCopies(applicationContext, listOf(appWidgetId))
                 }

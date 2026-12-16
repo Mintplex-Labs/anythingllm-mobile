@@ -6,15 +6,19 @@ import com.anythingllm.widgets.WidgetEvents
 import com.anythingllm.widgets.WidgetLimits
 import com.anythingllm.widgets.WidgetSize
 import com.anythingllm.widgets.WidgetSurfaces
+import com.anythingllm.widgets.WidgetTelemetry
 import com.anythingllm.widgets.data.WidgetDao
 import com.anythingllm.widgets.data.WidgetDatabase
 import com.anythingllm.widgets.data.WidgetEntity
 import com.anythingllm.widgets.data.WidgetHostEntity
 import com.anythingllm.widgets.data.WidgetInstanceEntity
 import com.anythingllm.widgets.data.WidgetSecretEntity
+import com.anythingllm.widgets.surface.UiFit
+import com.anythingllm.widgets.surface.UiTree
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -104,62 +108,97 @@ class WidgetRunner internal constructor(
         val approved = hostRules.filter { it.approved }.map { it.host }.toSet()
         val redact = bindings.mapNotNull { it.value }
         val fetched = HashMap<String, HttpResultData>()
-        val dryRunResult = HttpResultData.failed("dry_run")
+
+        /** One pass of a refresh at [size]: load in rounds, onData, render. Returns the state and tree. */
+        suspend fun pass(s: ScriptSession, size: WidgetSize, send: suspend (List<HttpRequestSpec>) -> List<HttpResultData>): DryPass {
+            fun ctx(state: JSONObject, data: JSONObject) = ctxJson(size.widthDp, size.heightDp, state, data)
+            val data = ScriptCalls.load(s, code, { ctx(config.state, it) }, send)
+            val state = ScriptCalls.onData(s, code, ctx(config.state, data)).state ?: config.state
+            return DryPass(state, data, renderChecked(s, code, ctx(state, data)))
+        }
 
         return sandbox.session { s ->
-            var requestIds = emptyList<String>()
-            for (size in WidgetSize.entries) {
-                val loadCtx = ctxJson(size.widthDp, size.heightDp, config.state, JSONObject())
-                val load = s.call(code, ScriptFunction.LOAD, loadCtx)
-                if (load is ScriptResult.Error) return@session failure(load, ScriptFunction.LOAD, size, warnings)
-                val (specs, shapeError) = HttpRules.parseRequests(parseValue((load as ScriptResult.Ok).valueJson))
-                if (shapeError != null) return@session ValidationResult.failed("load", shapeError, size, warnings = warnings.toList())
-                requestIds = specs.map { it.id }
-
-                val data = JSONObject()
-                for (spec in specs) {
-                    val result = when (val plan = HttpRules.plan(spec, hostRules, bindings)) {
-                        is RequestPlan.Refused -> {
-                            if (plan.fatal) return@session ValidationResult.failed("load", plan.detail, size, warnings = warnings.toList())
-                            warnings.add(plan.detail)
-                            dryRunResult
-                        }
-                        is RequestPlan.Ready -> fetched.getOrPut(spec.dedupeKey) { http.execute(plan, approved, redact) }.also {
-                            if (!it.ok) warnings.add("live request '${spec.id}' failed: ${it.error ?: "HTTP ${it.status}"}")
+            var size = WidgetSize.SMALL
+            var requested = false
+            try {
+                var medium: DryPass? = null
+                for (next in WidgetSize.entries) {
+                    size = next
+                    val result = pass(s, size) { specs ->
+                        requested = true
+                        if (!liveAllowed) warnings.add("live data not tested: the widget is not saved yet, so no host is approved")
+                        specs.map { spec ->
+                            when (val plan = HttpRules.plan(spec, hostRules, bindings)) {
+                                is RequestPlan.Refused -> {
+                                    if (plan.fatal) throw ScriptStop(ScriptFunction.LOAD, null, plan.detail)
+                                    warnings.add(plan.detail)
+                                    HttpResultData.failed("dry_run")
+                                }
+                                is RequestPlan.Ready -> fetched.getOrPut(spec.dedupeKey) { http.execute(plan, approved, redact) }.also {
+                                    if (!it.ok) warnings.add("live request '${spec.id}' failed: ${it.error ?: "HTTP ${it.status}"}")
+                                }
+                            }
                         }
                     }
-                    data.put(spec.id, result.toJson())
+                    (result.rendered as? Rendered.Failed)?.let { return@session it.toValidation(size, warnings) }
+                    overflow((result.rendered as Rendered.Tree).tree, size)?.let { problem ->
+                        val advice = "$problem. Show fewer rows at this size, set maxLines: 1, put rows in a list (it scrolls), or use smaller text and gaps"
+                        // A widget that exists may need an unrelated edit saved; a new one has no excuse.
+                        if (!liveAllowed) return@session ValidationResult.failed("validate", advice, size, warnings = warnings.toList())
+                        warnings.add("at size ${size.key}, $advice")
+                    }
+                    if (size == WidgetSize.MEDIUM) medium = result
                 }
-                if (specs.isNotEmpty() && !liveAllowed) warnings.add("live data not tested: the widget is not saved yet, so no host is approved")
 
-                val renderCtx = ctxJson(size.widthDp, size.heightDp, config.state, data)
-                val outcome = renderChecked(s, code, renderCtx)
-                if (outcome is Rendered.Failed) {
-                    return@session outcome.toValidation(size, warnings)
+                size = WidgetSize.MEDIUM
+                if (requested) {
+                    val outage = try {
+                        (pass(s, size) { specs -> specs.map { HttpResultData.failed("network") } }.rendered as? Rendered.Failed)?.toValidation(size, warnings)
+                    } catch (e: ScriptStop) {
+                        failure(e, size, warnings)
+                    }
+                    if (outage != null) {
+                        return@session outage.copy(error = "with every request failing (no network), ${outage.error}; the script must cope with ctx.data[id].ok === false")
+                    }
                 }
-            }
 
-            if (requestIds.isNotEmpty()) {
-                val outage = JSONObject()
-                requestIds.forEach { outage.put(it, HttpResultData.failed("network").toJson()) }
-                val size = WidgetSize.MEDIUM
-                val outcome = renderChecked(s, code, ctxJson(size.widthDp, size.heightDp, config.state, outage))
-                if (outcome is Rendered.Failed) {
-                    val v = outcome.toValidation(size, warnings)
-                    return@session v.copy(error = "with every request failing (no network), ${v.error}; render must cope with ctx.data[id].ok === false")
+                val shown = medium!!
+                for (action in ScriptCalls.actions((shown.rendered as Rendered.Tree).tree, DRY_RUN_ACTIONS)) {
+                    val tap = "tapping '${action.getString("id")}'"
+                    val change = try {
+                        ScriptCalls.onAction(s, code, ctxJson(size.widthDp, size.heightDp, shown.state, shown.data), action)
+                    } catch (e: ScriptStop) {
+                        return@session failure(e, size, warnings).let { it.copy(error = "$tap: ${it.error}") }
+                    }
+                    if (!change.defined) {
+                        warnings.add("the widget has buttons but no onAction(ctx, action), so tapping them does nothing")
+                        break
+                    }
+                    val after = renderChecked(s, code, ctxJson(size.widthDp, size.heightDp, change.state ?: shown.state, shown.data))
+                    if (after is Rendered.Failed) {
+                        return@session after.toValidation(size, warnings).let { it.copy(error = "after $tap, ${it.error}") }
+                    }
                 }
+                ValidationResult(ok = true, warnings = warnings.toList())
+            } catch (e: ScriptStop) {
+                failure(e, size, warnings)
             }
-            ValidationResult(ok = true, warnings = warnings.toList())
         }
     }
 
-    private fun failure(err: ScriptResult.Error, fn: ScriptFunction, size: WidgetSize, warnings: Collection<String>): ValidationResult {
-        val phase = when {
-            err.kind == ScriptResult.Kind.COMPILE -> "compile"
-            fn == ScriptFunction.LOAD -> "load"
-            else -> "render"
-        }
-        return ValidationResult.failed(phase, scriptErrorText(fn, err), size, err.line, err.column, warnings.toList())
+    /** See [UiFit.overflow]. Estimating is a courtesy, so a tree it cannot handle passes. */
+    private fun overflow(tree: JSONObject, size: WidgetSize): String? = try {
+        UiTree.node(tree)?.let { UiFit.overflow(it, size.widthDp, size.heightDp, System.currentTimeMillis()) }
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not estimate a tree's size", e)
+        null
+    }
+
+    private class DryPass(val state: JSONObject, val data: JSONObject, val rendered: Rendered)
+
+    private fun failure(stop: ScriptStop, size: WidgetSize, warnings: Collection<String>): ValidationResult {
+        val phase = if (stop.error?.kind == ScriptResult.Kind.COMPILE) "compile" else stop.fn.jsName
+        return ValidationResult.failed(phase, stop.message.orEmpty(), size, stop.error?.line, stop.error?.column, warnings.toList())
     }
 
     // ---------------------------------------------------------------- create / update / remove
@@ -327,7 +366,7 @@ class WidgetRunner internal constructor(
     suspend fun refresh(widgetId: String): RefreshOutcome {
         val outcome = lock(widgetId).withLock {
             dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
-            refreshLocked(widgetId)
+            refreshLocked(widgetId, sameScript = true)
         }
         afterChange(widgetId, redraw = true, schedule = false)
         return outcome
@@ -353,55 +392,27 @@ class WidgetRunner internal constructor(
             sandbox.session { s ->
                 var state = WidgetJson.parseObject(widget.stateJson)
                 var data = WidgetJson.parseObject(widget.dataJson)
-                val actionCtx = ctxJson(w, h, state, data)
-                val result = s.call(widget.code, ScriptFunction.ON_ACTION, actionCtx, action.toString())
-                if (result is ScriptResult.Error) {
-                    val message = scriptErrorText(ScriptFunction.ON_ACTION, result)
-                    dao.setLastError(widgetId, message)
-                    return@session RenderOutcome(earlierTree(widgetId, w, h, target), message)
+                val change = try {
+                    ScriptCalls.onAction(s, widget.code, ctxJson(w, h, state, data), action)
+                } catch (e: ScriptStop) {
+                    dao.setLastError(widgetId, e.message)
+                    return@session RenderOutcome(earlierTree(widgetId, w, h, target), e.message)
                 }
-                val ok = result as ScriptResult.Ok
-                var reload = false
-                if (ok.defined) {
-                    when (val value = parseValue(ok.valueJson)) {
-                        null, JSONObject.NULL -> Unit
-                        is JSONObject -> {
-                            when (val newState = value.opt("state")) {
-                                null, JSONObject.NULL -> Unit
-                                is JSONObject -> {
-                                    try {
-                                        WidgetParams.checkState(newState)
-                                    } catch (e: WidgetUserError) {
-                                        val message = "onAction(): returned ${e.message}"
-                                        dao.setLastError(widgetId, message)
-                                        return@session RenderOutcome(earlierTree(widgetId, w, h, target), message)
-                                    }
-                                    state = newState
-                                    dao.setState(widgetId, state.toString(), System.currentTimeMillis())
-                                }
-                                else -> {
-                                    val message = "onAction(): state must be an object, got ${TreeValidator.describe(newState)}"
-                                    dao.setLastError(widgetId, message)
-                                    return@session RenderOutcome(earlierTree(widgetId, w, h, target), message)
-                                }
-                            }
-                            reload = value.optBoolean("reload", false)
-                        }
-                        else -> {
-                            val message = "onAction(): must return an object like { state, reload } or nothing"
-                            dao.setLastError(widgetId, message)
-                            return@session RenderOutcome(earlierTree(widgetId, w, h, target), message)
-                        }
-                    }
+                change.state?.let {
+                    state = it
+                    dao.setState(widgetId, state.toString(), System.currentTimeMillis())
                 }
-                val current = widget.copy(stateJson = state.toString())
+                var current = widget.copy(stateJson = state.toString())
                 var loadError: String? = null
-                if (reload) {
-                    val (fresh, error) = loadAndFetch(s, current)
-                    loadError = error
-                    if (fresh != null) {
-                        data = fresh
-                        dao.setData(widgetId, data.toString(), System.currentTimeMillis())
+                var problem: String? = null
+                if (change.reload) {
+                    try {
+                        val loaded = loadAndSave(s, current, sameScript = false)
+                        current = loaded.widget
+                        data = loaded.data
+                        problem = loaded.problem
+                    } catch (e: ScriptStop) {
+                        loadError = e.message
                     }
                 }
                 val rendered = renderInstances(s, current, data, instances)
@@ -410,7 +421,7 @@ class WidgetRunner internal constructor(
                     target != null -> rendered[target.appWidgetId]
                     else -> rendered.values.firstOrNull()
                 } ?: RenderOutcome(null, null)
-                dao.setLastError(widgetId, loadError ?: (rendered.values + preview).firstNotNullOfOrNull { it.error })
+                dao.setLastError(widgetId, loadError ?: (rendered.values + preview).firstNotNullOfOrNull { it.error } ?: problem)
                 if (target != null && loadError == null && rendered[target.appWidgetId]?.error == null) {
                     safely { WidgetSurfaces.current.onActionRendered(appContext, target.appWidgetId) }
                 }
@@ -431,7 +442,7 @@ class WidgetRunner internal constructor(
         val outcome = lock(widgetId).withLock {
             var widget = dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
             if (refresh || widget.dataJson == null) {
-                refreshLocked(widgetId)
+                refreshLocked(widgetId, sameScript = true)
                 refreshed = true
                 widget = dao.get(widgetId)!!
             }
@@ -448,10 +459,11 @@ class WidgetRunner internal constructor(
 
     /**
      * Records a new pinned copy (or re-points an existing one) and renders it. Call when the launcher
-     * confirms a pin or a copy is configured.
+     * confirms a pin ([fromApp]) or a copy is configured.
      */
-    suspend fun attachInstance(appWidgetId: Int, widgetId: String, widthDp: Int, heightDp: Int): RenderOutcome {
+    suspend fun attachInstance(appWidgetId: Int, widgetId: String, widthDp: Int, heightDp: Int, fromApp: Boolean): RenderOutcome {
         val existing = dao.instance(appWidgetId)
+        if (existing == null) WidgetTelemetry.placed(appContext, WidgetSize.bucketFor(widthDp, heightDp), fromApp)
         dao.upsertInstance(
             WidgetInstanceEntity(
                 appWidgetId = appWidgetId,
@@ -489,51 +501,80 @@ class WidgetRunner internal constructor(
 
     // ---------------------------------------------------------------- internals
 
-    private suspend fun refreshLocked(widgetId: String): RefreshOutcome {
+    /** [sameScript]: nothing about the widget changed since its last refresh; see [SavedResponses.resolve]. */
+    private suspend fun refreshLocked(widgetId: String, sameScript: Boolean = false): RefreshOutcome {
         val widget = dao.get(widgetId) ?: return RefreshOutcome("widget $widgetId does not exist", emptyMap())
         val instances = dao.instances(widgetId)
         return sandbox.session { s ->
-            val (data, loadError) = loadAndFetch(s, widget)
-            if (loadError != null) {
-                dao.setLastError(widgetId, loadError)
-                return@session RefreshOutcome(loadError, instances.associate { it.appWidgetId to RenderOutcome(it.treeJson?.let(::parseTree), loadError) })
+            val (current, data, problem) = try {
+                loadAndSave(s, widget, sameScript)
+            } catch (e: ScriptStop) {
+                dao.setLastError(widgetId, e.message)
+                return@session RefreshOutcome(e.message, instances.associate { it.appWidgetId to RenderOutcome(it.treeJson?.let(::parseTree), e.message) })
             }
-            dao.setData(widgetId, data!!.toString(), System.currentTimeMillis())
-            val rendered = renderInstances(s, widget, data, instances)
-            val error = rendered.values.firstNotNullOfOrNull { it.error }
+            val rendered = renderInstances(s, current, data, instances)
+            val error = rendered.values.firstNotNullOfOrNull { it.error } ?: problem
             dao.setLastError(widgetId, error)
             RefreshOutcome(error, rendered)
         }
     }
 
-    /** Runs load() and sends its requests. Returns the `ctx.data` object, or an error message. */
-    private suspend fun loadAndFetch(s: ScriptSession, widget: WidgetEntity): Pair<JSONObject?, String?> {
+    /**
+     * Runs load() in rounds, sending its requests, then onData(), and saves the results. Returns the
+     * widget with its new state, and `ctx.data`. A request that fails falls back to its last good
+     * response ([SavedResponses]). Throws [ScriptStop], with nothing saved, when the script fails.
+     */
+    private suspend fun loadAndSave(s: ScriptSession, widget: WidgetEntity, sameScript: Boolean): Loaded {
         val size = WidgetSize.fromKey(widget.defaultSize) ?: WidgetSize.MEDIUM
         val state = WidgetJson.parseObject(widget.stateJson)
-        val load = s.call(widget.code, ScriptFunction.LOAD, ctxJson(size.widthDp, size.heightDp, state, JSONObject()))
-        if (load is ScriptResult.Error) return null to scriptErrorText(ScriptFunction.LOAD, load)
-        val (specs, shapeError) = HttpRules.parseRequests(parseValue((load as ScriptResult.Ok).valueJson))
-        if (shapeError != null) return null to shapeError
-        if (specs.isEmpty()) return JSONObject() to null
-
         val hosts = dao.hosts(widget.id).map { HostRule(it.host, it.approved) }
         val bindings = bindings(dao.secrets(widget.id))
         val approved = hosts.filter { it.approved }.map { it.host }.toSet()
         val redact = bindings.mapNotNull { it.value }
-        val results = coroutineScope {
-            specs.map { spec ->
-                async {
-                    spec.id to when (val plan = HttpRules.plan(spec, hosts, bindings)) {
-                        is RequestPlan.Refused -> HttpResultData.failed(plan.code)
-                        is RequestPlan.Ready -> http.execute(plan, approved, redact)
+
+        val saved = SavedResponses(WidgetJson.parseObject(widget.dataJson))
+        val problems = java.util.concurrent.ConcurrentLinkedQueue<String>()
+        val fresh = java.util.concurrent.atomic.AtomicBoolean(false)
+        val stale = java.util.concurrent.atomic.AtomicBoolean(false)
+
+        fun ctx(data: JSONObject) = ctxJson(size.widthDp, size.heightDp, state, data)
+        val data = ScriptCalls.load(s, widget.code, ::ctx) { specs ->
+            coroutineScope {
+                specs.map { spec ->
+                    async {
+                        when (val plan = HttpRules.plan(spec, hosts, bindings)) {
+                            is RequestPlan.Refused -> HttpResultData.failed(plan.code)
+                            is RequestPlan.Ready -> {
+                                var result = http.execute(plan, approved, redact)
+                                if (SavedResponses.isBlip(result) && spec.method == "GET") {
+                                    delay(RETRY_DELAY_MS)
+                                    result = http.execute(plan, approved, redact)
+                                }
+                                val shown = saved.resolve(spec, result, sameScript)
+                                if (!result.ok) {
+                                    Log.w(TAG, "Widget ${widget.id}: request '${spec.id}' failed (${result.error ?: "HTTP ${result.status}"})${if (shown.stale) ", using saved data" else ""}")
+                                }
+                                SavedResponses.problem(spec.id, result, shown)?.let(problems::add)
+                                (if (shown.stale) stale else fresh).set(true)
+                                shown
+                            }
+                        }
                     }
-                }
-            }.awaitAll()
+                }.awaitAll()
+            }
         }
-        val data = JSONObject()
-        results.forEach { (id, r) -> data.put(id, r.toJson()) }
-        return data to null
+        val change = ScriptCalls.onData(s, widget.code, ctx(data))
+        val now = System.currentTimeMillis()
+        // With nothing but saved data the widget is as old as it was.
+        val onlyStale = stale.get() && !fresh.get()
+        dao.setData(widget.id, data.toString(), if (onlyStale) widget.lastRefreshedAt ?: now else now)
+        val next = change.state?.toString()
+        if (next != null) dao.setState(widget.id, next, now)
+        return Loaded(if (next != null) widget.copy(stateJson = next) else widget, data, problems.peek())
     }
+
+    /** [problem] is a failed request the user should know about; the data is usable all the same. */
+    private data class Loaded(val widget: WidgetEntity, val data: JSONObject, val problem: String?)
 
     private suspend fun renderInstances(
         s: ScriptSession,
@@ -662,16 +703,6 @@ class WidgetRunner internal constructor(
             put("data", data)
         }.toString()
 
-    private fun scriptErrorText(fn: ScriptFunction, err: ScriptResult.Error): String {
-        val where = when {
-            err.line != null && err.column != null -> " (line ${err.line}, column ${err.column})"
-            err.line != null -> " (line ${err.line})"
-            else -> ""
-        }
-        return if (err.kind == ScriptResult.Kind.COMPILE) "the script does not parse: ${err.message}$where"
-        else "${fn.jsName}() failed: ${err.message}$where"
-    }
-
     private fun lock(widgetId: String): Mutex = locks.computeIfAbsent(widgetId) { Mutex() }
 
     private suspend fun afterChange(widgetId: String, redraw: Boolean, schedule: Boolean) {
@@ -692,6 +723,11 @@ class WidgetRunner internal constructor(
 
     companion object {
         private const val TAG = "WidgetRunner"
+
+        /** Buttons a dry run tries. Each costs two script calls. */
+        private const val DRY_RUN_ACTIONS = 8
+
+        private const val RETRY_DELAY_MS = 700L
 
         @Volatile
         private var INSTANCE: WidgetRunner? = null

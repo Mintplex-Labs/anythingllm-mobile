@@ -1,14 +1,15 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions, type FlexAlignType, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type FlexAlignType, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
-import { WIDGET_SIZE_DP, type WidgetAction, type WidgetNode, type WidgetSize } from '@/utils/Widgets/types';
+import { WIDGET_SIZE_DP, type WidgetAction, type WidgetCanvasNode, type WidgetNode, type WidgetSize } from '@/utils/Widgets/types';
 import { resolveWidgetColor, widgetTokenColors, type WidgetTokenColors } from './colors';
 import { widgetIcon } from './icons';
 import { CanvasNode } from './canvas';
+import { Watermark, watermarkReserve } from './watermark';
 import { UiFit, UiMeasure, type FittedTree } from './uiFit';
-import { UiLayout, UiTree, fills, formatTimerMs, isStack, type UiAlign, type UiAxis, type UiNode, type UiStack } from './uiTree';
+import { UiLayout, UiTree, fills, formatTimerMs, isStack, type UiAlign, type UiAxis, type UiNode, type UiStack, type UiTap } from './uiTree';
 
 /** Corner radius of a home screen widget on current Android launchers. */
 const FRAME_RADIUS = 24;
@@ -19,6 +20,14 @@ interface RenderContext {
     playKey: number;
     /** True only in the render that brought a new `playKey`. */
     playFresh: boolean;
+}
+
+/** The press handler for a node, or undefined when a tap does nothing here. */
+function pressFor(tap: UiTap | null, { onAction }: RenderContext): (() => void) | undefined {
+    if (!tap || !onAction) return undefined;
+    const { url, actionId, payload } = tap;
+    if (url) return () => { Linking.openURL(url).catch((error) => console.warn('[Widgets] could not open a link', error)); };
+    return actionId ? () => onAction({ id: actionId, payload }) : undefined;
 }
 
 /**
@@ -71,12 +80,18 @@ export default memo(function WidgetPreview({
         if (width !== availableWidth) setAvailableWidth(width);
     };
 
+    const ctx: RenderContext = { tokens, onAction, playKey, playFresh };
+    const rootStack = fitted && isStack(fitted.root) ? fitted.root : null;
+    const onRootPress = rootStack ? pressFor(rootStack.tap, ctx) : undefined;
+    const Frame = onRootPress ? TouchableOpacity : View;
     const rootBg = fitted && isStack(fitted.root) ? resolveWidgetColor(fitted.root.bg, tokens, tokens.surface) : tokens.surface;
     const frame = (
-        <View style={{ width: widthDp, height: heightDp, borderRadius: FRAME_RADIUS, overflow: 'hidden', backgroundColor: rootBg }}>
+        <Frame onPress={onRootPress} activeOpacity={0.8} style={{ width: widthDp, height: heightDp, borderRadius: FRAME_RADIUS, overflow: 'hidden', backgroundColor: rootBg }}>
             {tree ? (
                 <ErrorBoundary name="widget-preview" fallback={() => null}>
-                    {fitted && renderRoot(fitted, { tokens, onAction, playKey, playFresh })}
+                    {rootStack?.backdrop && <Backdrop node={rootStack.backdrop} widthDp={widthDp} heightDp={heightDp} ctx={ctx} />}
+                    {fitted && <View style={{ flex: 1, paddingBottom: fitted.reserve }}>{renderRoot(fitted, ctx)}</View>}
+                    {fitted && <Watermark root={fitted.root} size={size} tokens={tokens} isLight={isLight} />}
                 </ErrorBoundary>
             ) : (
                 <View style={{ flex: 1, padding: 16, gap: 4 }} className="justify-center">
@@ -88,7 +103,7 @@ export default memo(function WidgetPreview({
                     )}
                 </View>
             )}
-        </View>
+        </Frame>
     );
 
     return (
@@ -107,15 +122,34 @@ export default memo(function WidgetPreview({
     );
 });
 
+/** Covers the widget behind its content, cropping when the shapes differ, as the home screen does. */
+function Backdrop({ node, widthDp, heightDp, ctx }: { node: WidgetCanvasNode; widthDp: number; heightDp: number; ctx: RenderContext }) {
+    return (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+            <CanvasNode
+                node={node}
+                scale={Math.max(widthDp / node.width, heightDp / node.height)}
+                fill={false}
+                tokens={ctx.tokens}
+                playKey={ctx.playKey}
+                playOnMount={false}
+            />
+        </View>
+    );
+}
+
 /** Null when the tree cannot be read at all. An odd tree that only breaks the fitting is drawn unscaled. */
-function fitTree(tree: WidgetNode, widthDp: number, heightDp: number, fontScale: number): FittedTree | null {
+function fitTree(tree: WidgetNode, widthDp: number, heightDp: number, fontScale: number): (FittedTree & { reserve: number }) | null {
     let root: UiNode | null = null;
     try {
         root = UiTree.parse(tree);
-        return root && UiFit.fit(root, widthDp, heightDp, fontScale, Date.now());
+        if (!root) return null;
+        // From the unscaled root: fitting shrinks the padding this is based on.
+        const reserve = watermarkReserve(root);
+        return { ...UiFit.fit(root, widthDp, heightDp - reserve, fontScale, Date.now()), reserve };
     } catch (error) {
         console.warn('[Widgets] could not fit a preview', error);
-        return root && UiFit.unscaled(root);
+        return root && { ...UiFit.unscaled(root), reserve: watermarkReserve(root) };
     }
 }
 
@@ -244,9 +278,13 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
         case 'zstack': {
             const layered = node.type === 'zstack';
             const padding = node.padding ?? 0;
+            const onPress = pressFor(node.tap, ctx);
+            const Container = onPress ? TouchableOpacity : View;
             return (
-                <View
+                <Container
                     key={key}
+                    onPress={onPress}
+                    activeOpacity={0.7}
                     style={[
                         {
                             flexDirection: node.type === 'hstack' ? 'row' : 'column',
@@ -261,7 +299,7 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
                         style,
                     ]}>
                     {layered ? renderLayers(node, key, padding, node.align, ctx) : renderChildren(node, key, hasDefiniteMainAxis(node, slot), ctx)}
-                </View>
+                </Container>
             );
         }
         case 'list':
@@ -283,6 +321,7 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
             return (
                 <Text
                     key={key}
+                    onPress={pressFor(node.tap, ctx)}
                     numberOfLines={node.maxLines ?? undefined}
                     ellipsizeMode="tail"
                     style={[
@@ -301,10 +340,12 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
         case 'icon': {
             const IconComponent = widgetIcon(node.name);
             if (!IconComponent) return null;
+            const onPress = pressFor(node.tap, ctx);
+            const Container = onPress ? TouchableOpacity : View;
             return (
-                <View key={key} style={[{ width: node.size, height: node.size, overflow: 'hidden' }, style]}>
+                <Container key={key} onPress={onPress} activeOpacity={0.7} style={[{ width: node.size, height: node.size, overflow: 'hidden' }, style]}>
                     <IconComponent size={node.size} color={resolveWidgetColor(node.color, tokens, tokens.onSurface)} />
-                </View>
+                </Container>
             );
         }
         case 'progress': {
@@ -324,16 +365,16 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
         case 'button': {
             const IconComponent = node.icon ? widgetIcon(node.icon) : null;
             const color = resolveWidgetColor(node.color, tokens, tokens.onAccent);
-            const { onAction } = ctx;
+            const onPress = pressFor(node.tap, ctx);
             const s = node.scale;
             return (
                 <TouchableOpacity
                     key={key}
                     activeOpacity={0.7}
-                    disabled={!onAction}
-                    onPress={() => onAction?.({ id: node.actionId, payload: node.payload })}
+                    disabled={!onPress}
+                    onPress={onPress}
                     accessibilityRole="button"
-                    accessibilityLabel={node.label ?? node.icon ?? node.actionId}
+                    accessibilityLabel={node.label ?? node.icon ?? undefined}
                     style={[
                         {
                             flexDirection: 'row',
@@ -377,7 +418,7 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
                     fill={fill}
                     style={isRoot && fill ? { flex: 1 } : style}
                     tokens={tokens}
-                    onAction={ctx.onAction}
+                    onPress={pressFor(node.tap, ctx)}
                     playKey={ctx.playKey}
                     playOnMount={ctx.playFresh}
                 />

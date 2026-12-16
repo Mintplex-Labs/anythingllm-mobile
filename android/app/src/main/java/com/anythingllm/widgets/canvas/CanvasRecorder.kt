@@ -482,6 +482,7 @@ function walk(node, path, depth, c) {
   if (!node || typeof node !== "object" || Array.isArray(node) || depth > 40) return;
   if (++c.nodes > 2000) return;
   if (node.type === "canvas") { record(node, path, c); return; }
+  if (node.backdrop && node.backdrop.type === "canvas") record(node.backdrop, path + ".backdrop", c);
   var kids = node.children;
   if (Array.isArray(kids)) {
     for (var i = 0; i < kids.length; i++) walk(kids[i], path + ".children[" + i + "]", depth + 1, c);

@@ -15,7 +15,6 @@
     <string name="widget_needs_setup">Finish setup in the app</string>
     <string name="widget_loading">Loading\u2026</string>
     <string name="widget_load_failed">Couldn\'t load. Open the app to see why.</string>
-    <string name="widget_reload">Reload</string>
     <string name="widget_preview_name">My widget</string>
     <string name="widget_preview_line">Made in chat</string>
     <!-- Configure sheet over the home screen -->

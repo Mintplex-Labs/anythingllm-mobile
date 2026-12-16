@@ -9,9 +9,11 @@ package com.anythingllm.widgets
 object WidgetLimits {
     const val CODE_BYTES = 32 * 1024
     const val CPU_MS_PER_CALL = 1500L
-    const val REQUESTS_PER_LOAD = 4
+    const val REQUESTS_PER_REFRESH = 12
+    const val LOAD_ROUNDS = 3
     const val REQUEST_TIMEOUT_MS = 5000L
     const val RESPONSE_BYTES = 256 * 1024
+    const val DATA_BYTES = 512 * 1024
     const val STATE_BYTES = 64 * 1024
     const val TREE_DEPTH = 8
     const val TREE_NODES = 80
@@ -24,7 +26,7 @@ object WidgetLimits {
     const val NAME_LENGTH = 40
     const val DESCRIPTION_LENGTH = 140
     const val CANVAS_PER_TREE = 4
-    const val CANVAS_MAX_DP = 400
+    const val CANVAS_MAX_DP = 1200
     const val CANVAS_OPS_PER_FRAME = 600
     const val CANVAS_FRAMES = 24
     const val CANVAS_MAX_FPS = 15

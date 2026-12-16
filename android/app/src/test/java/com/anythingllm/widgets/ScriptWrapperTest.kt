@@ -28,7 +28,7 @@ class ScriptWrapperTest {
 
     @Test
     fun preludeCarriesTheLimits() {
-        assertTrue(CanvasRecorder.PRELUDE.endsWith("})({ops:600,frames:24,perTree:4,maxDp:400,text:500});\n"))
+        assertTrue(CanvasRecorder.PRELUDE.endsWith("})({ops:600,frames:24,perTree:4,maxDp:${WidgetLimits.CANVAS_MAX_DP},text:500});\n"))
     }
 
     @Test

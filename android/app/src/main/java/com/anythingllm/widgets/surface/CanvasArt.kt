@@ -114,7 +114,11 @@ object CanvasArtwork {
                 val scale = if (canFill) min(w / node.widthDp, h / node.heightDp).coerceIn(0.25f, 4f) else contentScale
                 out.add(node to scale)
             }
-            is UiNode.Stack -> node.children.forEach { collect(it, node, w, h, contentScale, out) }
+            is UiNode.Stack -> {
+                // Covers the widget, so it is drawn at the larger of the two fits.
+                node.backdrop?.let { out.add(it to max(w / it.widthDp, h / it.heightDp).coerceIn(0.25f, 4f)) }
+                node.children.forEach { collect(it, node, w, h, contentScale, out) }
+            }
             is UiNode.ListNode -> node.children.forEach { collect(it, node, w, h, contentScale, out) }
             is UiNode.Group -> node.children.forEach { collect(it, node, w, h, contentScale, out) }
             else -> Unit
@@ -239,8 +243,8 @@ internal object CanvasViews {
     private const val MIN_OUTER_PAD = 4
     private const val MAX_OUTER_PAD = 40
 
-    fun still(context: Context, art: CanvasArt.Still): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_canvas_image)
+    fun still(context: Context, art: CanvasArt.Still, layout: Int = R.layout.widget_canvas_image): RemoteViews {
+        val views = RemoteViews(context.packageName, layout)
         if (art.night != null) {
             // Picked by the launcher for its own night mode at apply time (API 31+).
             views.setIcon(R.id.widget_canvas_image, "setImageIcon", Icon.createWithBitmap(art.day), Icon.createWithBitmap(art.night))

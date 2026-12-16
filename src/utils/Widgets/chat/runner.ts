@@ -17,6 +17,7 @@ import { WidgetsNative } from '../native';
 import { type WidgetSessionState } from '../session';
 import { WIDGET_TOOL_IDS, WIDGETS_WORKSPACE_SLUG, type WidgetRecord } from '../types';
 import { getWidgetsBlockedReason, type WidgetsBlockedReason } from '../gating';
+import Telemetry from '@/utils/Telemetry';
 import { WIDGET_AUTHORING_GUIDE } from '../prompt';
 import { widgetThreadObject, widgetsWorkspace } from '../thread';
 import { buildWidgetSystemPrompt, widgetThreadToolIds } from './context';
@@ -264,6 +265,14 @@ export async function runWidgetTurn({ threadSlug, widgetId, prompt }: {
             outcome.widgetId = session.widgetId;
         }
         if (turn) ActiveChatTurns.end(threadSlug, turn.uuid, endedWith);
+        // Only a turn that started: a blocked or busy send never reached the model.
+        if (turn) {
+            Telemetry.logEvent(Telemetry.CUSTOM_EVENTS.ACTIONS.WIDGET_CHAT_SENT, {
+                status: outcome.status,
+                usedWidgetTools: outcome.usedWidgetTools,
+                llmProvider: provider?.name ?? 'unknown',
+            });
+        }
         provider?.attachAbortSignal(null);
         if (keepingAwake) {
             try { deactivateKeepAwake(); } catch { /* see activateKeepAwake above */ }

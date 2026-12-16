@@ -243,17 +243,31 @@ private fun WidgetContent(snapshot: WidgetSnapshot) {
                 tree == null -> WidgetFrame(null, open) {
                     val line = if (snapshot.hasError) R.string.widget_load_failed else R.string.widget_loading
                     MessageCard(snapshot.name, context.getString(line))
-                    HostControls(snapshot)
                 }
-                else -> WidgetFrame((tree as? UiNode.Stack)?.bg, open) {
+                else -> {
                     val (w, h) = composedSize(snapshot.widthDp, snapshot.heightDp)
-                    TreeRenderer(snapshot.widgetId, open, snapshot.art).Root(WidgetFitting.fit(context, snapshot.widgetId, tree, w, h))
-                    HostControls(snapshot)
+                    WidgetTree(TreeRenderer(snapshot.widgetId, snapshot.art), tree, WidgetFitting.fit(context, snapshot.widgetId, tree, w, h), bucket(w, h)) {
+                        if (snapshot.hasError) ErrorDot()
+                    }
                 }
             }
         }
     }
 }
+
+/** A script's tree in its frame. The widget owns its taps: only the parts the script made tappable react. */
+@Composable
+private fun WidgetTree(renderer: TreeRenderer, tree: UiNode, fitted: FittedTree, size: WidgetSize, overlay: @Composable () -> Unit = {}) {
+    val root = tree as? UiNode.Stack
+    WidgetFrame(root?.bg, root?.tap?.let(renderer::action)) {
+        root?.backdrop?.let { renderer.Backdrop(it) }
+        Box(GlanceModifier.fillMaxSize().padding(bottom = UiWatermark.reserve(tree).dp)) { renderer.Root(fitted) }
+        Watermark(tree, size)
+        overlay()
+    }
+}
+
+private fun bucket(w: Float, h: Float) = WidgetSize.bucketFor(w.toInt(), h.toInt())
 
 /**
  * The size being composed. Exact size mode composes once per size the launcher lists (portrait and
@@ -268,7 +282,7 @@ private fun composedSize(fallbackW: Int, fallbackH: Int): Pair<Float, Float> {
 
 /**
  * The widget's outer container: fills the widget, takes the root's background (or `surface`) and
- * the launcher's corner radius, and opens [onTap] when nothing more specific was tapped.
+ * the launcher's corner radius, and runs [onTap] when nothing more specific was tapped.
  */
 @Composable
 internal fun WidgetFrame(bg: String?, onTap: Action?, content: @Composable () -> Unit) {
@@ -299,27 +313,11 @@ private fun MessageCard(title: String, line: String?) {
     }
 }
 
-/** Reload button and error dot, drawn by the host over the top end corner, never by the script. */
+/** Says the last refresh had a problem, over the top end corner. */
 @Composable
-private fun HostControls(snapshot: WidgetSnapshot.Ready) {
-    if (!snapshot.hasHosts && !snapshot.hasError) return
-    val context = LocalContext.current
-    Row(GlanceModifier.padding(if (snapshot.hasHosts) 4.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (snapshot.hasError) {
-            Box(GlanceModifier.size(6.dp).cornerRadius(3.dp).background(WidgetColors.warning)) {}
-        }
-        if (snapshot.hasHosts) {
-            if (snapshot.hasError) Spacer(GlanceModifier.width(2.dp))
-            val reload = actionRunCallback<WidgetReloadCallback>(actionParametersOf(WidgetActionCallback.WIDGET_ID to snapshot.widgetId))
-            Box(GlanceModifier.size(28.dp).cornerRadius(14.dp).clickable(reload), contentAlignment = Alignment.Center) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_widget_arrows_clockwise),
-                    contentDescription = context.getString(R.string.widget_reload),
-                    modifier = GlanceModifier.size(14.dp),
-                    colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurfaceVariant),
-                )
-            }
-        }
+private fun ErrorDot() {
+    Box(GlanceModifier.padding(10.dp)) {
+        Box(GlanceModifier.size(6.dp).cornerRadius(3.dp).background(WidgetColors.warning)) {}
     }
 }
 
@@ -339,17 +337,10 @@ internal class PinPreviewWidget(
                 if (tree == null) {
                     WidgetFrame(null, null) { MessageCard(name, null) }
                 } else {
-                    WidgetFrame((tree as? UiNode.Stack)?.bg, null) {
-                        val (w, h) = composedSize(size.widthDp, size.heightDp)
-                        TreeRenderer("", NO_OP, art).Root(WidgetFitting.fit(LocalContext.current, "", tree, w, h))
-                    }
+                    val (w, h) = composedSize(size.widthDp, size.heightDp)
+                    WidgetTree(TreeRenderer("", art), tree, WidgetFitting.fit(LocalContext.current, "", tree, w, h), size)
                 }
             }
         }
-    }
-
-    private companion object {
-        /** Buttons in a preview bitmap cannot be tapped; any action will do. */
-        val NO_OP: Action = actionStartActivity<WidgetOpenActivity>()
     }
 }

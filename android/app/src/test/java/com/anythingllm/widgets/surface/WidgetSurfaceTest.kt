@@ -59,11 +59,12 @@ class WidgetSurfaceTest {
     }
 
     @Test
-    fun fillCarriesToOverflowGroups() {
-        val children = (0 until 10).map { UiNode.Spacer(0, fill = it == 9) }
-        val items = UiLayout.mainAxisItems(children, 4, false, UiAlign.START)
-        assertTrue(items.any { it is UiNode.Group && it.fills })
-        assertTrue(items.any { it is UiNode.Group && !it.fills })
+    fun everyFillingChildOfALongStackGetsItsOwnShare() {
+        // A header and five filling rows, then a footer: with gaps that is 13 items.
+        val children = (0 until 7).map { UiNode.Spacer(0, fill = it in 1..5) }
+        val items = UiLayout.mainAxisItems(children, 4, true, UiAlign.START)
+        assertEquals(7, items.size)
+        assertEquals(5, items.count { UiLayout.weighted(it, UiAxis.COLUMN) })
     }
 
     @Test
@@ -80,7 +81,7 @@ class WidgetSurfaceTest {
         val node = UiTree.parse(root.toString()) as UiNode.Stack
         assertEquals(2, node.children.size)
         val button = node.children[0] as UiNode.Button
-        assertEquals("{\"n\":1}", button.payloadJson)
+        assertEquals("{\"n\":1}", button.tap.payloadJson)
         assertEquals(UiDefaults.BUTTON_RADIUS, button.radius)
     }
 

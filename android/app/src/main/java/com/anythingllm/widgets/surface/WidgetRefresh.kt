@@ -78,7 +78,7 @@ object WidgetRefresh {
     }
 
     /**
-     * Refreshes [widgetId] as soon as possible, for the reload button and the configure sheet.
+     * Refreshes [widgetId] as soon as possible, for the configure sheet.
      * Returns the request id, or null when the widget was refreshed this way under 10 s ago.
      * Not tied to the network: offline, the script still renders its error state, which is what
      * someone pressing reload should see.

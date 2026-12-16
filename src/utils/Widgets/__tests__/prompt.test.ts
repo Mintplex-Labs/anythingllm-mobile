@@ -4,6 +4,7 @@ import {
   CANVAS_PROPERTIES,
   CANVAS_SIZE_MEMBERS,
   WIDGET_AUTHORING_GUIDE,
+  WIDGET_GUIDE_CHAIN_EXAMPLE,
   WIDGET_GUIDE_EXAMPLES,
 } from '../prompt';
 import {
@@ -128,6 +129,11 @@ function checkTree(root: any) {
         expect(counter.ops).toBeLessThanOrEqual(L.canvasOpsPerFrame);
       }
     }
+    if (node.backdrop) {
+      expect(path).toBe('root');
+      expect(node.backdrop.animate).toBeUndefined();
+      visit(node.backdrop, depth + 1, `${path}.backdrop`);
+    }
     const kids = Array.isArray(node.children) ? node.children : [];
     if (node.type !== 'list') expect(kids.length).toBeLessThanOrEqual(L.childrenPerStack);
     kids.forEach((child: any, index: number) => visit(child, depth + 1, `${path}.children[${index}]`));
@@ -200,12 +206,22 @@ describe('guide examples', () => {
     const ok = { usage: { ok: true, status: 200, text: '', json: { used: 412, limit: 1000 } } };
     const failed = { usage: { ok: false, status: 0, text: '', json: null, error: 'secret_missing' } };
     for (const size of SIZES) {
-      expect(checkTree(script.render(ctxFor(size, { data: ok }))).canvases).toBe(1);
+      expect(checkTree(script.render(ctxFor(size, { data: ok })))).toEqual({ canvases: 2, animated: 1 });
       const fallback = script.render(ctxFor(size, { data: failed }));
       expect(checkTree(fallback).canvases).toBe(0);
       expect(JSON.stringify(fallback)).toContain('Add your API key in the app');
       expect(() => checkTree(script.render(ctxFor(size)))).not.toThrow();
     }
     expect(script.onAction!(ctxFor('medium'), { id: 'refresh' })).toEqual({ reload: true });
+  });
+
+  it('chain example asks for the list, then its items, and stops when the list fails', () => {
+    const { load } = compile(`${WIDGET_GUIDE_CHAIN_EXAMPLE}\nfunction render() {}`);
+    const next = (data: Record<string, unknown>) => load!(ctxFor('small', { data })).map((request: any) => request.id);
+    expect(WIDGET_AUTHORING_GUIDE).toContain(WIDGET_GUIDE_CHAIN_EXAMPLE);
+    expect(next({})).toEqual(['top']);
+    expect(next({ top: { ok: true, json: [7, 8] } })).toEqual(['story7', 'story8']);
+    expect(next({ top: { ok: true, json: Array.from({ length: 500 }, (_, i) => i) } }).length).toBeLessThan(L.requestsPerRefresh);
+    expect(next({ top: { ok: false, json: null } })).toEqual([]);
   });
 });

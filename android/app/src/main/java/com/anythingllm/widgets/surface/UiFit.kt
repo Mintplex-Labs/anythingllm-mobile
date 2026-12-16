@@ -334,6 +334,26 @@ object UiFit {
 
     data class Factor(val value: Float, val clipped: Boolean)
 
+    /**
+     * Says what does not fit when [tree] overflows a widget of [widthDp] × [heightDp] even at
+     * [MIN_FACTOR], for a dry run to pass on to the model; null when it fits. Forgives a small
+     * overflow, because the estimate errs large.
+     */
+    fun overflow(tree: UiNode, widthDp: Int, heightDp: Int, nowMs: Long): String? {
+        val room = heightDp - UiWatermark.reserve(tree)
+        if (!factor(tree, widthDp.toFloat(), room.toFloat(), 1f, nowMs).clipped) return null
+        val need = UiMeasure(1f, nowMs).root(tree, widthDp / MIN_FACTOR)
+        val h = need.height * MIN_FACTOR
+        val w = need.width * MIN_FACTOR
+        return when {
+            h > room * OVERFLOW_SLACK -> "the content is too tall and will be cut off: shrunk as far as it can be it needs about ${h.roundToInt()} dp and has $room"
+            w > widthDp * OVERFLOW_SLACK -> "the content is too wide and will be cut off: shrunk as far as it can be it needs about ${w.roundToInt()} dp and has $widthDp"
+            else -> null
+        }
+    }
+
+    private const val OVERFLOW_SLACK = 1.04f
+
     fun factor(tree: UiNode, widthDp: Float, heightDp: Float, fontScale: Float, nowMs: Long): Factor {
         val measure = UiMeasure(fontScale, nowMs)
         // Scaling everything by f and laying out in W is the same as laying out unscaled in W / f.

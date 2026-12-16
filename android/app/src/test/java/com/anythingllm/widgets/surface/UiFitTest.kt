@@ -47,6 +47,31 @@ class UiFitTest {
     }
 
     @Test
+    fun overflowIsReportedOnlyWhenShrinkingCannotFix() {
+        fun rows(n: Int, text: String) = UiTree.node(org.json.JSONObject().put("type", "vstack").put("gap", 4).put("children", org.json.JSONArray(List(n) {
+            org.json.JSONObject("""{"type":"vstack","fill":true,"children":[{"type":"text","value":"$text","size":14,"weight":"bold"},{"type":"text","value":"42 points","size":11}]}""")
+        })))!!
+        val long = "Redis confirms breach: 8.4 MB of backups from 26 customer databases taken"
+        org.junit.Assert.assertNull(UiFit.overflow(rows(3, "Short title"), 370, 190, NOW))
+        org.junit.Assert.assertTrue(UiFit.overflow(rows(6, long), 370, 190, NOW)!!.contains("too tall"))
+        org.junit.Assert.assertNull(UiFit.overflow(rows(6, long), 370, 400, NOW))
+    }
+
+    @Test
+    fun watermarkKeepsContentClearUnlessItReachesTheEdges() {
+        fun root(json: String) = UiTree.node(org.json.JSONObject(json))!!
+        // Reserved height plus the padding at its most shrunk always covers the mark.
+        for (padding in listOf(4, 12, 16, 24)) {
+            val node = root("""{"type":"vstack","padding":$padding,"children":[]}""")
+            val clear = UiWatermark.reserve(node) + padding * UiFit.MIN_FACTOR
+            org.junit.Assert.assertTrue("padding $padding leaves $clear", clear >= UiWatermark.BOTTOM_DP + UiWatermark.WORDMARK_HEIGHT_DP)
+        }
+        assertEquals(0, UiWatermark.reserve(root("""{"type":"vstack","padding":0,"children":[]}""")))
+        org.junit.Assert.assertTrue(UiWatermark.lightOn(0xFF1B1464.toInt()))
+        org.junit.Assert.assertFalse(UiWatermark.lightOn(0xFFF6F6EF.toInt()))
+    }
+
+    @Test
     fun nestedRowSpreadsWhenItsChildrenAskForLeftoverWidth() {
         fun spreads(json: String) = UiLayout.spreads(UiTree.node(org.json.JSONObject(json))!!)
         val spacer = """{"type":"spacer","fill":true}"""

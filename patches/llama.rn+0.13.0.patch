@@ -1,0 +1,13 @@
+diff --git a/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp b/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp
+index 808f223..5c9a6fe 100644
+--- a/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp
++++ b/node_modules/llama.rn/cpp/jsi/RNLlamaJSI.cpp
+@@ -1049,6 +1049,8 @@ namespace rnllama_jsi {
+                     if (ctx->params.embedding != true) throw std::runtime_error("Embedding is not enabled");
+                     ContextClaim claim(ctx);
+ 
++                    // Reranking reads an embedding. Without this it samples a token, and aborts as there are no logits.
++                    ctx->params.n_predict = 0;
+                     std::vector<float> scores = ctx->completion->rerank(query, documents);
+ 
+                     json result = rerankResultJson(scores);

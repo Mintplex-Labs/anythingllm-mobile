@@ -26,3 +26,9 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// llama.rn 0.13 sets rnllamaBuildFromSource=true in its own gradle.properties, which beats ours and
+// would compile llama.cpp instead of using the prebuilt libraries its postinstall downloads.
+subprojects {
+    if (name == "llama.rn") ext.rnllamaBuildFromSource = "false"
+}

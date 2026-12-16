@@ -277,6 +277,8 @@ export interface Model {
     size: number;
   };
   size: number; // Size in bytes
+  /** Bytes of the file llama.cpp reads on demand (`lazy_mode`) instead of loading, so they do not count towards RAM. */
+  lazyBytes?: number;
   params: number;
   isDownloaded: boolean;
   downloadUrl: string;

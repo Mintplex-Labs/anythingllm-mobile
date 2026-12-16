@@ -7288,10 +7288,10 @@ linkify-it@^2.0.0:
   dependencies:
     uc.micro "^1.0.1"
 
-llama.rn@0.12.9:
-  version "0.12.9"
-  resolved "https://registry.yarnpkg.com/llama.rn/-/llama.rn-0.12.9.tgz#97c434394b598bf9fa82ed871ed424a633982c33"
-  integrity sha512-uRsTVARp1KnDkDg00FvOGIrN6SZfMqYVJfCOdxN9FSyGufLC+Aad6oFWZVEO8vmtNqu+JBlsCGevP4sJGifAvg==
+llama.rn@0.13.0:
+  version "0.13.0"
+  resolved "https://registry.yarnpkg.com/llama.rn/-/llama.rn-0.13.0.tgz#09de44282c29308b9431385249024644ec43cfc7"
+  integrity sha512-OQftXzAQiiKucpc0HyS5IJT6PJ7qb97NDetrcPIF579npk0kHa7Ycnp37bHo0IAPYbjFO6QALwQavcdlSkYNXQ==
 
 locate-path@^3.0.0:
   version "3.0.0"

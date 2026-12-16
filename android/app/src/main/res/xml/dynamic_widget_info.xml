@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Medium (4x2), the provider of DynamicWidgetReceiver. One of three size providers that differ only in
+  target cells, default size and label (dynamic_widget_small_info.xml, dynamic_widget_large_info.xml):
+  the pin API places a copy at its provider's target cells, so AppWidgetSurface.requestPin picks the
+  receiver for the size chosen in the app. All three draw through one Glance widget
+  (widgets/surface/DynamicWidget.kt) and resize freely, so the provider only sets the starting size.
+
+  Placing it from the launcher opens WidgetConfigActivity to choose which widget goes there; copies
+  pinned from inside the app skip it (launchers never configure pinned copies). Not
+  configuration_optional: without a choice a placed copy would have nothing to show.
+  updatePeriodMillis is 0: refresh is scheduled per widget with WorkManager (WidgetRefresh.kt).
+
+  targetCell* decides the size on Android 12+ (all widgets need 14). minWidth/minHeight are the
+  fallback for launchers that ignore it: wider than three cells of a 4 column grid (about 300dp on a
+  Samsung, 280 on a Pixel), taller than one row (about 105dp).
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.anythingllm.widgets.surface.WidgetConfigActivity"
+    android:description="@string/widget_provider_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="310dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="50dp"
+    android:previewLayout="@layout/widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

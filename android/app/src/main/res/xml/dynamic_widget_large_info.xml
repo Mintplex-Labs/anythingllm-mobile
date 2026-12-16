@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Large (4x4), the provider of LargeWidgetReceiver. Same as dynamic_widget_info.xml (read that first)
+  except the starting size. Fallback minimums: the medium width, and taller than three rows (about
+  315dp on a Samsung, 340 on a Pixel) but within four.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.anythingllm.widgets.surface.WidgetConfigActivity"
+    android:description="@string/widget_provider_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="310dp"
+    android:minHeight="350dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="50dp"
+    android:previewLayout="@layout/widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

@@ -1625,5 +1625,186 @@
   },
   "deep_links": {
     "finish_onboarding": "Completa la configurazione di AnythingLLM prima di aprire link ad esso"
+  },
+  "widgets": {
+    "manager": {
+      "title": null,
+      "build_tool_title": null,
+      "build_tool_description": null,
+      "blocked": {
+        "unsupported_title": null,
+        "unsupported_body": null,
+        "no_provider_title": null,
+        "no_provider_body": null,
+        "on_device_title": null,
+        "on_device_body": null
+      },
+      "open_llm_settings": null,
+      "your_widgets": null,
+      "new_widget": null,
+      "load_failed": null,
+      "updated": null,
+      "needs_attention": null,
+      "more_actions": null,
+      "empty_title": null,
+      "empty_body": null,
+      "refresh_now": null,
+      "refreshed": null,
+      "refresh_failed": null,
+      "rename_title": null,
+      "rename_failed": null,
+      "delete_title": null,
+      "delete_message": null,
+      "delete_failed": null,
+      "deleted": null
+    },
+    "edit": {
+      "untitled": null,
+      "new_widget": null,
+      "open_settings": null,
+      "start_failed": null,
+      "load_failed": null,
+      "action_failed": null,
+      "placeholder_new": null,
+      "placeholder_no_preview": null,
+      "last_error_title": null,
+      "last_error_label": null,
+      "draft_has_errors": null,
+      "size_small_short": null,
+      "size_medium_short": null,
+      "size_large_short": null,
+      "size_small": null,
+      "size_medium": null,
+      "size_large": null,
+      "add_to_home_screen": null,
+      "on_home_screen": null,
+      "add_another_label": null,
+      "pin_unsupported": null,
+      "pin_failed": null,
+      "finish_setup": null,
+      "finish_setup_sites_many": null,
+      "finish_setup_sites_one": null,
+      "finish_setup_sites_other": null,
+      "finish_setup_keys_many": null,
+      "finish_setup_keys_one": null,
+      "finish_setup_keys_other": null,
+      "finish_setup_both": null,
+      "site_count_many": null,
+      "site_count_one": null,
+      "site_count_other": null,
+      "key_count_many": null,
+      "key_count_one": null,
+      "key_count_other": null,
+      "removed_title": null,
+      "removed_body": null
+    },
+    "setup": {
+      "title": null,
+      "update_failed": null,
+      "sites_title": null,
+      "sites_helper": null,
+      "sites_empty": null,
+      "allow_site_label": null,
+      "keys_title": null,
+      "keys_helper": null,
+      "key_host": null,
+      "key_saved": null,
+      "key_not_set": null,
+      "key_saved_toast": null,
+      "key_placeholder": null,
+      "key_replace_placeholder": null,
+      "refresh_title": null,
+      "refresh_helper": null,
+      "refresh_15": null,
+      "refresh_30": null,
+      "refresh_60": null,
+      "refresh_120": null,
+      "name_title": null,
+      "name_placeholder": null,
+      "renamed": null,
+      "saved_data_title": null,
+      "saved_data_helper": null,
+      "reset_data": null,
+      "reset_data_confirm_title": null,
+      "reset_data_confirm_message": null,
+      "reset_data_done": null,
+      "delete_title": null,
+      "delete_button": null
+    },
+    "tools": {
+      "build": {
+        "name": null,
+        "description": null,
+        "status_checking": null,
+        "status_asking": null,
+        "approval": null,
+        "approval_hosts": null,
+        "status_not_approved": null,
+        "status_created": null
+      },
+      "view": {
+        "name": null,
+        "description": null
+      },
+      "edit": {
+        "name": null,
+        "description": null,
+        "status_checking": null,
+        "status_live": null
+      },
+      "settings": {
+        "name": null,
+        "description": null,
+        "status_updated": null
+      }
+    },
+    "card": {
+      "subtitle_fallback": null,
+      "removed": null,
+      "needs_setup": null,
+      "view": null,
+      "open_label": null,
+      "removed_label": null
+    },
+    "chat": {
+      "placeholder_new": null,
+      "placeholder_edit": null,
+      "empty_new": null,
+      "empty_edit": null,
+      "starters": {
+        "tennis": {
+          "label": null,
+          "prompt": null
+        },
+        "workout": {
+          "label": null,
+          "prompt": null
+        },
+        "countdown": {
+          "label": null,
+          "prompt": null
+        }
+      },
+      "replying_elsewhere": null,
+      "busy": null,
+      "blocked": {
+        "provider_title": null,
+        "on_device_body": null,
+        "no_provider_body": null,
+        "unsupported_title": null,
+        "unsupported_body": null,
+        "open_settings": null
+      },
+      "tool_labels": {
+        "build": null,
+        "view": null,
+        "edit": null,
+        "settings": null,
+        "web_search": null,
+        "web_search_query": null,
+        "web_scraping": null,
+        "web_scraping_url": null
+      }
+    }
   }
 }

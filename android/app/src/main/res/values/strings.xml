@@ -4,4 +4,27 @@
     <string name="quick_actions_action">Ask with AnythingLLM</string>
     <!-- Shown when the entry is picked but no text arrived with the request -->
     <string name="quick_actions_empty_hint">Select some text first.</string>
+    <!-- Home screen widgets (widgets/surface). The launcher's widget list shows one entry per size, each with its label and the shared description. -->
+    <string name="widget_provider_label_small">Small widget</string>
+    <string name="widget_provider_label_medium">Medium widget</string>
+    <string name="widget_provider_label_large">Large widget</string>
+    <string name="widget_provider_description">A widget you made in a chat: live data, buttons, timers.</string>
+    <string name="widget_choose_title">Choose a widget</string>
+    <string name="widget_removed_title">This widget was removed</string>
+    <string name="widget_removed_hint">Tap to choose another</string>
+    <string name="widget_needs_setup">Finish setup in the app</string>
+    <string name="widget_loading">Loading\u2026</string>
+    <string name="widget_load_failed">Couldn\'t load. Open the app to see why.</string>
+    <string name="widget_reload">Reload</string>
+    <string name="widget_preview_name">My widget</string>
+    <string name="widget_preview_line">Made in chat</string>
+    <!-- Configure sheet over the home screen -->
+    <string name="widget_config_empty_title">No widgets yet</string>
+    <string name="widget_config_empty_body">Open AnythingLLM and ask for a home screen widget in any chat.</string>
+    <string name="widget_config_open_app">Open AnythingLLM</string>
+    <string name="widget_config_reload">Reload data</string>
+    <string name="widget_config_reloading">Reloading\u2026</string>
+    <string name="widget_config_edit">Edit in AnythingLLM</string>
+    <string name="widget_config_change">Use a different widget</string>
+    <string name="widget_config_close">Close</string>
 </resources>

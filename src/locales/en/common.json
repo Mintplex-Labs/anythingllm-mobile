@@ -1578,5 +1578,182 @@
   },
   "deep_links": {
     "finish_onboarding": "Finish setting up AnythingLLM before opening links to it"
+  },
+  "widgets": {
+    "manager": {
+      "title": "Home screen widgets",
+      "build_tool_title": "Let the assistant build home screen widgets",
+      "build_tool_description": "Adds a home screen widget tool to your chats. Off by default.",
+      "blocked": {
+        "unsupported_title": "Home screen widgets need Android 14 or newer",
+        "unsupported_body": "This device cannot run home screen widgets made in chat.",
+        "no_provider_title": "Choose an LLM provider first",
+        "no_provider_body": "Home screen widgets are written by the AI model, so they need a cloud or self-hosted LLM. Pick one in Settings.",
+        "on_device_title": "Home screen widgets need a cloud LLM",
+        "on_device_body": "They need a cloud or self-hosted model. The on-device model can't build them."
+      },
+      "open_llm_settings": "Open LLM settings",
+      "your_widgets": "Your widgets",
+      "new_widget": "New home screen widget",
+      "load_failed": "Could not load your widgets",
+      "updated": "Updated {{time}}",
+      "needs_attention": "needs attention",
+      "more_actions": "More actions",
+      "empty_title": "No home screen widgets yet",
+      "empty_body": "Ask for one in any chat, or start one here.",
+      "refresh_now": "Refresh now",
+      "refreshed": "Widget refreshed",
+      "refresh_failed": "Could not refresh the widget",
+      "rename_title": "Rename widget",
+      "rename_failed": "Could not rename the widget",
+      "delete_title": "Delete widget",
+      "delete_message": "Delete this widget? Copies on your home screen will stop working.",
+      "delete_failed": "Could not delete the widget",
+      "deleted": "Widget deleted"
+    },
+    "edit": {
+      "untitled": "Untitled widget",
+      "new_widget": "New home screen widget",
+      "open_settings": "Widget settings",
+      "start_failed": "Could not start a new widget",
+      "load_failed": "Could not load this widget",
+      "action_failed": "That button did not work",
+      "placeholder_new": "Describe the widget you want in the chat below.",
+      "placeholder_no_preview": "No preview yet",
+      "last_error_title": "Last error",
+      "last_error_label": "Last error: {{error}}",
+      "draft_has_errors": "Draft has errors. Showing the last working version.",
+      "size_small_short": "S",
+      "size_medium_short": "M",
+      "size_large_short": "L",
+      "size_small": "Small",
+      "size_medium": "Medium",
+      "size_large": "Large",
+      "add_to_home_screen": "Add to home screen",
+      "on_home_screen": "On home screen",
+      "add_another_label": "On home screen. Add another copy",
+      "pin_unsupported": "Your launcher doesn't support adding widgets from apps. Long-press your home screen, choose Widgets, and pick AnythingLLM.",
+      "pin_failed": "Could not add the widget to your home screen",
+      "finish_setup": "Finish setup",
+      "finish_setup_sites_one": "Finish setup: allow {{count}} site",
+      "finish_setup_sites_other": "Finish setup: allow {{count}} sites",
+      "finish_setup_keys_one": "Finish setup: enter {{count}} key",
+      "finish_setup_keys_other": "Finish setup: enter {{count}} keys",
+      "finish_setup_both": "Finish setup: allow {{sites}}, enter {{keys}}",
+      "site_count_one": "{{count}} site",
+      "site_count_other": "{{count}} sites",
+      "key_count_one": "{{count}} key",
+      "key_count_other": "{{count}} keys",
+      "removed_title": "Widget removed",
+      "removed_body": "This widget was removed."
+    },
+    "setup": {
+      "title": "Widget settings",
+      "update_failed": "Could not save the change",
+      "sites_title": "Sites this widget can reach",
+      "sites_helper": "The widget can only load data from sites you allow.",
+      "sites_empty": "This widget doesn't use the internet.",
+      "allow_site_label": "Allow {{host}}",
+      "keys_title": "Keys",
+      "keys_helper": "Keys are encrypted on this device and never shown to the AI model.",
+      "key_host": "Sent only to {{host}}",
+      "key_saved": "Saved",
+      "key_not_set": "Not set",
+      "key_saved_toast": "{{label}} saved",
+      "key_placeholder": "Paste your key",
+      "key_replace_placeholder": "Paste a new key to replace the saved one",
+      "refresh_title": "Refresh",
+      "refresh_helper": "Android may delay updates to save battery.",
+      "refresh_15": "Every 15 min",
+      "refresh_30": "Every 30 min",
+      "refresh_60": "Every hour",
+      "refresh_120": "Every 2 hours",
+      "name_title": "Name",
+      "name_placeholder": "Widget name",
+      "renamed": "Widget renamed",
+      "saved_data_title": "Saved data",
+      "saved_data_helper": "Clears what the widget has saved, like scores or progress. Its code and settings stay.",
+      "reset_data": "Reset saved data",
+      "reset_data_confirm_title": "Reset saved data?",
+      "reset_data_confirm_message": "The widget will start over as if it were new.",
+      "reset_data_done": "Saved data reset",
+      "delete_title": "Delete widget",
+      "delete_button": "Delete widget"
+    },
+    "tools": {
+      "build": {
+        "name": "Home Screen Widgets",
+        "description": "Let the assistant build home screen widgets, after you approve them.",
+        "status_checking": "Checking widget \"{{name}}\"",
+        "status_asking": "Asking to create home screen widget \"{{name}}\"",
+        "approval": "Create the home screen widget \"{{name}}\"? You can preview it and add it to your home screen afterwards.",
+        "approval_hosts": "Create the home screen widget \"{{name}}\"? It will load data from {{hosts}} once you approve access.",
+        "status_not_approved": "Widget was not approved",
+        "status_created": "Created home screen widget \"{{name}}\""
+      },
+      "view": {
+        "name": "View Widget Code",
+        "description": "Read the widget's script."
+      },
+      "edit": {
+        "name": "Edit Widget Code",
+        "description": "Change the widget's script.",
+        "status_checking": "Checking changes to \"{{name}}\"",
+        "status_live": "Updated \"{{name}}\""
+      },
+      "settings": {
+        "name": "Widget Settings",
+        "description": "Change the widget's name, hosts, keys and refresh interval.",
+        "status_updated": "Updated settings for \"{{name}}\""
+      }
+    },
+    "card": {
+      "subtitle_fallback": "Home screen widget",
+      "removed": "Widget removed",
+      "needs_setup": "Needs setup",
+      "view": "View",
+      "open_label": "Open home screen widget {{name}}",
+      "removed_label": "Home screen widget {{name}} was removed"
+    },
+    "chat": {
+      "placeholder_new": "Describe the widget you want",
+      "placeholder_edit": "Describe a change",
+      "empty_new": "What should this widget do?",
+      "empty_edit": "Ask for a change, like a new colour, a bigger number or another button.",
+      "starters": {
+        "tennis": {
+          "label": "Tennis score counter",
+          "prompt": "Make a tennis score counter with a button for each player that adds a point, the games and sets so far, and a reset button."
+        },
+        "workout": {
+          "label": "Workout set tracker",
+          "prompt": "Make a workout set tracker that shows the exercise, how many sets I have done out of my target, a button to log a set and a reset button."
+        },
+        "countdown": {
+          "label": "Countdown timer",
+          "prompt": "Make a countdown timer with buttons to start, pause and reset, and buttons to add or remove a minute."
+        }
+      },
+      "replying_elsewhere": "Another widget is still replying. You can send once it finishes.",
+      "busy": "Another widget is still replying. Try again once it finishes.",
+      "blocked": {
+        "provider_title": "Editing home screen widgets needs a cloud or self-hosted model.",
+        "on_device_body": "The on-device model cannot edit widgets. Pick a cloud or self-hosted provider in settings to keep editing.",
+        "no_provider_body": "Pick a cloud or self-hosted provider in settings to keep editing.",
+        "unsupported_title": "Home screen widgets need Android 14 or newer.",
+        "unsupported_body": "This device cannot run home screen widgets.",
+        "open_settings": "Open model settings"
+      },
+      "tool_labels": {
+        "build": "Built the widget",
+        "view": "Viewed widget code",
+        "edit": "Edited widget",
+        "settings": "Updated widget settings",
+        "web_search": "Searched the web",
+        "web_search_query": "Searched the web for \"{{query}}\"",
+        "web_scraping": "Read a web page",
+        "web_scraping_url": "Read {{url}}"
+      }
+    }
   }
 }

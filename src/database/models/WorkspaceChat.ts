@@ -5,6 +5,7 @@ import { Q, Model } from '@nozbe/watermelondb';
 import { generateUUID } from '@/utils/constants';
 import { DynamicChatMessage } from '@/screens/WorkspaceChat/ChatHistory';
 import { ICompleteResponse } from '@/utils/AiProviders/baseOpenAILikeProvider';
+import type { WIDGET_CREATED_ACTION } from '@/utils/Widgets/types';
 
 export type IDocumentCitation = {
   type: 'document';
@@ -253,6 +254,19 @@ export type IAppActionAction = {
   }
 }
 
+/**
+ * A home screen widget the assistant built from the main chat (see the build-widget tool).
+ * Rendered as a card in the chat history that opens the widget's edit page.
+ */
+export type IWidgetCreatedAction = {
+  type: typeof WIDGET_CREATED_ACTION;
+  action: {
+    widgetId: string;
+    name: string;
+    description: string | null;
+  }
+}
+
 export type IAgentCitation = IAgentWebSearchCitation | IAgentCalendarEventCitation;
 export type IChatCitation = IDocumentCitation | IAgentCitation;
 /**
@@ -272,7 +286,7 @@ export type IEmailDraftAction = {
   }
 }
 
-export type IAgentAction = IEmailAction | IEmailDraftAction | ITextAction | ITextDraftAction |ICalendarEventAction | IFileDownloadAction | IScheduledJobCreatedAction | IReminderAction | IAppActionAction;
+export type IAgentAction = IEmailAction | IEmailDraftAction | ITextAction | ITextDraftAction |ICalendarEventAction | IFileDownloadAction | IScheduledJobCreatedAction | IReminderAction | IAppActionAction | IWidgetCreatedAction;
 export type WorkspaceChatResponseType = {
   textResponse: string;
   thoughts: string[];
@@ -346,9 +360,11 @@ export default class WorkspaceChat extends Model {
   /**
    * The most recently created chat across every thread, or null when none exist.
    * Used to work out where the user was last talking.
+   * @param excludeThreadSlugs - threads to ignore, e.g. ones that belong to no user workspace
    */
-  static async latest(): Promise<WorkspaceChatType | null> {
+  static async latest(excludeThreadSlugs: string[] = []): Promise<WorkspaceChatType | null> {
     const chats = await database.get(WorkspaceChat.table).query(
+      ...(excludeThreadSlugs.length > 0 ? [Q.where('workspace_thread_slug', Q.notIn(excludeThreadSlugs))] : []),
       Q.sortBy('created_at', Q.desc),
       Q.take(1),
     ).fetch();

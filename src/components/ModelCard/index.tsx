@@ -1,9 +1,8 @@
 import React from 'react';
 import { View, TouchableOpacity, Text, Image } from 'react-native';
-import { DownloadSimple, Cube, Question } from 'phosphor-react-native';
+import { DownloadSimple, Cube, Question, Trash } from 'phosphor-react-native';
 import MODEL_CARDS from '@/utils/models/defaults';
 import { findMonoProviderIcon } from '@/components/MonoProviderIcon';
-import truncate from 'truncate';
 import { DownloadRing } from '@/components/DownloadSurface';
 import { MemoryFitBadge, RecommendedBadge } from '@/components/ModelCard/FitBadges';
 import type { MemoryFit } from '@/utils/models/memoryFit';
@@ -98,7 +97,8 @@ export default function ModelCard({
       onPress={isDownloading && onCancelDownload ? onCancelDownload : onSelect}
       style={{
         // Only the selected row is outlined. The recommended row has its badge.
-        borderWidth: isSelected ? 2 : 0,
+        // The width stays the same so selecting a row does not resize it.
+        borderWidth: 2,
         borderColor: isSelected ? palette.accent : 'transparent',
         backgroundColor: isSelected ? palette.accentSurface : isLight ? '#E2E7EE' : '#2A2A2E',
       }}
@@ -122,8 +122,8 @@ export default function ModelCard({
               {isRecommended ? <RecommendedBadge /> : <MemoryFitBadge fit={memoryFit} />}
             </View>
             {model.description && (
-              <Text className="text-sm text-[#9F9FA0] light:text-[#6F6F71]">
-                {truncate(model.description, 100)}
+              <Text className="text-sm text-[#9F9FA0] light:text-[#6F6F71]" numberOfLines={3}>
+                {model.description}
               </Text>
             )}
           </View>
@@ -132,10 +132,14 @@ export default function ModelCard({
               <DownloadRing progress={downloadProgress} />
             </View>
           ) : isDownloaded ? (
-            <TouchableOpacity onPress={onUninstall} className="px-3 py-1 ml-4">
-              <Text className="text-white light:text-[#0E0F0F] font-medium text-sm py-2 px-4 bg-white/10 light:bg-black/10 rounded-lg">
-                {t('common.uninstall')}
-              </Text>
+            // An icon, not a label: a text button squeezes the description onto more lines than in other rows.
+            <TouchableOpacity
+              onPress={onUninstall}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.uninstall')}
+              className="w-[24px] h-[24px] justify-center items-center ml-4">
+              <Trash size={24} color={palette.danger} />
             </TouchableOpacity>
           ) : (
             <View className="w-[24px] h-[24px] justify-center items-center ml-4">

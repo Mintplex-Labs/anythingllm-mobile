@@ -264,7 +264,7 @@ export default class LlamaRnWrapper {
       ]);
       const nCtx = this.contextLength;
       const estimate = estimateChatMemory({
-        weightsBytes: Number(weights.size) || 0,
+        weightsBytes: Math.max(0, (Number(weights.size) || 0) - (this.modelDefinition?.lazyBytes ?? 0)),
         mmprojBytes: Number(mmproj?.size) || 0,
         shape,
         nCtx,
@@ -427,6 +427,9 @@ export default class LlamaRnWrapper {
       n_ubatch: Math.min(LlamaRnWrapper.N_BATCH, nCtx),
       use_mlock: true,
       use_mmap: true,
+      // Gemma 4's per-layer embeddings are only looked up by token, so read them from the file as needed instead of
+      // loading them. Other models have no such tensor. llama.cpp's default only does this above 4 GiB.
+      lazy_mode: 'on',
       // Shift the KV cache instead of failing if a long answer runs past the window.
       // llama.rn requires shifting OFF for multimodal contexts so media token positions stay put;
       // `runCompletion` already sizes n_predict to the room left so this rarely matters in practice.

@@ -1102,6 +1102,8 @@
       "granite_4_2_3b": "(Q4_K_M) Granite 4.2 3B est le dernier petit modèle Granite avec raisonnement plus fort et appel d'outils. Téléchargement plus volumineux.",
       "lfm2_5_1_2b_instruct": "(Q8_0) LFM2.5 1.2B est un petit modèle très rapide accordé pour le chat sur appareil, l'appel d'outils et 16 langues. Quantage en qualité complète.",
       "lfm2_5_2_6b": "(Q5_K_M) LFM2.5 2.6B est le modèle Liquid le plus capable pour les téléphones avec suivi d'instructions fort, appel d'outils et raisonnement.",
+      "lfm3_1_7b": "(QAD Q4_0) LFM3 1.7B est le tout dernier petit modèle de Liquid. Rapide sur téléphone, avec appel d'outils et 16 langues dans un téléchargement de 1 Go.",
+      "lfm3_vl_2b": "(QAD Q4_0) LFM3-VL 2B est un modèle de vision compact qui répond à des questions sur des photos, des documents, des graphiques et des captures d'écran.",
       "gemma_4_e2b": "(QAT Q2_K_XL) Gemma 4 E2B est le modèle mobile-first de Google avec 2B paramètres effectifs. Quantage formé avec conscientisation pour cette taille.",
       "gemma_4_e4b": "(QAT Q2_K_XL) Gemma 4 E4B est le Gemma le plus capable qui tient sur un téléphone. Téléchargement volumineux, nécessite un appareil récent haute mémoire."
     },

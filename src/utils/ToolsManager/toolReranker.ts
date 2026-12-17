@@ -42,7 +42,7 @@ const LLAMA_POOLING_TYPE_RANK = 'rank' as const;
 /**
  * Intelligent tool selection via cross-encoder reranking.
  *
- * Loads a small GGUF cross-encoder model (ms-marco-MiniLM-L6-v2, ~20 MB)
+ * Loads a small GGUF cross-encoder model (jina-reranker-v1-tiny-en, ~37 MB)
  * into llama.rn, scores each tool definition against the user prompt, and
  * returns the top-N most relevant tools. The model is loaded on demand and
  * released immediately after scoring to preserve device memory.

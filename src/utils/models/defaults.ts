@@ -54,9 +54,9 @@ export const RERANKER_MODEL = {
     id: 'reranker',
     name: 'Tool Reranker',
     description: 'Cross-encoder reranker for intelligent tool selection.',
-    size: '22.6MB',
-    modelId: 'sinjab/ms-marco-MiniLM-L6-v2-Q8_0-GGUF',
-    tag: 'https://huggingface.co/sinjab/ms-marco-MiniLM-L6-v2-Q8_0-GGUF/resolve/main/ms-marco-MiniLM-L6-v2-Q8_0.gguf',
+    size: '36.7MB',
+    modelId: 'gpustack/jina-reranker-v1-tiny-en-GGUF',
+    tag: 'https://huggingface.co/gpustack/jina-reranker-v1-tiny-en-GGUF/resolve/main/jina-reranker-v1-tiny-en-Q8_0.gguf',
 }
 
 export const EMBEDDING_MODEL = {

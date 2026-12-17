@@ -664,8 +664,8 @@ export default abstract class BaseOpenAILikeProvider {
       availableTools = toolset.map(tool => tool.definition);
     } else {
       availableTools = await ToolsManager.injectAvailableTools();
-      const lastUserMessage = [...formattedMessages].reverse().find(m => m.role === 'user');
-      const userPrompt = typeof lastUserMessage?.content === 'string' ? lastUserMessage.content : '';
+      // The prompt as the user typed it - the formatted one is prefixed with RAG context and memories.
+      const userPrompt = String(messages[messages.length - 1]?.prompt ?? '');
       availableTools = await ToolsManager.rerankTools(
           availableTools, userPrompt, 'cloud',
           (status) => onStream('report_status', status),

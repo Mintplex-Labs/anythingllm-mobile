@@ -1579,6 +1579,10 @@
     "open_failed": "Could not open the shared content"
   },
   "deep_links": {
-    "finish_onboarding": "Finish setting up AnythingLLM before opening links to it"
+    "finish_onboarding": "Finish setting up AnythingLLM before opening links to it",
+    "connect_title": "Connect to AnythingLLM?",
+    "connect_message": "This link pairs this device with the AnythingLLM instance at {{host}}. Only continue if you opened it from your own AnythingLLM.",
+    "connect_confirm": "Connect",
+    "connect_invalid": "This AnythingLLM connection link is invalid or incomplete. Scan the QR code again."
   }
 }

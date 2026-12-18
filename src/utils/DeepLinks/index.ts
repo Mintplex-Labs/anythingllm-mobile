@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import uiStore from '@/store/UIStore';
 import { PATHS } from '@/utils/paths';
 import { resetToWhenReady } from '@/utils/navigationRef';
@@ -7,6 +7,7 @@ import { showToast } from '@/utils/Notification';
 import i18n from '@/i18n';
 import Telemetry from '@/utils/Telemetry';
 import { parseHfRepoId } from '@/utils/api/hfGguf';
+import { ConnectionLink, isConnectDeepLink, parseConnectionLink } from '@/utils/connectionLink';
 
 /**
  * `anythingllm://` deep links. The scheme is registered in AndroidManifest.xml (VIEW intent filter on
@@ -21,12 +22,17 @@ import { parseHfRepoId } from '@/utils/api/hfGguf';
  *     `repo` may also be a full huggingface.co url. `model` is accepted as an alias of `repo` (what the
  *     Hugging Face local-apps deeplink hands us) and `file` is optional.
  *
+ *   anythingllm://connect?url=<url-encoded http(s)://<host>:<port>/api/mobile?t=<token>>
+ *     Pairing QR code from AnythingLLM Desktop or a server, scanned with the phone camera. After the user
+ *     confirms the host, opens the connect flow on the verify step, as if the in-app scanner had read it.
+ *     See utils/connectionLink, which the in-app scanner shares.
+ *
  *   anythingllm://dev/seed-demo-threads | anythingllm://dev/remove-demo-threads
  *     Debug builds only (`__DEV__`): seed the "Demo Workspace" workspace and open it, or remove it.
  */
 
 export const DEEP_LINK_SCHEME = 'anythingllm';
-export const DEEP_LINK_ACTIONS = { PULL_HF: 'pull-hf' } as const;
+export const DEEP_LINK_ACTIONS = { PULL_HF: 'pull-hf', CONNECT: 'connect' } as const;
 export const DEV_DEEP_LINK_COMMANDS = { SEED_DEMO_THREADS: 'seed-demo-threads', REMOVE_DEMO_THREADS: 'remove-demo-threads' } as const;
 export type DevDeepLinkCommand = (typeof DEV_DEEP_LINK_COMMANDS)[keyof typeof DEV_DEEP_LINK_COMMANDS];
 
@@ -36,6 +42,8 @@ const PENDING_HF_PULL_KEY = '@pendingHfPull';
 
 export type ParsedDeepLink =
     | { action: typeof DEEP_LINK_ACTIONS.PULL_HF; repo: string; file: string | null }
+    /** `connection` is null when the link is a connect link but its address is missing or malformed. */
+    | { action: typeof DEEP_LINK_ACTIONS.CONNECT; connection: ConnectionLink | null }
     | null;
 
 function log(message: string, ...args: any[]) {
@@ -69,6 +77,7 @@ function safeDecode(value: string): string {
  */
 export function parseDeepLink(url: string | null | undefined): ParsedDeepLink {
     if (!url) return null;
+    if (isConnectDeepLink(url)) return { action: DEEP_LINK_ACTIONS.CONNECT, connection: parseConnectionLink(url) };
     const match = url.trim().match(/^([a-z][a-z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?/i);
     if (!match) return null;
     const [, scheme, host, path, query = ''] = match;
@@ -127,6 +136,35 @@ export function consumePendingHfPull(): PendingHfPull | null {
 }
 
 /**
+ * A connect link can come from anywhere, not only our QR code: show the host and only open the verify step
+ * (which sends the registration request) once the user agrees.
+ */
+function confirmConnection(connection: ConnectionLink | null): void {
+    if (!connection) {
+        showToast(i18n.t('deep_links.connect_invalid'), 'long');
+        return;
+    }
+    Alert.alert(
+        i18n.t('deep_links.connect_title'),
+        i18n.t('deep_links.connect_message', { host: connection.host }),
+        [
+            { text: i18n.t('common.cancel'), style: 'cancel' },
+            {
+                text: i18n.t('deep_links.connect_confirm'),
+                onPress: () => {
+                    log('Opening connect flow from link', connection.host);
+                    resetToWhenReady(PATHS.connect_to_instance, {
+                        page: 'verify',
+                        connectionUrl: connection.connectionUrl,
+                        registrationToken: connection.registrationToken,
+                    });
+                },
+            },
+        ],
+    );
+}
+
+/**
  * Act on a parsed link. Links that arrive before onboarding finished are declined - the settings screens
  * are not mounted yet and the onboarding flow already offers a model to download.
  */
@@ -152,6 +190,8 @@ export async function handleDeepLink(url: string | null | undefined): Promise<vo
         // Same reset the sidebar uses to open Settings, straight onto the model selection page. The
         // page reads the pending pull, switches to the on-device provider and opens the picker.
         resetToWhenReady(PATHS.user_settings, { page: 'advanced_model_preferences' });
+    } else if (link?.action === DEEP_LINK_ACTIONS.CONNECT) {
+        confirmConnection(link.connection);
     }
 }
 

@@ -1532,6 +1532,10 @@
     "open_failed": "Tidak dapat membuka konten yang dibagikan"
   },
   "deep_links": {
-    "finish_onboarding": "Selesaikan pengaturan AnythingLLM sebelum membuka tautan ke dalamnya"
+    "finish_onboarding": "Selesaikan pengaturan AnythingLLM sebelum membuka tautan ke dalamnya",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

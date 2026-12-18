@@ -1626,6 +1626,10 @@
     "open_failed": "No se pudo abrir el contenido compartido"
   },
   "deep_links": {
-    "finish_onboarding": "Termine de configurar AnythingLLM antes de abrir enlaces a él"
+    "finish_onboarding": "Termine de configurar AnythingLLM antes de abrir enlaces a él",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

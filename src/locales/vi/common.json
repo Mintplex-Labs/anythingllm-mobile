@@ -1532,6 +1532,10 @@
     "open_failed": "Không thể mở nội dung được chia sẻ"
   },
   "deep_links": {
-    "finish_onboarding": "Kết thúc cài đặt AnythingLLM trước khi mở các liên kết đến nó"
+    "finish_onboarding": "Kết thúc cài đặt AnythingLLM trước khi mở các liên kết đến nó",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

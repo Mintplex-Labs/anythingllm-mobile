@@ -1532,6 +1532,10 @@
     "open_failed": "无法打开共享内容"
   },
   "deep_links": {
-    "finish_onboarding": "在打开链接到它之前完成 AnythingLLM 的设置"
+    "finish_onboarding": "在打开链接到它之前完成 AnythingLLM 的设置",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

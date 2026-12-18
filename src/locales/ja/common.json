@@ -1532,6 +1532,10 @@
     "open_failed": "共有コンテンツを開くことができませんでした"
   },
   "deep_links": {
-    "finish_onboarding": "リンクを開く前にAnythingLLMのセットアップを完了"
+    "finish_onboarding": "リンクを開く前にAnythingLLMのセットアップを完了",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

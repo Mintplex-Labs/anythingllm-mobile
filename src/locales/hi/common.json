@@ -1579,6 +1579,10 @@
     "open_failed": "साझा सामग्री नहीं खोल सके"
   },
   "deep_links": {
-    "finish_onboarding": "इसके लिंक खोलने से पहले AnythingLLM सेटअप पूरा करें"
+    "finish_onboarding": "इसके लिंक खोलने से पहले AnythingLLM सेटअप पूरा करें",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

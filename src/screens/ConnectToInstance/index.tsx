@@ -28,6 +28,13 @@ export default function ConnectToInstance() {
 
   useEffect(() => {
     async function getPage() {
+      // A new pairing (scanned code or deep link) wins over a connection left over from an earlier import.
+      const params = (route?.params ?? {}) as { page?: IWorkspacePageKey, connectionUrl?: string, registrationToken?: string };
+      if (params.page === 'verify' && params.connectionUrl && params.registrationToken) {
+        await uiStore.removeFromStorage('current_anythingllm_external_connection');
+        setPage({ key: 'verify', params });
+        return;
+      }
       const externalConnection = await uiStore.getFromStorage('current_anythingllm_external_connection', null) as IExternalConnection | null;
       if (externalConnection) {
         setPage({ key: 'import', params: { ...route?.params ?? {}, connectionUrl: externalConnection.connectionUrl, deviceToken: externalConnection.token } });

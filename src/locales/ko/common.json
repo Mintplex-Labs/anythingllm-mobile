@@ -1532,6 +1532,10 @@
     "open_failed": "공유된 콘텐츠를 열 수 없음"
   },
   "deep_links": {
-    "finish_onboarding": "링크를 열기 전에 AnythingLLM 설정을 완료하세요"
+    "finish_onboarding": "링크를 열기 전에 AnythingLLM 설정을 완료하세요",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

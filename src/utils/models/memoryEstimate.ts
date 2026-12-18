@@ -56,6 +56,7 @@ const VOCAB_BY_ARCH_PREFIX: [string, number][] = [
   ['cohere', 256_000],
   ['qwen', 151_936],
   ['llama', 128_256],
+  ['lfm3', 128_000],
   ['lfm', 65_536],
   ['granite', 100_352],
   ['phi', 100_352],

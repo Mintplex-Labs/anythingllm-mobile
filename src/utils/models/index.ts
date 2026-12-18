@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { tKey } from '@/i18n';
 
 // Catalog `description`s are translation keys - resolved with i18n.t() in OnDeviceProvider.availableModels().
-export const MODEL_LIST_VERSION = 13;
+export const MODEL_LIST_VERSION = 14;
 const iosOnlyModels: Model[] = [];
 const androidOnlyModels: Model[] = [];
 
@@ -465,6 +465,63 @@ const crossPlatformModels: Model[] = [
   },
 
   // -------- Liquid AI --------
+  // LFM3 (needs llama.rn >= 0.13.0). Q4_0 is Liquid's quantization-aware build, trained for that quant,
+  // and the layout llama.cpp has the fastest ARM CPU kernels for.
+  {
+    id: 'LiquidAI/LFM3-1.7B-GGUF',
+    runtime: 'CPU',
+    author: 'Liquid AI',
+    name: 'LFM3 1.7B',
+    description: tKey('models.catalog.lfm3_1_7b'),
+    type: 'LFM',
+    capabilities: ['text-generation', 'reasoning', 'tool-use', 'multilingual'],
+    size: 1049615680,
+    params: 1_728_801_600,
+    isDownloaded: false,
+    downloadUrl: 'https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-QAD-Q4_0.gguf',
+    hfUrl: 'https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF',
+    imageUrl: 'https://cdn-avatars.huggingface.co/v1/production/uploads/61b8e2ba285851687028d395/EsTgVtnM2IqVRKgPdfqcB.png',
+    progress: 0,
+    filename: 'LFM3-1.7B-QAD-Q4_0.gguf',
+    isLocal: false,
+    origin: ModelOrigin.HF,
+    defaultChatTemplate: { ...chatTemplates.chatML },
+    chatTemplate: { ...chatTemplates.chatML },
+    defaultCompletionSettings: { temperature: 0.1, top_k: 50, penalty_repeat: 1.1 },
+    completionSettings: { temperature: 0.1, top_k: 50, penalty_repeat: 1.1 },
+    defaultStopWords: ['<|im_end|>'],
+    stopWords: ['<|im_end|>'],
+  },
+  {
+    id: 'LiquidAI/LFM3-VL-2B-GGUF',
+    runtime: 'CPU',
+    author: 'Liquid AI',
+    name: 'LFM3-VL 2B',
+    description: tKey('models.catalog.lfm3_vl_2b'),
+    type: 'LFM',
+    capabilities: ['text-generation', 'reasoning', 'vision', 'multilingual'],
+    mmproj: {
+      downloadUrl: 'https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/resolve/main/mmproj-LFM3-VL-2B-Q8_0.gguf',
+      filename: 'mmproj-LFM3-VL-2B-Q8_0.gguf',
+      size: 203031872,
+    },
+    size: 1049615648,
+    params: 1_728_801_600,
+    isDownloaded: false,
+    downloadUrl: 'https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF/resolve/main/LFM3-VL-2B-QAD-Q4_0.gguf',
+    hfUrl: 'https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF',
+    imageUrl: 'https://cdn-avatars.huggingface.co/v1/production/uploads/61b8e2ba285851687028d395/EsTgVtnM2IqVRKgPdfqcB.png',
+    progress: 0,
+    filename: 'LFM3-VL-2B-QAD-Q4_0.gguf',
+    isLocal: false,
+    origin: ModelOrigin.HF,
+    defaultChatTemplate: { ...chatTemplates.chatML },
+    chatTemplate: { ...chatTemplates.chatML },
+    defaultCompletionSettings: { temperature: 0.1, top_p: 1, top_k: 50, min_p: 0, penalty_repeat: 1.1 },
+    completionSettings: { temperature: 0.1, top_p: 1, top_k: 50, min_p: 0, penalty_repeat: 1.1 },
+    defaultStopWords: ['<|im_end|>'],
+    stopWords: ['<|im_end|>'],
+  },
   // Official LiquidAI GGUFs. LFM2.5 is a hybrid conv/attention architecture built for
   // CPU inference, so it is fast on phones. Liquid recommends temperature 0.1 / top_k 50.
   {

@@ -8,7 +8,7 @@ const LLAMA_POOLING_TYPE_RANK = 'rank' as const;
 
 /**
  * Reranks document chunks from vector search using a cross-encoder model.
- * Uses the same ms-marco-MiniLM-L6-v2 GGUF model as tool reranking.
+ * Uses the same jina-reranker-v1-tiny-en GGUF model as tool reranking.
  *
  * Flow: wider vector search → cross-encoder rerank → topK results.
  * Falls back gracefully when the model isn't downloaded yet.

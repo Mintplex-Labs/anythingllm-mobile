@@ -343,13 +343,16 @@ class ToolsManager {
         onStatus?: (message: string) => void,
     ): Promise<ToolManagerTool['definition'][]> {
         const threshold = (await getToolLimits())[providerType];
+        const reranker = new ToolReranker();
+        await reranker.removeLegacyModel();
 
         if (tools.length <= threshold) {
             this.log(`Tool count (${tools.length}) within the ${providerType} tool limit (${threshold}), skipping reranking`);
+            // Document and memory reranking share this model, so fetch it even when tools are not reranked
+            reranker.downloadModel({ silent: true }).catch(() => {});
             return tools;
         }
 
-        const reranker = new ToolReranker();
         return reranker.rerank({
             prompt,
             tools,

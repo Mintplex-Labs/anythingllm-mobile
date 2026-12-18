@@ -1024,6 +1024,8 @@
       "granite_4_2_3b": "(Q4_K_M) Granite 4.2 3B 是最新的小型 Granite 模型，具有更强的推理和工具调用能力。更大的下载。",
       "lfm2_5_1_2b_instruct": "(Q8_0) LFM2.5 1.2B 是一个非常快速的小型模型，经过调整以支持设备上聊天、工具调用和 16 种语言。完整质量量化。",
       "lfm2_5_2_6b": "(Q5_K_M) LFM2.5 2.6B 是用于手机的最强大的 Liquid 模型，具有强大的指令遵循、工具调用和推理能力。",
+      "lfm3_1_7b": "(QAD Q4_0) LFM3 1.7B 是 Liquid 最新的小型模型。在手机上运行迅速，支持工具调用和 16 种语言，下载仅 1GB。",
+      "lfm3_vl_2b": "(QAD Q4_0) LFM3-VL 2B 是一个紧凑的视觉模型，可以回答关于照片、文档、图表和屏幕截图的问题。",
       "gemma_4_e2b": "(QAT Q2_K_XL) Gemma 4 E2B 是 Google 的移动优先模型，具有有效的 2B 参数。为这个大小进行了量化感知训练。",
       "gemma_4_e4b": "(QAT Q2_K_XL) Gemma 4 E4B 是适合手机使用的最强大的 Gemma。大型下载，需要最近的高内存设备。"
     },
@@ -1530,7 +1532,11 @@
     "open_failed": "无法打开共享内容"
   },
   "deep_links": {
-    "finish_onboarding": "在打开链接到它之前完成 AnythingLLM 的设置"
+    "finish_onboarding": "在打开链接到它之前完成 AnythingLLM 的设置",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   },
   "widgets": {
     "manager": {

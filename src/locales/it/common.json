@@ -1102,6 +1102,8 @@
       "granite_4_2_3b": "(Q4_K_M) Granite 4.2 3B è il modello Granite piccolo più nuovo con ragionamento e chiamate di strumenti più forti. Download più grande.",
       "lfm2_5_1_2b_instruct": "(Q8_0) LFM2.5 1.2B è un modello piccolo molto veloce ottimizzato per chat on-device, chiamate di strumenti e 16 lingue. Quant a qualità piena.",
       "lfm2_5_2_6b": "(Q5_K_M) LFM2.5 2.6B è il modello Liquid più capace per telefoni con una forte istruzione, chiamate di strumenti e ragionamento.",
+      "lfm3_1_7b": "(QAD Q4_0) LFM3 1.7B è il modello piccolo più recente di Liquid. Veloce sui telefoni, con chiamate di strumenti e 16 lingue in un download da 1 GB.",
+      "lfm3_vl_2b": "(QAD Q4_0) LFM3-VL 2B è un modello visivo compatto che risponde a domande su foto, documenti, grafici e schermate.",
       "gemma_4_e2b": "(QAT Q2_K_XL) Gemma 4 E2B è il modello mobile-first di Google con parametri effettivi da 2B. Addestrato con quantizzazione consapevole per questa dimensione.",
       "gemma_4_e4b": "(QAT Q2_K_XL) Gemma 4 E4B è la Gemma più capace che si adatta a un telefono. Download grande, ha bisogno di un dispositivo recente ad alta memoria."
     },
@@ -1624,7 +1626,11 @@
     "open_failed": "Impossibile aprire il contenuto condiviso"
   },
   "deep_links": {
-    "finish_onboarding": "Completa la configurazione di AnythingLLM prima di aprire link ad esso"
+    "finish_onboarding": "Completa la configurazione di AnythingLLM prima di aprire link ad esso",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   },
   "widgets": {
     "manager": {

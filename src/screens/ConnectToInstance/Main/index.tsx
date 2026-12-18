@@ -12,6 +12,7 @@ import { IExternalConnection, unregisterConnection } from "../index";
 import { useTranslation } from "react-i18next";
 import usePalette, { useIsLightMode } from "@/hooks/usePalette";
 import { PAGE_MAX_WIDTH } from "@/hooks/useWideLayout";
+import { parseConnectionLink } from "@/utils/connectionLink";
 
 export function MainView() {
     const { t } = useTranslation();
@@ -29,23 +30,16 @@ export function MainView() {
         return true;
     }
 
-    function onQRCodeScanned(connectionUrlFromQRCode: string) {
-        try {
-            if (!connectionUrlFromQRCode) throw new Error('Invalid connection URL');
-            const connectionUrl = new URL(connectionUrlFromQRCode);
-            if (connectionUrl.protocol !== 'http:' && connectionUrl.protocol !== 'https:') throw new Error('Invalid connection URL');
-            if (connectionUrl.pathname !== '/api/mobile') throw new Error('Invalid connection URL');
-            const regToken = connectionUrl.searchParams.get('t');
-            if (!regToken) throw new Error('No valid registration token found');
-            connectionUrl.searchParams.delete('t'); // strip the temporary registration token
-
-            navigation.reset({
-                index: 0,
-                // @ts-ignore
-                routes: [{ name: PATHS.connect_to_instance, params: { page: 'verify', connectionUrl: connectionUrl.toString(), registrationToken: regToken } }],
-            });
-            return true
-        } catch { return false }
+    /** Accepts the plain `http(s)://<host>/api/mobile?t=` address and the `anythingllm://connect?url=` deep link. */
+    function onQRCodeScanned(scanned: string) {
+        const link = parseConnectionLink(scanned);
+        if (!link) return false;
+        navigation.reset({
+            index: 0,
+            // @ts-ignore
+            routes: [{ name: PATHS.connect_to_instance, params: { page: 'verify', connectionUrl: link.connectionUrl, registrationToken: link.registrationToken } }],
+        });
+        return true;
     }
     useEffect(() => {
         uiStore

@@ -151,7 +151,7 @@ Colours: a token or "#RRGGBB"/"#AARRGGBB". Tokens follow the user's theme and da
 
 There are no icons or images: draw a glyph on a canvas, or use a character in a text or button label.
 
-Limits: depth ${L.treeDepth}, ${L.treeNodes} nodes, ${L.childrenPerStack} children per stack, ${L.listItems} list items, code ${kb(L.codeBytes)}, state ${kb(L.stateBytes)}, ${L.hostsPerWidget} hosts, ${L.secretsPerWidget} secrets.
+Limits: depth ${L.treeDepth}, ${L.treeNodes} nodes, ${L.childrenPerStack} children per stack, ${L.listItems} list items, ${L.textChars} characters per text or label, code ${kb(L.codeBytes)}, state ${kb(L.stateBytes)}, ${L.hostsPerWidget} hosts, ${L.secretsPerWidget} secrets.
 
 ## Drawing
 Native nodes stay crisp and follow the system font: use them for anything tappable or textual (buttons, labels, numbers, lists). Use a canvas for the visual centrepiece: an object (coin, die, dial), a chart, a ring, an illustration. A good widget is usually one drawing, a little native text and one or two buttons.

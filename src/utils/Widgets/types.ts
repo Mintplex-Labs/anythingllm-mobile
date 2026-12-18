@@ -155,6 +155,7 @@ export const WIDGET_LIMITS = {
     stateBytes: 64 * 1024,
     treeDepth: 8,
     treeNodes: 80,
+    textChars: 2000,
     childrenPerStack: 10,
     listItems: 50,
     hostsPerWidget: 4,

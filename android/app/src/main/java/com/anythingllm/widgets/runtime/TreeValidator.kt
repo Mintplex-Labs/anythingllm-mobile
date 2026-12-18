@@ -132,6 +132,8 @@ object TreeValidator {
                         error("$path: text needs a 'value' string")
                     } else if (value !is String) {
                         error("$path: text.value must be a string, got ${describe(value)}; wrap it with String(...)")
+                    } else {
+                        tooLong(value, "text.value", path)
                     }
                     positiveNumber(node, "size", path, typeValue)
                     oneOf(node, "weight", WEIGHTS, path, typeValue)
@@ -162,6 +164,8 @@ object TreeValidator {
                         error("$path: button needs a 'label' string")
                     } else if (label !is String) {
                         error("$path: button.label must be a string, got ${describe(label)}; wrap it with String(...)")
+                    } else {
+                        tooLong(label, "button.label", path)
                     }
                     color(node, "bg", path)
                     color(node, "color", path)
@@ -188,11 +192,28 @@ object TreeValidator {
 
         private fun isAbsent(node: JSONObject, key: String) = node.opt(key).let { it == null || it == JSONObject.NULL }
 
+        /** The whole tree is sent to the launcher in one message of about 1 MB, so no string in it may be huge. */
+        private fun tooLong(value: String, what: String, path: String) {
+            if (value.length > WidgetLimits.TEXT_CHARS) {
+                error("$path: $what is ${value.length} characters, the limit is ${WidgetLimits.TEXT_CHARS}; show a shorter piece of it, e.g. with slice(0, 200)")
+            }
+        }
+
         private fun tap(node: JSONObject, type: String, path: String) {
             if (!isAbsent(node, "actionId")) {
                 val actionId = node.opt("actionId")
                 if (actionId !is String || actionId.isBlank()) {
                     error("$path: $type.actionId must be a non-empty string; onAction receives it as action.id")
+                } else if (actionId.length > WidgetLimits.ACTION_ID_CHARS) {
+                    error("$path: $type.actionId is ${actionId.length} characters, the limit is ${WidgetLimits.ACTION_ID_CHARS}")
+                }
+                // A tap is handed to a background job, which takes about 10 KB at most.
+                val payloadBytes = if (isAbsent(node, "payload")) 0 else node.get("payload").toString().toByteArray().size
+                if (payloadBytes > WidgetLimits.PAYLOAD_BYTES) {
+                    error(
+                        "$path: $type.payload is $payloadBytes bytes, the limit is ${WidgetLimits.PAYLOAD_BYTES}; " +
+                            "pass an id in the payload and keep the rest in state",
+                    )
                 }
             }
             if (!isAbsent(node, "url")) {

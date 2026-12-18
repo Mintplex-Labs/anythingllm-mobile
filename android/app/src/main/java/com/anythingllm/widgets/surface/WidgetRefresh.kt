@@ -108,13 +108,17 @@ object WidgetRefresh {
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val widgetId = inputData.getString(KEY_WIDGET_ID) ?: return Result.success()
+        val runner = WidgetRunner.get(applicationContext)
         return try {
-            WidgetRunner.get(applicationContext).refresh(widgetId)
+            runner.refresh(widgetId)
             Result.success()
         } catch (e: WidgetUserError) {
-            // The widget is gone; stop its schedule rather than waking up for nothing.
             Log.w(TAG, "Refresh of $widgetId skipped: ${e.message}")
-            WorkManager.getInstance(applicationContext).cancelUniqueWork(WidgetRefresh.periodicName(widgetId))
+            // Stop the schedule only when the widget is gone. Anything else (the script engine being
+            // unavailable while WebView updates, say) is worth another try at the next interval.
+            if (runner.widget(widgetId) == null) {
+                WorkManager.getInstance(applicationContext).cancelUniqueWork(WidgetRefresh.periodicName(widgetId))
+            }
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

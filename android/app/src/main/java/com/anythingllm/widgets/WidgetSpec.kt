@@ -17,6 +17,9 @@ object WidgetLimits {
     const val STATE_BYTES = 64 * 1024
     const val TREE_DEPTH = 8
     const val TREE_NODES = 80
+    const val TEXT_CHARS = 2000
+    const val ACTION_ID_CHARS = 100
+    const val PAYLOAD_BYTES = 4 * 1024
     const val CHILDREN_PER_STACK = 10
     const val LIST_ITEMS = 50
     const val HOSTS_PER_WIDGET = 4

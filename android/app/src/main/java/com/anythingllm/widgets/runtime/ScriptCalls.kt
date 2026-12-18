@@ -57,11 +57,14 @@ internal object ScriptCalls {
                 )
             }
             fresh.zip(send(fresh)).forEach { (spec, result) ->
-                // All of it is stored in one database row, which Android cannot read back past 2 MB.
-                val size = result.text.toByteArray().size
-                val fits = bytes + size <= WidgetLimits.DATA_BYTES
+                // All of it is stored in one database row, which Android cannot read back past 2 MB. A
+                // response is stored as its text and its parsed form, about twice its size, and escaping
+                // can add more, so the stored form is what gets measured.
+                val json = result.toJson()
+                val size = json.toString().toByteArray().size
+                val fits = bytes + size <= 2 * WidgetLimits.DATA_BYTES
                 if (fits) bytes += size
-                data.put(spec.id, (if (fits) result else HttpResultData.failed("data_too_large")).toJson())
+                data.put(spec.id, if (fits) json else HttpResultData.failed("data_too_large").toJson())
             }
         }
         return data

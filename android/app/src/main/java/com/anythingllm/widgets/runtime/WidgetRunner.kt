@@ -434,20 +434,23 @@ class WidgetRunner private constructor(context: Context) {
      * [appWidgetId] names the copy it is for.
      */
     suspend fun renderAt(widgetId: String, widthDp: Int, heightDp: Int, refresh: Boolean, appWidgetId: Int? = null): RenderOutcome {
-        var refreshed = false
+        var changed = false
         val outcome = lock(widgetId).withLock {
             var widget = requireWidget(widgetId)
             if (refresh || widget.dataJson == null) {
                 refreshLocked(widgetId, sameScript = true)
-                refreshed = true
-                widget = dao.get(widgetId)!!
+                val after = dao.get(widgetId)!!
+                // A script that fails before saving any data is refreshed again by its next render. The
+                // app renders on every change, so announcing one each time would loop.
+                changed = refresh || after.dataJson != null || after.lastError != widget.lastError
+                widget = after
             }
             val instance = appWidgetId?.let { dao.instance(it) }
             sandbox.session { s ->
                 renderSize(s, widget, WidgetJson.parseObject(widget.dataJson), widthDp, heightDp, instance)
             }
         }
-        if (refreshed) afterChange(widgetId, redraw = true, schedule = false)
+        if (changed) afterChange(widgetId, redraw = true, schedule = false)
         return outcome
     }
 

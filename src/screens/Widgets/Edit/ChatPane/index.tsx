@@ -17,25 +17,21 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDown, PaperPlaneRight, Stop } from 'phosphor-react-native';
 import UserAssistantPair, { CompactionMarkerRow } from '@/screens/WorkspaceChat/ChatHistory/Messages';
 import { ActivityExpansionProvider } from '@/screens/WorkspaceChat/ChatHistory/Messages/Assistant/ActivityChain/ExpansionContext';
-import { NoticeBanner } from '@/screens/ScheduledJobs/components';
 import usePalette from '@/hooks/usePalette';
 import { isCompactionMarker, type ChatListItem } from '@/utils/chat/compaction';
-import ActiveChatTurns from '@/utils/chat/activeTurns';
 import uiStore from '@/store/UIStore';
 import { PATHS } from '@/utils/paths';
 import useWidgetChat from '@/utils/Widgets/chat/useWidgetChat';
-import { WidgetsNative } from '@/utils/Widgets/native';
-import { type WidgetsBlockedReason } from '@/utils/Widgets/chat/runner';
+import { type WidgetsBlockedReason } from '@/utils/Widgets/gating';
+import { WidgetsBlockedBanner } from '../../components';
 
-export interface WidgetChatPaneProps {
+interface WidgetChatPaneProps {
     /** The widget's edit thread */
     threadSlug: string;
     /** Null while the widget does not exist yet (a new widget's first messages) */
     widgetId: string | null;
-    /** The thread's first `build_widget` created this widget */
-    onWidgetCreated?: (widgetId: string) => void;
-    /** A turn ran a widget tool, so the widget may have changed: redraw the preview */
-    onWidgetChanged?: (widgetId: string) => void;
+    /** The thread's first `build_widget` created this widget. Later changes reach the page as `WidgetsChanged` events. */
+    onWidgetCreated: (widgetId: string) => void;
     /**
      * The on-screen keyboard's height above the navigation bar (React Native's figure), 0 while
      * closed. The page passes it rather than the pane listening itself, so the composer rises in the
@@ -69,52 +65,21 @@ const STARTERS = [
  * Meant to fill the space the edit page gives it below the preview, down to the bottom of the
  * window: the composer pads itself for the navigation bar, and for the keyboard the page reports.
  */
-export default function WidgetChatPane({ threadSlug, widgetId, onWidgetCreated, onWidgetChanged, keyboardHeight = 0 }: WidgetChatPaneProps) {
+export default function WidgetChatPane({ threadSlug, widgetId, onWidgetCreated, keyboardHeight = 0 }: WidgetChatPaneProps) {
     const { t } = useTranslation();
     const chat = useWidgetChat({ threadSlug, widgetId });
     const { items, chats, isLoadingChats, isWorking, blockedReason, replyingElsewhere, error, send, stop } = chat;
 
-    // Callbacks run after a turn that can outlive a render - always call the latest ones, and none
-    // once the pane is gone.
-    const callbacks = useRef({ onWidgetCreated, onWidgetChanged });
-    callbacks.current = { onWidgetCreated, onWidgetChanged };
+    // A turn can outlive a render, and the pane: report to the latest callback, and not once it is gone.
+    const onCreated = useRef(onWidgetCreated);
+    onCreated.current = onWidgetCreated;
     const mounted = useRef(true);
     useEffect(() => () => { mounted.current = false; }, []);
-    const widgetIdRef = useRef(widgetId);
-    widgetIdRef.current = widgetId ?? widgetIdRef.current;
-    /** Turns started from this pane report through their own promise */
-    const sendingRef = useRef(false);
 
     const submit = useCallback(async (text: string) => {
-        sendingRef.current = true;
-        try {
-            const outcome = await send(text);
-            if (!outcome || !mounted.current) return;
-            if (outcome.createdWidgetId) {
-                widgetIdRef.current = outcome.createdWidgetId;
-                callbacks.current.onWidgetCreated?.(outcome.createdWidgetId);
-            }
-            if (outcome.usedWidgetTools && outcome.widgetId) callbacks.current.onWidgetChanged?.(outcome.widgetId);
-        } finally {
-            sendingRef.current = false;
-        }
+        const outcome = await send(text);
+        if (outcome?.createdWidgetId && mounted.current) onCreated.current(outcome.createdWidgetId);
     }, [send]);
-
-    // A reply started before this page was opened again finishes here without a promise to report
-    // through: find out what it did from the widget store instead.
-    useEffect(() => {
-        return ActiveChatTurns.watch((event) => {
-            if (event.type !== 'end' || event.turn.threadSlug !== threadSlug || sendingRef.current || !event.chat) return;
-            (async () => {
-                const known = widgetIdRef.current;
-                const id = known ?? (await WidgetsNative.list().catch(() => [])).find((widget) => widget.threadSlug === threadSlug)?.id ?? null;
-                if (!id || !mounted.current) return;
-                widgetIdRef.current = id;
-                if (!known) callbacks.current.onWidgetCreated?.(id);
-                else callbacks.current.onWidgetChanged?.(id);
-            })();
-        });
-    }, [threadSlug]);
 
     const isNewWidget = !widgetId;
     return (
@@ -349,9 +314,8 @@ function Composer({ keyboardHeight, placeholder, working, sendDisabled, notice, 
     );
 }
 
-/** Same notice the scheduled jobs screens show when the selected model cannot run them. History stays readable above it. */
+/** Replaces the composer while widgets cannot be edited. History stays readable above it. */
 function BlockedNotice({ reason }: { reason: NonNullable<WidgetsBlockedReason> }) {
-    const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
 
@@ -364,20 +328,9 @@ function BlockedNotice({ reason }: { reason: NonNullable<WidgetsBlockedReason> }
         });
     }, [navigation]);
 
-    const unsupported = reason === 'unsupported';
     return (
         <View style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: insets.bottom + COMPOSER_BOTTOM_GAP }}>
-            <NoticeBanner
-                title={unsupported ? t('widgets.chat.blocked.unsupported_title') : t('widgets.chat.blocked.provider_title')}
-                body={
-                    unsupported
-                        ? t('widgets.chat.blocked.unsupported_body')
-                        : reason === 'no_provider'
-                            ? t('widgets.chat.blocked.no_provider_body')
-                            : t('widgets.chat.blocked.on_device_body')
-                }
-                action={unsupported ? undefined : { label: t('widgets.chat.blocked.open_settings'), onPress: goToSettings }}
-            />
+            <WidgetsBlockedBanner reason={reason} onOpenSettings={goToSettings} />
         </View>
     );
 }

@@ -7,6 +7,7 @@ import com.anythingllm.widgets.runtime.JsEngineSandbox
 import com.anythingllm.widgets.runtime.WidgetJson
 import com.anythingllm.widgets.runtime.WidgetRunner
 import com.anythingllm.widgets.runtime.WidgetUserError
+import com.anythingllm.widgets.surface.AppWidgetSurface
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -34,7 +35,14 @@ class WidgetsModule(reactContext: ReactApplicationContext) : ReactContextBaseJav
         super.invalidate()
     }
 
+    /** Nothing below exists before Android 14, so no call may reach the runtime there. */
+    private val osSupported = Build.VERSION.SDK_INT >= WIDGETS_MIN_ANDROID_API
+
     private fun run(promise: Promise, what: String, block: suspend () -> Any?) {
+        if (!osSupported) {
+            promise.reject(ERROR_CODE, "Home screen widgets need Android 14 or newer.")
+            return
+        }
         scope.launch {
             try {
                 promise.resolve(block())
@@ -49,11 +57,10 @@ class WidgetsModule(reactContext: ReactApplicationContext) : ReactContextBaseJav
         }
     }
 
-    private fun supported(): Boolean =
-        Build.VERSION.SDK_INT >= WIDGETS_MIN_ANDROID_API && JsEngineSandbox(reactApplicationContext).isSupported()
+    private fun supported(): Boolean = osSupported && JsEngineSandbox.isSupported()
 
     @ReactMethod
-    fun isSupported(promise: Promise) = run(promise, "isSupported") { supported() }
+    fun isSupported(promise: Promise) = promise.resolve(supported())
 
     @ReactMethod
     fun validate(inputJson: String, promise: Promise) = run(promise, "validate") {
@@ -117,15 +124,14 @@ class WidgetsModule(reactContext: ReactApplicationContext) : ReactContextBaseJav
     }
 
     @ReactMethod
-    fun isPinSupported(promise: Promise) = run(promise, "isPinSupported") {
-        supported() && WidgetSurfaces.current.isPinSupported(reactApplicationContext)
-    }
+    fun isPinSupported(promise: Promise) =
+        promise.resolve(supported() && AppWidgetSurface.isPinSupported(reactApplicationContext))
 
     @ReactMethod
     fun pin(id: String, size: String, promise: Promise) = run(promise, "pin") {
         val s = WidgetJson.parseSize(size)
         runner.widget(id) ?: throw WidgetUserError("widget $id does not exist")
-        WidgetSurfaces.current.requestPin(reactApplicationContext, id, s)
+        AppWidgetSurface.requestPin(reactApplicationContext, id, s)
     }
 
     @ReactMethod

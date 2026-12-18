@@ -1,4 +1,3 @@
-import { getWidgetsBlockedReason } from '@/utils/Widgets/gating';
 import { type ToolExecutionContext } from '@/utils/ToolsManager';
 import { type WidgetSessionState } from '@/utils/Widgets/session';
 import { WidgetsNative } from '@/utils/Widgets/native';
@@ -15,17 +14,6 @@ export { parseToolArgs, type StreamEmitter } from '@/utils/ToolsManager/tools/cr
 /** Tool results go back to the model as JSON. Never put a secret value in one. */
 export function toolResult(result: Record<string, unknown>): string {
     return JSON.stringify(result);
-}
-
-/** A model-facing reason the widget tools cannot run, or null when they can. */
-export async function widgetsBlockedMessage(): Promise<string | null> {
-    const reason = await getWidgetsBlockedReason().catch(() => 'unsupported' as const);
-    switch (reason) {
-        case null: return null;
-        case 'unsupported': return 'Home screen widgets need Android 14 or newer, so they are not available on this device. Tell the user.';
-        case 'no_provider': return 'Widgets need an LLM provider to be set up. Tell the user to choose a cloud or self-hosted provider in settings.';
-        case 'on_device_provider': return 'Widgets cannot be built with the on-device model. Tell the user to switch to a cloud or self-hosted provider in settings.';
-    }
 }
 
 /**

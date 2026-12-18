@@ -4,15 +4,11 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.util.Log
-import androidx.annotation.Keep
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import com.anythingllm.widgets.WIDGETS_MIN_ANDROID_API
 import com.anythingllm.widgets.WidgetSize
-import com.anythingllm.widgets.WidgetSurface
 import com.anythingllm.widgets.runtime.WidgetRunner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -20,34 +16,34 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 /**
- * The home screen half of widgets: draws pinned copies with Glance, pins, and keeps background
- * refresh in step. Found by [com.anythingllm.widgets.WidgetSurfaces] through reflection, so it must
- * stay a `@Keep` object at this name.
+ * The home screen half of widgets, as [WidgetRunner] and the native module use it: draws pinned
+ * copies with Glance, pins, and keeps background refresh in step. Safe to call from a background
+ * thread, also for a widget with no pinned copies.
  */
-@Keep
-object AppWidgetSurface : WidgetSurface {
+object AppWidgetSurface {
     private const val TAG = "AppWidgetSurface"
     private val widget = DynamicWidget()
 
-    override suspend fun redraw(context: Context, widgetId: String) {
+    /** Redraws every pinned copy of [widgetId] from the trees saved in `widget_instances`. */
+    suspend fun redraw(context: Context, widgetId: String) {
         val ids = WidgetRunner.get(context).instances(widgetId).map { it.appWidgetId }
         updateCopies(context, ids)
     }
 
-    override suspend fun onWidgetRemoved(context: Context, widgetId: String, appWidgetIds: List<Int>) {
-        // The rows now have no widget, so these copies redraw as the "removed" card.
-        updateCopies(context, appWidgetIds)
-    }
-
-    override fun onActionRendered(context: Context, appWidgetId: Int) {
+    /** A tap on [appWidgetId] ran and its new tree is saved: play its canvas animation on the next redraw. */
+    fun onActionRendered(appWidgetId: Int) {
         CanvasPlays.request(appWidgetId)
     }
 
-    override fun isPinSupported(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= WIDGETS_MIN_ANDROID_API &&
-            AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+    /** Whether the launcher supports pinning from inside the app. */
+    fun isPinSupported(context: Context): Boolean =
+        AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
 
-    override suspend fun requestPin(context: Context, widgetId: String, size: WidgetSize): Boolean {
+    /**
+     * Asks the launcher to pin a copy of [widgetId] at [size]. True when the system dialog was shown;
+     * [WidgetPinReceiver] creates the `widget_instances` row once the launcher confirms.
+     */
+    suspend fun requestPin(context: Context, widgetId: String, size: WidgetSize): Boolean {
         if (!isPinSupported(context)) return false
         val runner = WidgetRunner.get(context)
         val name = runner.widget(widgetId)?.name ?: return false
@@ -90,7 +86,8 @@ object AppWidgetSurface : WidgetSurface {
         }
     }
 
-    override fun syncRefreshSchedule(context: Context, widgetId: String) {
+    /** Schedules, changes or cancels [widgetId]'s background refresh to match its interval, hosts and pinned copies. */
+    fun syncRefreshSchedule(context: Context, widgetId: String) {
         val app = context.applicationContext
         surfaceScope.launch {
             try {

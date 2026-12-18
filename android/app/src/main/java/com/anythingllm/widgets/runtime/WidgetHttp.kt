@@ -48,8 +48,8 @@ object SafeDns : Dns {
  * addresses, 5 s per request, 256 KB body cap, secret values redacted from what the script sees.
  * No cookies, no cache, no system proxy (a proxy would resolve names where [SafeDns] cannot see).
  */
-class WidgetHttp(client: OkHttpClient? = null) {
-    private val client: OkHttpClient = client ?: OkHttpClient.Builder()
+class WidgetHttp {
+    private val client: OkHttpClient = OkHttpClient.Builder()
         .dns(SafeDns)
         .proxy(Proxy.NO_PROXY)
         .followRedirects(false)

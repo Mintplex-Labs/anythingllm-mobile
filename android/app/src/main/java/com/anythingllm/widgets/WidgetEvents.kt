@@ -29,11 +29,6 @@ object WidgetEvents {
         emit(context, WIDGETS_OPEN_EVENT, widgetId)
     }
 
-    /** Sets the pending open request without emitting, e.g. before launching the activity. */
-    fun setPendingOpen(widgetId: String?) {
-        pendingOpen.set(widgetId)
-    }
-
     /** Returns and clears the pending open request. */
     fun consumePendingOpen(): String? = pendingOpen.getAndSet(null)
 

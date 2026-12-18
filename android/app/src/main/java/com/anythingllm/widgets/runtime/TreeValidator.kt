@@ -84,16 +84,6 @@ object TreeValidator {
         return Result(walk.errors.take(MAX_ERRORS))
     }
 
-    /** Parses and validates a JSON string. */
-    fun validateJson(json: String): Result {
-        val parsed = try {
-            org.json.JSONTokener(json).nextValue()
-        } catch (e: Exception) {
-            return Result(listOf("render() did not return valid JSON: ${e.message}"))
-        }
-        return validate(parsed)
-    }
-
     private class Walk {
         val errors = mutableListOf<String>()
         var count = 0

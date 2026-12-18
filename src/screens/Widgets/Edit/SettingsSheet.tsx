@@ -1,29 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import {
-    BottomSheetBackdrop,
-    BottomSheetScrollView,
-    BottomSheetTextInput,
-    type BottomSheetBackdropProps,
-    type BottomSheetScrollViewMethods,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetTextInput, type BottomSheetScrollViewMethods } from '@gorhom/bottom-sheet';
 import { CaretDown, CaretRight } from 'phosphor-react-native';
 import { BottomSheetModal } from '@/components/BottomSheetModal';
 import AwaitableAlert from '@/components/AwaitableAlert';
-import { SheetHeader, useSheetColors } from '@/components/SheetMenu';
+import { SheetHeader } from '@/components/SheetMenu';
 import ToggleSwitch from '@/components/ToggleSwitch';
 import useKeyboardHeight from '@/hooks/useKeyboardHeight';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
-import useWideLayout, { useSheetFrame } from '@/hooks/useWideLayout';
 import { tKey } from '@/i18n';
 import { ActionButton, Chip, useJobColors } from '@/screens/ScheduledJobs/components';
 import { showToast } from '@/utils/Notification';
 import { WidgetsNative } from '@/utils/Widgets/native';
 import { WIDGET_LIMITS, type WidgetRecord, type WidgetSecret } from '@/utils/Widgets/types';
 import { confirmAndDeleteWidget } from '../actions';
-import { WIDGET_INPUT_STYLE } from '../Manager/WidgetActionsSheet';
+import { WIDGET_INPUT_STYLE, WidgetSheet } from '../components';
 
 export type SettingsSection = 'sites' | 'keys';
 /** Sections the sheet can scroll to: the ones it opens on, plus the one holding the name field. */
@@ -59,18 +51,9 @@ export default function WidgetSettingsSheet({
     onDismiss?: () => void;
 }) {
     const { t } = useTranslation();
-    const insets = useSafeAreaInsets();
     const keyboardHeight = useKeyboardHeight();
-    const { windowHeight } = useWideLayout();
-    const sheetFrame = useSheetFrame();
-    const { sheetBackground, mutedText } = useSheetColors();
     const scrollRef = useRef<BottomSheetScrollViewMethods>(null);
     const sectionOffsets = useRef<Partial<Record<TrackedSection, number>>>({});
-
-    const renderBackdrop = useCallback(
-        (props: BottomSheetBackdropProps) => <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} opacity={0.7} />,
-        [],
-    );
 
     const onSheetChange = (index: number) => {
         if (index < 0 || !focusSection) return;
@@ -112,45 +95,26 @@ export default function WidgetSettingsSheet({
     };
 
     return (
-        <BottomSheetModal
-            ref={sheetRef}
-            style={sheetFrame}
-            index={0}
-            enableDynamicSizing
-            maxDynamicContentSize={windowHeight * 0.85}
-            enablePanDownToClose
-            keyboardBehavior="extend"
-            keyboardBlurBehavior="restore"
-            android_keyboardInputMode="adjustResize"
-            backdropComponent={renderBackdrop}
-            backgroundStyle={{ backgroundColor: sheetBackground }}
-            handleIndicatorStyle={{ backgroundColor: mutedText, width: 45, margin: 10 }}
-            onChange={onSheetChange}
-            onDismiss={onDismiss}>
-            <BottomSheetScrollView
-                ref={scrollRef}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 16) + 8 + keyboardHeight, gap: 28 }}>
-                <SheetHeader title={t('widgets.setup.title')} subtitle={record.name} />
+        <WidgetSheet sheetRef={sheetRef} scrollRef={scrollRef} gap={28} onChange={onSheetChange} onDismiss={onDismiss}>
+            <SheetHeader title={t('widgets.setup.title')} subtitle={record.name} />
 
-                <View onLayout={trackSection('sites')}>
-                    <SitesSection record={record} onRecordChange={onRecordChange} />
+            <View onLayout={trackSection('sites')}>
+                <SitesSection record={record} onRecordChange={onRecordChange} />
+            </View>
+            {record.secrets.length > 0 && (
+                <View onLayout={trackSection('keys')}>
+                    <KeysSection record={record} onRecordChange={onRecordChange} onInputFocus={(rowY) => revealSection('keys', rowY)} />
                 </View>
-                {record.secrets.length > 0 && (
-                    <View onLayout={trackSection('keys')}>
-                        <KeysSection record={record} onRecordChange={onRecordChange} onInputFocus={(rowY) => revealSection('keys', rowY)} />
-                    </View>
-                )}
-                <RefreshSection record={record} onRecordChange={onRecordChange} />
-                <View onLayout={trackSection('name')}>
-                    <NameSection record={record} onRecordChange={onRecordChange} onInputFocus={() => revealSection('name')} />
-                </View>
-                <SavedDataSection record={record} onRecordChange={onRecordChange} />
-                <Section title={t('widgets.setup.delete_title')}>
-                    <ActionButton title={t('widgets.setup.delete_button')} tone="danger" onPress={remove} />
-                </Section>
-            </BottomSheetScrollView>
-        </BottomSheetModal>
+            )}
+            <RefreshSection record={record} onRecordChange={onRecordChange} />
+            <View onLayout={trackSection('name')}>
+                <NameSection record={record} onRecordChange={onRecordChange} onInputFocus={() => revealSection('name')} />
+            </View>
+            <SavedDataSection record={record} onRecordChange={onRecordChange} />
+            <Section title={t('widgets.setup.delete_title')}>
+                <ActionButton title={t('widgets.setup.delete_button')} tone="danger" onPress={remove} />
+            </Section>
+        </WidgetSheet>
     );
 }
 

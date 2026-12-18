@@ -9,7 +9,6 @@ import {
     sessionWidget,
     setupItems,
     toolResult,
-    widgetsBlockedMessage,
     type StreamEmitter,
 } from './shared';
 import { type ToolExecutionContext } from '@/utils/ToolsManager';
@@ -68,8 +67,6 @@ const tool = {
     config: {},
     execute: async (args: unknown, streamEmitter: StreamEmitter, context: ToolExecutionContext = {}): Promise<string> => {
         try {
-            const blocked = await widgetsBlockedMessage();
-            if (blocked) return toolResult({ ok: false, error: blocked });
             const found = await sessionWidget(context);
             if (typeof found === 'string') return found;
             const { widget } = found;

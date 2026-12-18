@@ -84,8 +84,6 @@ sealed class RequestPlan {
         val body: String?,
         val secretHeaderNames: Set<String>,
         val bodyHasSecret: Boolean,
-        val urlHasSecret: Boolean,
-        val secretValues: List<String>,
     ) : RequestPlan()
 
     /**
@@ -104,7 +102,7 @@ sealed class RequestPlan {
 /**
  * Network rules for widget requests that need no network: host normalisation and matching,
  * placeholder parsing and substitution, private address detection, redaction, and checking a
- * load() result. Pure JVM so it can be unit tested.
+ * load() result.
  */
 object HttpRules {
     val SECRET_NAME = Regex("^[A-Z][A-Z0-9_]{1,31}$")
@@ -343,8 +341,6 @@ object HttpRules {
             body = request.body?.let { substitute(it, values) },
             secretHeaderNames = secretHeaders,
             bodyHasSecret = placeholders(request.body ?: "").isNotEmpty(),
-            urlHasSecret = placeholders(template).isNotEmpty(),
-            secretValues = values.values.toList(),
         )
     }
 }

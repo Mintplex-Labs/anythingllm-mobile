@@ -14,7 +14,6 @@ import {
     setupItems,
     toolResult,
     validationFailure,
-    widgetsBlockedMessage,
     type StreamEmitter,
 } from './shared';
 import i18n from '@/i18n';
@@ -95,8 +94,6 @@ const tool = {
     execute: async (args: unknown, streamEmitter: StreamEmitter, context: ToolExecutionContext = {}): Promise<string> => {
         let createdThreadSlug: string | null = null;
         try {
-            const blocked = await widgetsBlockedMessage();
-            if (blocked) return toolResult({ ok: false, error: blocked });
             if (context.autoApproveTools) return toolResult({ ok: false, error: 'Widgets cannot be created from an unattended run. Ask the user to do this from a chat.' });
 
             const parsed = parseToolArgs<Args>(args, {});

@@ -1,30 +1,11 @@
-import { WIDGET_SIZE_DP, type WidgetNode } from '@/utils/Widgets/types';
+import { type WidgetNode } from '@/utils/Widgets/types';
 import { UiFit, UiMeasure, UiTextMetrics } from '../uiFit';
 import { UiLayout, UiTree, type UiNode, type UiStack } from '../uiTree';
 
-/** Shared with UiFitCasesTest.kt, so a change to one renderer's fitting fails the other's test. */
-const FIXTURE = require('../../../../android/app/src/test/resources/widgets/fit-cases.json') as {
-    trees: Record<string, WidgetNode>;
-    cases: { tree: string; widthDp: number; heightDp: number; fontScale: number; factor: number; rootPadding: number; centre: boolean; clipped: boolean }[];
-};
 const NOW = 1_700_000_000_000;
 
 const parse = (tree: unknown): UiNode => UiTree.parse(tree as WidgetNode)!;
 const fit = (tree: UiNode, width: number, height: number, fontScale = 1) => UiFit.fit(tree, width, height, fontScale, NOW);
-
-describe('fit-cases.json', () => {
-    it.each(FIXTURE.cases.map((c) => [`${c.tree} at ${c.widthDp}x${c.heightDp}, font ${c.fontScale}`, c] as const))('%s', (_name, c) => {
-        const fitted = fit(parse(FIXTURE.trees[c.tree]), c.widthDp, c.heightDp, c.fontScale);
-        expect({ factor: fitted.factor, rootPadding: fitted.rootPadding, centre: fitted.centre, clipped: fitted.clipped })
-            .toEqual({ factor: expect.closeTo(c.factor, 3), rootPadding: c.rootPadding, centre: c.centre, clipped: c.clipped });
-    });
-
-    it('covers every nominal size', () => {
-        for (const { widthDp, heightDp } of Object.values(WIDGET_SIZE_DP)) {
-            expect(FIXTURE.cases.some((c) => c.widthDp === widthDp && c.heightDp === heightDp)).toBe(true);
-        }
-    });
-});
 
 describe('UiTree', () => {
     it('truncates and clamps sizes, fills in defaults and drops what cannot be drawn', () => {

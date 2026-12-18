@@ -8,8 +8,8 @@ import SafeView, { usePageColumn } from '@/components/SafeView';
 import { type BottomSheetModal } from '@/components/BottomSheetModal';
 import WidgetPreview from '@/components/WidgetPreview';
 import useHighjackBackButtonPress from '@/hooks/useHighjackBackButtonPress';
-import i18n, { tKey } from '@/i18n';
-import { ActionButton, Card, NoticeBanner, ScreenHeader, SectionLabel, formatRelativeTime, useJobColors } from '@/screens/ScheduledJobs/components';
+import i18n from '@/i18n';
+import { ActionButton, Card, ScreenHeader, SectionLabel, formatRelativeTime, useJobColors } from '@/screens/ScheduledJobs/components';
 import type { IWorkspacePageKey } from '@/screens/UserSettings';
 import uiStore from '@/store/UIStore';
 import ToolsManager from '@/utils/ToolsManager';
@@ -18,23 +18,14 @@ import { useWidgetsBlockedReason } from '@/utils/Widgets/gating';
 import { WidgetsNative } from '@/utils/Widgets/native';
 import { WIDGET_SIZE_DP, WIDGET_TOOL_IDS, type WidgetNode, type WidgetRecord } from '@/utils/Widgets/types';
 import { confirmAndDeleteWidget, pinWidget, refreshWidget, useWidgetsChanged } from '../actions';
-import { PinUnsupportedSheet, ToggleRow, WIDGET_STAGE_PADDING, WidgetStage } from '../components';
+import { PinUnsupportedSheet, ToggleRow, WIDGET_STAGE_PADDING, WidgetStage, WidgetsBlockedBanner } from '../components';
 import { openWidgetEditor } from '../navigation';
 import WidgetActionsSheet from './WidgetActionsSheet';
-
-type BlockedReason = NonNullable<ReturnType<typeof useWidgetsBlockedReason>>;
 
 /** Same spacing as the page's other stacked blocks. */
 const CARD_GAP = 12;
 /** A small widget's own width: narrower than this and the grid drops a column (never below two). */
 const MIN_CARD_WIDTH = WIDGET_SIZE_DP.small.widthDp;
-
-/** Translation keys - resolve with t() when rendering */
-const BLOCKED_COPY: Record<BlockedReason, { title: string; body: string }> = {
-    unsupported: { title: tKey('widgets.manager.blocked.unsupported_title'), body: tKey('widgets.manager.blocked.unsupported_body') },
-    no_provider: { title: tKey('widgets.manager.blocked.no_provider_title'), body: tKey('widgets.manager.blocked.no_provider_body') },
-    on_device_provider: { title: tKey('widgets.manager.blocked.on_device_title'), body: tKey('widgets.manager.blocked.on_device_body') },
-};
 
 /**
  * Settings > Home screen widgets: the switch that offers the build tool in chats, and a card showing
@@ -113,13 +104,7 @@ export default function WidgetsManager({ goToPage }: { goToPage: (page: IWorkspa
                     />
                 </Card>
 
-                {blocked && (
-                    <NoticeBanner
-                        title={t(BLOCKED_COPY[blocked].title)}
-                        body={t(BLOCKED_COPY[blocked].body)}
-                        action={blocked === 'unsupported' ? undefined : { label: t('widgets.manager.open_llm_settings'), onPress: () => goToPage('advanced_model_preferences') }}
-                    />
-                )}
+                {blocked && <WidgetsBlockedBanner reason={blocked} onOpenSettings={() => goToPage('advanced_model_preferences')} />}
 
                 <View className="w-full flex flex-col" style={{ gap: 12 }}>
                     <SectionLabel
@@ -157,7 +142,6 @@ export default function WidgetsManager({ goToPage }: { goToPage: (page: IWorkspa
                 onRefresh={refresh}
                 onPin={pin}
                 onDelete={remove}
-                onRenamed={(updated) => setWidgets((current) => current.map((row) => (row.id === updated.id ? updated : row)))}
             />
             <PinUnsupportedSheet sheetRef={pinSheetRef} />
         </SafeView>

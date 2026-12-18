@@ -18,11 +18,11 @@ import {
 } from '@/utils/chat/compaction';
 import { showToast } from '@/utils/Notification';
 import uiStore from '@/store/UIStore';
-import { useWidgetsBlockedReason } from '../gating';
+import { useWidgetsBlockedReason, type WidgetsBlockedReason } from '../gating';
 import { WIDGETS_WORKSPACE_SLUG } from '../types';
-import { compactWidgetThread, runWidgetTurn, stopWidgetTurn, type WidgetTurnOutcome, type WidgetsBlockedReason } from './runner';
+import { compactWidgetThread, runWidgetTurn, stopWidgetTurn, type WidgetTurnOutcome } from './runner';
 
-export interface WidgetChatState {
+interface WidgetChatState {
     /** Saved chats plus the reply streaming now, oldest first */
     chats: DynamicChatMessage[];
     /** What the list draws: the chats with a marker where the thread was summarized */
@@ -155,7 +155,7 @@ export default function useWidgetChat({ threadSlug, widgetId }: { threadSlug: st
             case 'busy': return showToast(outcome.reason === 'compacting' ? t('compaction.already_summarizing') : t('compaction.busy'));
             case 'cancelled': return showToast(t('compaction.stopped'));
             case 'failed': return showToast(outcome.error ? t('compaction.failed_with_error', { error: outcome.error }) : t('compaction.failed'), 'long');
-            case 'blocked': return showToast(t('widgets.chat.blocked.provider_title'), 'long');
+            case 'blocked': return showToast(t('widgets.blocked.on_device_title'), 'long');
         }
     }, [t]);
 

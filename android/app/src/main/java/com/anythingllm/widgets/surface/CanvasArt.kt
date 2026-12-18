@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
-import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.util.LruCache
@@ -67,7 +66,7 @@ object CanvasArtwork {
         val placed = ArrayList<Pair<UiNode.Canvas, Float>>()
         collect(tree, null, widthDp.toFloat(), heightDp.toFloat(), contentScale, placed)
         if (placed.isEmpty()) return emptyMap()
-        val (day, night) = WidgetColors.canvasPalettes(context)
+        val (day, night) = WidgetColors.canvasPalettes
         val metrics = Resources.getSystem().displayMetrics
         val density = context.resources.displayMetrics.density
         val screenPx = metrics.widthPixels.toLong() * metrics.heightPixels
@@ -137,7 +136,7 @@ object CanvasArtwork {
         cache.get(key)?.let { return it }
         val drawn = CanvasRasterizer.render(node.frames[index], node.widthDp, node.heightDp, w / node.widthDp, palette)
         // RemoteViews copies a mutable bitmap into shared memory every time it is sent; do it once.
-        val shared = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) drawn.asShared() else drawn
+        val shared = drawn.asShared()
         cache.put(key, shared)
         return shared
     }

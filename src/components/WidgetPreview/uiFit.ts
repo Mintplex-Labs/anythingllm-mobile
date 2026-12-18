@@ -3,8 +3,7 @@
  * size by one factor when it would not fit (or would look lost), and centre what is left over. The
  * TypeScript half of UiFit.kt (android/app/src/main/java/com/anythingllm/widgets/surface/), which
  * explains the choices; names, constants and rules match it one for one, so that the preview and
- * the home screen agree. Both are tested against
- * android/app/src/test/resources/widgets/fit-cases.json. No React imports.
+ * the home screen agree. No React imports.
  */
 import {
     UiDefaults,

@@ -3,8 +3,6 @@ package com.anythingllm.widgets.canvas
 import com.anythingllm.widgets.WidgetLimits
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /*
@@ -15,8 +13,6 @@ import kotlin.math.roundToInt
  * state (fillStyle, lineWidth, font, ...) is not written on assignment: the recorder writes only the
  * keys that differ from what the replayer already has, just before the draw call that needs them.
  * save/restore cover both the matrix and that style state, as in the Canvas 2D spec.
- *
- * Pure Kotlin over org.json, so the validator and these helpers stay unit-testable.
  */
 
 /** How a command's arguments are shaped. */
@@ -126,18 +122,8 @@ object CanvasCommands {
     /** Coordinates beyond this are almost certainly a bug; the rasteriser clamps them anyway. */
     private const val MAX_ABS = 1_000_000.0
 
-    /** Frames for an `animate` spec, exactly as the sandbox computes them. */
-    fun frameCount(durationMs: Double, fps: Double): Int =
-        min(WidgetLimits.CANVAS_FRAMES, max(2, (durationMs / 1000.0 * fps).roundToJs()))
-
-    /** `t` passed to draw() for frame [index] of [frames]. */
-    fun frameT(index: Int, frames: Int): Double = if (frames <= 1) 1.0 else index.toDouble() / (frames - 1)
-
     /** How long each frame is shown so the frames together last [durationMs]. */
     fun frameMs(durationMs: Double, frames: Int): Int = (durationMs / frames).roundToInt().coerceAtLeast(1)
-
-    /** JS Math.round: halves round up, also for negatives. */
-    private fun Double.roundToJs(): Int = kotlin.math.floor(this + 0.5).toInt()
 
     sealed class Decoded {
         data class Ok(val command: CanvasCommand) : Decoded()

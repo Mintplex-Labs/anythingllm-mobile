@@ -1,5 +1,5 @@
 import { WIDGET_TOOL_IDS, type WidgetRecord } from '@/utils/Widgets/types';
-import { DraftErrors, errorMessage, parseToolArgs, sessionWidget, toolResult, widgetsBlockedMessage } from './shared';
+import { DraftErrors, errorMessage, parseToolArgs, sessionWidget, toolResult } from './shared';
 import { type ToolExecutionContext } from '@/utils/ToolsManager';
 import i18n from '@/i18n';
 
@@ -41,8 +41,6 @@ const tool = {
     config: {},
     execute: async (args: unknown, _streamEmitter: unknown, context: ToolExecutionContext = {}): Promise<string> => {
         try {
-            const blocked = await widgetsBlockedMessage();
-            if (blocked) return toolResult({ ok: false, error: blocked });
             const found = await sessionWidget(context);
             if (typeof found === 'string') return found;
             const { widget } = found;

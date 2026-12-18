@@ -69,9 +69,6 @@ data class RenderOutcome(val tree: JSONObject?, val error: String?) {
     }
 }
 
-/** Result of a refresh: the error if it failed, and what each pinned copy now shows. */
-data class RefreshOutcome(val error: String?, val instances: Map<Int, RenderOutcome>)
-
 /** Parsing of bridge inputs and building of `WidgetRecord` JSON. */
 object WidgetJson {
     fun record(widget: WidgetEntity, hosts: List<WidgetHostEntity>, secrets: List<WidgetSecretEntity>, pinnedCount: Int): JSONObject {

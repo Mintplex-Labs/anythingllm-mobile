@@ -14,7 +14,6 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
-import android.os.Build
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 import kotlin.math.max
@@ -326,7 +325,7 @@ object CanvasRasterizer {
                 if (width > n[2] && width > 0) paint.textScaleX = n[2] / width
             }
             val fm = paint.fontMetrics
-            val y = n[1] + TextMetrics.baselineShift(s.baseline, fm.ascent, fm.descent)
+            val y = n[1] + baselineShift(s.baseline, fm.ascent, fm.descent)
             canvas.save()
             canvas.concat(matrix(m))
             canvas.drawText(value, n[0], y, paint)
@@ -402,14 +401,8 @@ object CanvasRasterizer {
 
         private fun radial(g: CanvasPaintStyle.Radial, colors: IntArray, positions: FloatArray): Shader? {
             if (g.r1 <= 0f && g.r0 <= 0f) return null
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val longs = LongArray(colors.size) { Color.pack(colors[it]) }
-                return RadialGradient(g.x0, g.y0, g.r0, g.x1, g.y1, g.r1, longs, positions, Shader.TileMode.CLAMP)
-            }
-            // Before Android 12 only one circle is available: approximate with the outer one.
-            val r1 = max(g.r1, 0.01f)
-            val remapped = FloatArray(positions.size) { ((g.r0 + positions[it] * (g.r1 - g.r0)) / r1).coerceIn(0f, 1f) }
-            return RadialGradient(g.x1, g.y1, r1, colors, remapped, Shader.TileMode.CLAMP)
+            val longs = LongArray(colors.size) { Color.pack(colors[it]) }
+            return RadialGradient(g.x0, g.y0, g.r0, g.x1, g.y1, g.r1, longs, positions, Shader.TileMode.CLAMP)
         }
 
         private fun matrix(a: Affine) = Matrix().apply { setValues(a.toMatrixValues()) }
@@ -421,17 +414,7 @@ object CanvasRasterizer {
             CanvasFontSpec.Family.MONO -> Typeface.MONOSPACE
             CanvasFontSpec.Family.SANS -> Typeface.SANS_SERIF
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            Typeface.create(family, font.weight.coerceIn(1, 1000), font.italic)
-        } else {
-            val style = when {
-                font.weight >= 600 && font.italic -> Typeface.BOLD_ITALIC
-                font.weight >= 600 -> Typeface.BOLD
-                font.italic -> Typeface.ITALIC
-                else -> Typeface.NORMAL
-            }
-            Typeface.create(family, style)
-        }
+        Typeface.create(family, font.weight.coerceIn(1, 1000), font.italic)
     }
 
     private const val MAX_STACK = 64
@@ -439,17 +422,14 @@ object CanvasRasterizer {
     private val CLEAR = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
 }
 
-/** Text placement rules, kept apart from Paint so they can be unit tested. */
-object TextMetrics {
-    /**
-     * How far below the requested y the alphabetic baseline sits for a canvas `textBaseline`, given
-     * the font's ascent (negative) and descent (positive) in pixels.
-     */
-    fun baselineShift(baseline: String, ascent: Float, descent: Float): Float = when (baseline) {
-        "top" -> -ascent
-        "hanging" -> -ascent * 0.8f
-        "middle" -> -(ascent + descent) / 2
-        "bottom", "ideographic" -> -descent
-        else -> 0f
-    }
+/**
+ * How far below the requested y the alphabetic baseline sits for a canvas `textBaseline`, given
+ * the font's ascent (negative) and descent (positive) in pixels.
+ */
+private fun baselineShift(baseline: String, ascent: Float, descent: Float): Float = when (baseline) {
+    "top" -> -ascent
+    "hanging" -> -ascent * 0.8f
+    "middle" -> -(ascent + descent) / 2
+    "bottom", "ideographic" -> -descent
+    else -> 0f
 }

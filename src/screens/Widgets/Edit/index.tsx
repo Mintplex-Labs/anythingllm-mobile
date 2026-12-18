@@ -117,8 +117,6 @@ function WidgetEditPage({ initialWidgetId }: { initialWidgetId: string | null })
     }, [loadRecord, renderPreview]);
     useWidgetsChanged(onWidgetChanged, widgetId);
 
-    const onWidgetCreated = useCallback((id: string) => setWidgetId(id), []);
-
     const leave = useCallback(() => {
         // A new widget's thread is only reachable through its widget; without one it would be lost.
         if (!widgetId && threadSlug) deleteWidgetThread(threadSlug).catch((error) => console.log('[Widgets] could not delete the unused thread', error));
@@ -287,8 +285,7 @@ function WidgetEditPage({ initialWidgetId }: { initialWidgetId: string | null })
                                 threadSlug={threadSlug}
                                 widgetId={widgetId}
                                 keyboardHeight={keyboardHeight}
-                                onWidgetCreated={onWidgetCreated}
-                                onWidgetChanged={onWidgetChanged}
+                                onWidgetCreated={setWidgetId}
                             />
                         ) : (
                             <Card style={{ alignItems: 'center', paddingVertical: 28 }}>

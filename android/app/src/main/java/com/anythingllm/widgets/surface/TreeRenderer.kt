@@ -255,9 +255,8 @@ class TreeRenderer(
 
     @Composable
     private fun ProgressNode(node: UiNode.Progress, outer: GlanceModifier, parent: UiAxis) {
-        val context = LocalContext.current
         val track = node.trackColor?.let { WidgetColors.resolve(it, TRANSPARENT) }
-            ?: WidgetColors.withAlpha(context, GlanceTheme.colors.onSurfaceVariant, TRACK_ALPHA)
+            ?: WidgetColors.withAlpha(GlanceTheme.colors.onSurfaceVariant, TRACK_ALPHA)
         LinearProgressIndicator(
             progress = node.value,
             modifier = (if (parent == UiAxis.ROW) outer else outer.fillMaxWidth())

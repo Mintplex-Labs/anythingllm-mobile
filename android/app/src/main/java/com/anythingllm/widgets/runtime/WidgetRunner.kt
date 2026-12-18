@@ -5,14 +5,13 @@ import android.util.Log
 import com.anythingllm.widgets.WidgetEvents
 import com.anythingllm.widgets.WidgetLimits
 import com.anythingllm.widgets.WidgetSize
-import com.anythingllm.widgets.WidgetSurfaces
 import com.anythingllm.widgets.WidgetTelemetry
-import com.anythingllm.widgets.data.WidgetDao
 import com.anythingllm.widgets.data.WidgetDatabase
 import com.anythingllm.widgets.data.WidgetEntity
 import com.anythingllm.widgets.data.WidgetHostEntity
 import com.anythingllm.widgets.data.WidgetInstanceEntity
 import com.anythingllm.widgets.data.WidgetSecretEntity
+import com.anythingllm.widgets.surface.AppWidgetSurface
 import com.anythingllm.widgets.surface.UiFit
 import com.anythingllm.widgets.surface.UiTree
 import kotlinx.coroutines.async
@@ -38,13 +37,11 @@ import java.util.concurrent.ConcurrentHashMap
  * Get it with [WidgetRunner.get]. Every function is a suspend function safe to call from any
  * dispatcher.
  */
-class WidgetRunner internal constructor(
-    context: Context,
-    private val dao: WidgetDao,
-    private val sandbox: ScriptSandbox,
-    private val http: WidgetHttp,
-) {
+class WidgetRunner private constructor(context: Context) {
     private val appContext = context.applicationContext
+    private val dao = WidgetDatabase.getInstance(appContext).widgetDao()
+    private val sandbox = JsEngineSandbox(appContext)
+    private val http = WidgetHttp()
     private val locks = ConcurrentHashMap<String, Mutex>()
 
     /** Last good tree per widget and size, so a failed preview can still show something. */
@@ -244,7 +241,7 @@ class WidgetRunner internal constructor(
         var scheduleChanged = false
         var needsRefresh = false
         lock(widgetId).withLock {
-            val existing = dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
+            val existing = requireWidget(widgetId)
             var next = existing
 
             if (patch.has("name")) {
@@ -318,16 +315,16 @@ class WidgetRunner internal constructor(
         locks.remove(widgetId)
         previewTrees.keys.removeAll { it.startsWith("$widgetId:") }
         WidgetEvents.emitChanged(appContext, widgetId)
-        val surface = WidgetSurfaces.current
-        safely { surface.onWidgetRemoved(appContext, widgetId, appWidgetIds) }
-        safely { surface.syncRefreshSchedule(appContext, widgetId) }
+        // The rows now have no widget, so these copies redraw as the "removed" card.
+        safely { AppWidgetSurface.updateCopies(appContext, appWidgetIds) }
+        safely { AppWidgetSurface.syncRefreshSchedule(appContext, widgetId) }
     }
 
     /** Approves or revokes [host] for the widget, then refreshes. */
     suspend fun setHostApproved(widgetId: String, host: String, approved: Boolean): JSONObject {
         val normalized = HttpRules.normalizeHost(host) ?: throw WidgetUserError("'$host' is not a valid host name")
         lock(widgetId).withLock {
-            dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
+            requireWidget(widgetId)
             if (dao.setHostApproved(widgetId, normalized, approved) == 0) {
                 throw WidgetUserError("this widget does not declare host $normalized")
             }
@@ -341,7 +338,7 @@ class WidgetRunner internal constructor(
     /** Stores a secret value encrypted (null or blank clears it), then refreshes. */
     suspend fun setSecret(widgetId: String, name: String, value: String?): JSONObject {
         lock(widgetId).withLock {
-            dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
+            requireWidget(widgetId)
             val secret = dao.secrets(widgetId).firstOrNull { it.name == name }
                 ?: throw WidgetUserError("this widget does not declare a secret named $name")
             if (value.isNullOrEmpty()) {
@@ -363,13 +360,12 @@ class WidgetRunner internal constructor(
      * Full refresh: load(), fetch, save `data_json`, render every pinned copy at its size and save
      * its tree, set or clear `last_error`. A failed refresh keeps the copies' existing trees.
      */
-    suspend fun refresh(widgetId: String): RefreshOutcome {
-        val outcome = lock(widgetId).withLock {
-            dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
+    suspend fun refresh(widgetId: String) {
+        lock(widgetId).withLock {
+            requireWidget(widgetId)
             refreshLocked(widgetId, sameScript = true)
         }
         afterChange(widgetId, redraw = true, schedule = false)
-        return outcome
     }
 
     /**
@@ -381,7 +377,7 @@ class WidgetRunner internal constructor(
         val id = action.opt("id")
         if (id !is String || id.isEmpty()) throw WidgetUserError("action.id must be a non-empty string")
         val outcome = lock(widgetId).withLock {
-            val widget = dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
+            val widget = requireWidget(widgetId)
             val instances = dao.instances(widgetId)
             val target = appWidgetId?.let { a -> instances.firstOrNull { it.appWidgetId == a } }
             val (w, h) = when {
@@ -423,7 +419,7 @@ class WidgetRunner internal constructor(
                 } ?: RenderOutcome(null, null)
                 dao.setLastError(widgetId, loadError ?: (rendered.values + preview).firstNotNullOfOrNull { it.error } ?: problem)
                 if (target != null && loadError == null && rendered[target.appWidgetId]?.error == null) {
-                    safely { WidgetSurfaces.current.onActionRendered(appContext, target.appWidgetId) }
+                    AppWidgetSurface.onActionRendered(target.appWidgetId)
                 }
                 preview
             }
@@ -440,7 +436,7 @@ class WidgetRunner internal constructor(
     suspend fun renderAt(widgetId: String, widthDp: Int, heightDp: Int, refresh: Boolean, appWidgetId: Int? = null): RenderOutcome {
         var refreshed = false
         val outcome = lock(widgetId).withLock {
-            var widget = dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
+            var widget = requireWidget(widgetId)
             if (refresh || widget.dataJson == null) {
                 refreshLocked(widgetId, sameScript = true)
                 refreshed = true
@@ -461,7 +457,7 @@ class WidgetRunner internal constructor(
      * Records a new pinned copy (or re-points an existing one) and renders it. Call when the launcher
      * confirms a pin ([fromApp]) or a copy is configured.
      */
-    suspend fun attachInstance(appWidgetId: Int, widgetId: String, widthDp: Int, heightDp: Int, fromApp: Boolean): RenderOutcome {
+    suspend fun attachInstance(appWidgetId: Int, widgetId: String, widthDp: Int, heightDp: Int, fromApp: Boolean) {
         val existing = dao.instance(appWidgetId)
         if (existing == null) WidgetTelemetry.placed(appContext, WidgetSize.bucketFor(widthDp, heightDp), fromApp)
         dao.upsertInstance(
@@ -474,18 +470,17 @@ class WidgetRunner internal constructor(
                 pinnedAt = existing?.pinnedAt ?: System.currentTimeMillis(),
             ),
         )
-        val outcome = renderAt(widgetId, widthDp, heightDp, refresh = false, appWidgetId = appWidgetId)
+        renderAt(widgetId, widthDp, heightDp, refresh = false, appWidgetId = appWidgetId)
         WidgetEvents.emitChanged(appContext, widgetId)
-        safely { WidgetSurfaces.current.syncRefreshSchedule(appContext, widgetId) }
-        return outcome
+        safely { AppWidgetSurface.syncRefreshSchedule(appContext, widgetId) }
     }
 
-    /** A copy was resized: store its size and re-render it. Null when the copy or its widget is gone. */
-    suspend fun resizeInstance(appWidgetId: Int, widthDp: Int, heightDp: Int): RenderOutcome? {
-        if (dao.setInstanceSize(appWidgetId, widthDp, heightDp) == 0) return null
-        val widgetId = dao.instance(appWidgetId)?.widgetId ?: return null
-        if (dao.get(widgetId) == null) return null
-        return renderAt(widgetId, widthDp, heightDp, refresh = false, appWidgetId = appWidgetId)
+    /** A copy was resized: store its size and re-render it. Nothing happens when the copy or its widget is gone. */
+    suspend fun resizeInstance(appWidgetId: Int, widthDp: Int, heightDp: Int) {
+        if (dao.setInstanceSize(appWidgetId, widthDp, heightDp) == 0) return
+        val widgetId = dao.instance(appWidgetId)?.widgetId ?: return
+        if (dao.get(widgetId) == null) return
+        renderAt(widgetId, widthDp, heightDp, refresh = false, appWidgetId = appWidgetId)
     }
 
     /** Copies were removed from the home screen. */
@@ -495,27 +490,25 @@ class WidgetRunner internal constructor(
         dao.deleteInstances(appWidgetIds)
         widgetIds.forEach {
             WidgetEvents.emitChanged(appContext, it)
-            safely { WidgetSurfaces.current.syncRefreshSchedule(appContext, it) }
+            safely { AppWidgetSurface.syncRefreshSchedule(appContext, it) }
         }
     }
 
     // ---------------------------------------------------------------- internals
 
     /** [sameScript]: nothing about the widget changed since its last refresh; see [SavedResponses.resolve]. */
-    private suspend fun refreshLocked(widgetId: String, sameScript: Boolean = false): RefreshOutcome {
-        val widget = dao.get(widgetId) ?: return RefreshOutcome("widget $widgetId does not exist", emptyMap())
+    private suspend fun refreshLocked(widgetId: String, sameScript: Boolean = false) {
+        val widget = dao.get(widgetId) ?: return
         val instances = dao.instances(widgetId)
-        return sandbox.session { s ->
+        sandbox.session { s ->
             val (current, data, problem) = try {
                 loadAndSave(s, widget, sameScript)
             } catch (e: ScriptStop) {
                 dao.setLastError(widgetId, e.message)
-                return@session RefreshOutcome(e.message, instances.associate { it.appWidgetId to RenderOutcome(it.treeJson?.let(::parseTree), e.message) })
+                return@session
             }
             val rendered = renderInstances(s, current, data, instances)
-            val error = rendered.values.firstNotNullOfOrNull { it.error } ?: problem
-            dao.setLastError(widgetId, error)
-            RefreshOutcome(error, rendered)
+            dao.setLastError(widgetId, rendered.values.firstNotNullOfOrNull { it.error } ?: problem)
         }
     }
 
@@ -705,11 +698,13 @@ class WidgetRunner internal constructor(
 
     private fun lock(widgetId: String): Mutex = locks.computeIfAbsent(widgetId) { Mutex() }
 
+    private suspend fun requireWidget(widgetId: String): WidgetEntity =
+        dao.get(widgetId) ?: throw WidgetUserError("widget $widgetId does not exist")
+
     private suspend fun afterChange(widgetId: String, redraw: Boolean, schedule: Boolean) {
         WidgetEvents.emitChanged(appContext, widgetId)
-        val surface = WidgetSurfaces.current
-        if (redraw) safely { surface.redraw(appContext, widgetId) }
-        if (schedule) safely { surface.syncRefreshSchedule(appContext, widgetId) }
+        if (redraw) safely { AppWidgetSurface.redraw(appContext, widgetId) }
+        if (schedule) safely { AppWidgetSurface.syncRefreshSchedule(appContext, widgetId) }
     }
 
     private inline fun safely(block: () -> Unit) {
@@ -733,12 +728,7 @@ class WidgetRunner internal constructor(
         private var INSTANCE: WidgetRunner? = null
 
         fun get(context: Context): WidgetRunner = INSTANCE ?: synchronized(this) {
-            INSTANCE ?: WidgetRunner(
-                context,
-                WidgetDatabase.getInstance(context).widgetDao(),
-                JsEngineSandbox(context),
-                WidgetHttp(),
-            ).also { INSTANCE = it }
+            INSTANCE ?: WidgetRunner(context).also { INSTANCE = it }
         }
     }
 }

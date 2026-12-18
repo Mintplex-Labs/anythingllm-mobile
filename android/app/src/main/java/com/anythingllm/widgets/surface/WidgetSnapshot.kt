@@ -2,7 +2,6 @@ package com.anythingllm.widgets.surface
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
@@ -140,16 +139,14 @@ object WidgetPlacement {
 
     /**
      * The sizes Glance composes a copy at in exact size mode, the same way Glance picks them: the
-     * launcher's size list (API 31+), else portrait (minimum width, maximum height) and landscape
+     * launcher's size list, else portrait (minimum width, maximum height) and landscape
      * (maximum width, minimum height). Empty when the launcher has reported nothing yet.
      */
     fun composedSizes(options: Bundle?): List<Pair<Float, Float>> {
         if (options == null) return emptyList()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            @Suppress("DEPRECATION")
-            val listed = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
-            if (!listed.isNullOrEmpty()) return listed.filter { it.width > 0f && it.height > 0f }.map { it.width to it.height }
-        }
+        @Suppress("DEPRECATION")
+        val listed = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+        if (!listed.isNullOrEmpty()) return listed.filter { it.width > 0f && it.height > 0f }.map { it.width to it.height }
         val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val maxW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
         val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)

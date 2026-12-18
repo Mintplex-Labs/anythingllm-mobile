@@ -1584,15 +1584,6 @@
       "title": "Home screen widgets",
       "build_tool_title": "Let the assistant build home screen widgets",
       "build_tool_description": "Adds a home screen widget tool to your chats. Off by default.",
-      "blocked": {
-        "unsupported_title": "Home screen widgets need Android 14 or newer",
-        "unsupported_body": "This device cannot run home screen widgets made in chat.",
-        "no_provider_title": "Choose an LLM provider first",
-        "no_provider_body": "Home screen widgets are written by the AI model, so they need a cloud or self-hosted LLM. Pick one in Settings.",
-        "on_device_title": "Home screen widgets need a cloud LLM",
-        "on_device_body": "They need a cloud or self-hosted model. The on-device model can't build them."
-      },
-      "open_llm_settings": "Open LLM settings",
       "your_widgets": "Your widgets",
       "new_widget": "New home screen widget",
       "load_failed": "Could not load your widgets",
@@ -1604,7 +1595,6 @@
       "refresh_now": "Refresh now",
       "refreshed": "Widget refreshed",
       "refresh_failed": "Could not refresh the widget",
-      "rename_title": "Rename widget",
       "rename_failed": "Could not rename the widget",
       "delete_title": "Delete widget",
       "delete_message": "Delete this widget? Copies on your home screen will stop working.",
@@ -1736,14 +1726,6 @@
       },
       "replying_elsewhere": "Another widget is still replying. You can send once it finishes.",
       "busy": "Another widget is still replying. Try again once it finishes.",
-      "blocked": {
-        "provider_title": "Editing home screen widgets needs a cloud or self-hosted model.",
-        "on_device_body": "The on-device model cannot edit widgets. Pick a cloud or self-hosted provider in settings to keep editing.",
-        "no_provider_body": "Pick a cloud or self-hosted provider in settings to keep editing.",
-        "unsupported_title": "Home screen widgets need Android 14 or newer.",
-        "unsupported_body": "This device cannot run home screen widgets.",
-        "open_settings": "Open model settings"
-      },
       "tool_labels": {
         "build": "Built the widget",
         "view": "Viewed widget code",
@@ -1754,6 +1736,15 @@
         "web_scraping": "Read a web page",
         "web_scraping_url": "Read {{url}}"
       }
+    },
+    "blocked": {
+      "unsupported_title": "Home screen widgets need Android 14 or newer",
+      "unsupported_body": "This device cannot run home screen widgets made in chat.",
+      "no_provider_title": "Choose an LLM provider first",
+      "no_provider_body": "Home screen widgets are written by the AI model, so they need a cloud or self-hosted LLM. Pick one in Settings.",
+      "on_device_title": "Home screen widgets need a cloud LLM",
+      "on_device_body": "They need a cloud or self-hosted model. The on-device model can't build them.",
+      "open_settings": "Open model settings"
     }
   }
 }

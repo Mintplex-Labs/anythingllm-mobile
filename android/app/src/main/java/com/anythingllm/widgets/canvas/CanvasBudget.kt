@@ -47,6 +47,6 @@ object CanvasBudget {
         return (density * fit).toFloat().coerceAtLeast(0.05f)
     }
 
-    /** Guards against a launcher or test reporting no screen at all. */
+    /** Guards against a launcher reporting no screen at all. */
     private const val MIN_SCREEN_PX = 720L * 1280L
 }

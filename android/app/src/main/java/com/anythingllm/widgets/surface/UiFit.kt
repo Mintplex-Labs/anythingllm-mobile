@@ -12,8 +12,7 @@ import kotlin.math.roundToInt
  * out. Every size in a tree is explicit, though, so the host estimates the content's size before
  * drawing and multiplies every size by one factor when it would not fit (or would look lost).
  * Pure Kotlin, no Android types. The in-app preview fits with a copy of these rules in
- * src/components/WidgetPreview/uiFit.ts: change both together, and the cases both are tested
- * against (src/test/resources/widgets/fit-cases.json).
+ * src/components/WidgetPreview/uiFit.ts: change both together.
  */
 
 /** An estimated size in dp. */

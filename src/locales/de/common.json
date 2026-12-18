@@ -1584,15 +1584,6 @@
       "title": null,
       "build_tool_title": null,
       "build_tool_description": null,
-      "blocked": {
-        "unsupported_title": null,
-        "unsupported_body": null,
-        "no_provider_title": null,
-        "no_provider_body": null,
-        "on_device_title": null,
-        "on_device_body": null
-      },
-      "open_llm_settings": null,
       "your_widgets": null,
       "new_widget": null,
       "load_failed": null,
@@ -1604,7 +1595,6 @@
       "refresh_now": null,
       "refreshed": null,
       "refresh_failed": null,
-      "rename_title": null,
       "rename_failed": null,
       "delete_title": null,
       "delete_message": null,
@@ -1736,14 +1726,6 @@
       },
       "replying_elsewhere": null,
       "busy": null,
-      "blocked": {
-        "provider_title": null,
-        "on_device_body": null,
-        "no_provider_body": null,
-        "unsupported_title": null,
-        "unsupported_body": null,
-        "open_settings": null
-      },
       "tool_labels": {
         "build": null,
         "view": null,
@@ -1754,6 +1736,15 @@
         "web_scraping": null,
         "web_scraping_url": null
       }
+    },
+    "blocked": {
+      "unsupported_title": null,
+      "unsupported_body": null,
+      "no_provider_title": null,
+      "no_provider_body": null,
+      "on_device_title": null,
+      "on_device_body": null,
+      "open_settings": null
     }
   }
 }

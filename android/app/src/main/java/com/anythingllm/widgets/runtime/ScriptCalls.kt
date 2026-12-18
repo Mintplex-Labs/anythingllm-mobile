@@ -24,7 +24,7 @@ internal fun scriptErrorText(fn: ScriptFunction, err: ScriptResult.Error): Strin
 
 /**
  * The data side of a script: load() in rounds, onData() and onAction(). Knows nothing of storage or
- * the network, so dry runs and real refreshes share it and it can be unit tested.
+ * the network, so dry runs and real refreshes share it.
  */
 internal object ScriptCalls {
     /**

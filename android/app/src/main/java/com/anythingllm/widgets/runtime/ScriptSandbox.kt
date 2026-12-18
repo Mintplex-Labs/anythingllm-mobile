@@ -76,14 +76,6 @@ interface ScriptSession {
     suspend fun call(code: String, fn: ScriptFunction, ctxJson: String, actionJson: String? = null): ScriptResult
 }
 
-/** Runs widget scripts in isolation. Only [WidgetRunner] uses this. */
-interface ScriptSandbox {
-    fun isSupported(): Boolean
-
-    /** Opens a session, runs [block], then releases the engine connection. */
-    suspend fun <T> session(block: suspend (ScriptSession) -> T): T
-}
-
 /**
  * Builds the evaluation for one call. The canvas recorder ([CanvasRecorder]) comes first, at global
  * scope. The widget code sits inside a function (so declarations stay local) and a try block (so
@@ -93,7 +85,6 @@ interface ScriptSandbox {
  */
 internal object ScriptWrapper {
     val CODE_LINE_OFFSET = CanvasRecorder.LINE_COUNT + 3
-    private const val ENGINE_SCRIPT_NAME = "<expression>"
     private val STACK_POSITION = Regex("""<expression>:(\d+):(\d+)""")
 
     fun build(code: String, fn: ScriptFunction, ctxJson: String, actionJson: String?): String {
@@ -166,20 +157,15 @@ internal object ScriptWrapper {
 }
 
 /**
- * [ScriptSandbox] on androidx.javascriptengine: V8 in a separate sandboxed process supplied by the
- * system WebView. The library allows only one sandbox process at a time, so the connection is
+ * Runs widget scripts in isolation, on androidx.javascriptengine: V8 in a separate sandboxed process
+ * supplied by the system WebView. Only [WidgetRunner] uses this. The library allows only one sandbox process at a time, so the connection is
  * shared process-wide and reference counted; it is closed a few seconds after the last session ends.
  */
-class JsEngineSandbox(context: Context) : ScriptSandbox {
+class JsEngineSandbox(context: Context) {
     private val appContext = context.applicationContext
 
-    override fun isSupported(): Boolean = try {
-        JavaScriptSandbox.isSupported()
-    } catch (e: Exception) {
-        false
-    }
-
-    override suspend fun <T> session(block: suspend (ScriptSession) -> T): T {
+    /** Opens a session, runs [block], then releases the engine connection. */
+    suspend fun <T> session(block: suspend (ScriptSession) -> T): T {
         val lease = try {
             Connection.acquire(appContext)
         } catch (e: CancellationException) {
@@ -381,6 +367,13 @@ class JsEngineSandbox(context: Context) : ScriptSandbox {
         private const val TAG = "WidgetScriptSandbox"
         const val HEAP_BYTES = 16L * 1024 * 1024
         private const val IDLE_CLOSE_MS = 5_000L
+
+        /** Whether this device's WebView can run the sandbox at all. */
+        fun isSupported(): Boolean = try {
+            JavaScriptSandbox.isSupported()
+        } catch (e: Exception) {
+            false
+        }
     }
 }
 

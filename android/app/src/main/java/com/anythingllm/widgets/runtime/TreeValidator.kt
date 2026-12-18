@@ -1,7 +1,6 @@
 package com.anythingllm.widgets.runtime
 
 import com.anythingllm.widgets.WIDGET_COLOR_TOKENS
-import com.anythingllm.widgets.WIDGET_ICON_NAMES
 import com.anythingllm.widgets.WIDGET_NODE_TYPES
 import com.anythingllm.widgets.WidgetLimits
 import com.anythingllm.widgets.canvas.CanvasCommands
@@ -25,7 +24,7 @@ object TreeValidator {
     private val WEIGHTS = listOf("normal", "medium", "bold")
     private val TIMER_MODES = listOf("up", "down")
     private val STACK_TYPES = setOf("vstack", "hstack", "zstack")
-    private val TAPPABLE = STACK_TYPES + setOf("text", "icon", "button", "canvas")
+    private val TAPPABLE = STACK_TYPES + setOf("text", "button", "canvas")
 
     /** Common names from other UI systems, mapped to the node a model most likely meant. */
     private val TYPE_HINTS: Map<String, String> = mapOf(
@@ -35,8 +34,8 @@ object TreeValidator {
         "overlay" to "zstack", "layer" to "zstack", "absolute" to "zstack",
         "label" to "text", "span" to "text", "p" to "text", "paragraph" to "text", "h1" to "text",
         "h2" to "text", "h3" to "text", "heading" to "text", "title" to "text", "string" to "text",
-        "image" to "canvas (draw it) or icon; images are not supported", "img" to "canvas (draw it) or icon; images are not supported",
-        "svg" to "canvas or icon", "symbol" to "icon", "drawing" to "canvas", "draw" to "canvas", "graphic" to "canvas",
+        "image" to "canvas (draw it); images are not supported", "img" to "canvas (draw it); images are not supported",
+        "svg" to "canvas", "symbol" to "canvas", "icon" to "canvas (draw it)", "drawing" to "canvas", "draw" to "canvas", "graphic" to "canvas",
         "path" to "canvas", "shape" to "canvas", "chart" to "canvas", "graph" to "canvas", "animation" to "canvas with animate",
         "divider" to "spacer", "separator" to "spacer", "hr" to "spacer", "gap" to "spacer",
         "space" to "spacer", "scroll" to "list", "scrollview" to "list", "flatlist" to "list",
@@ -47,26 +46,6 @@ object TreeValidator {
     )
     private val UNSUPPORTED_INPUTS = setOf(
         "input", "textfield", "textinput", "checkbox", "switch", "toggle", "picker", "select", "slider",
-    )
-
-    /** Everyday words for icons that are in the list under another name. */
-    private val ICON_HINTS: Map<String, String> = mapOf(
-        "settings" to "gear", "cog" to "gear", "home" to "house", "delete" to "trash", "bin" to "trash",
-        "refresh" to "arrows-clockwise", "reload" to "arrows-clockwise", "sync" to "arrows-clockwise",
-        "close" to "x", "cancel" to "x", "add" to "plus", "remove" to "minus", "edit" to "pencil",
-        "mail" to "envelope", "email" to "envelope", "location" to "map-pin", "pin" to "map-pin",
-        "place" to "map-pin", "money" to "currency-dollar", "dollar" to "currency-dollar",
-        "price" to "currency-dollar", "stocks" to "chart-line-up", "chart" to "chart-bar",
-        "rain" to "cloud-rain", "weather" to "sun", "temperature" to "thermometer", "water" to "drop",
-        "run" to "person-simple-run", "running" to "person-simple-run", "gym" to "barbell",
-        "workout" to "barbell", "flight" to "airplane", "plane" to "airplane", "stopwatch" to "timer",
-        "alarm" to "bell", "notification" to "bell", "love" to "heart", "favorite" to "star",
-        "message" to "chat-circle", "chat" to "chat-circle", "music" to "music-note", "food" to "fork-knife",
-        "medicine" to "pill", "sleep" to "bed", "book" to "book-open", "done" to "check",
-        "ok" to "check", "error" to "warning", "alert" to "warning", "next" to "skip-forward",
-        "previous" to "skip-back", "battery" to "battery-full", "wifi" to "wifi-high", "cart" to "shopping-cart",
-        "up" to "arrow-up", "down" to "arrow-down", "left" to "arrow-left", "right" to "arrow-right",
-        "flame" to "fire", "bolt" to "lightning", "energy" to "lightning", "view" to "eye",
     )
 
     /** Result of a check. [errors] is empty when the tree is valid. */
@@ -176,16 +155,6 @@ object TreeValidator {
                     }
                     oneOf(node, "align", ALIGN, path, typeValue)
                 }
-                "icon" -> {
-                    val name = node.opt("name")
-                    if (name !is String) {
-                        error("$path: icon needs a 'name' from the icon list, e.g. 'star'")
-                    } else {
-                        iconName(name, "$path: icon name")
-                    }
-                    positiveNumber(node, "size", path, typeValue)
-                    color(node, "color", path)
-                }
                 "progress" -> {
                     val value = node.opt("value")
                     if (value !is Number) {
@@ -199,18 +168,10 @@ object TreeValidator {
                         error("$path: button needs an 'actionId' string (onAction receives it as action.id) or a 'url' to open")
                     }
                     val label = node.opt("label")
-                    val icon = node.opt("icon")
-                    val hasLabel = label != null && label != JSONObject.NULL
-                    val hasIcon = icon != null && icon != JSONObject.NULL
-                    if (hasLabel && label !is String) {
+                    if (label == null || label == JSONObject.NULL) {
+                        error("$path: button needs a 'label' string")
+                    } else if (label !is String) {
                         error("$path: button.label must be a string, got ${describe(label)}; wrap it with String(...)")
-                    }
-                    if (hasIcon) {
-                        if (icon !is String) error("$path: button.icon must be an icon name string, got ${describe(icon)}")
-                        else iconName(icon, "$path: button icon")
-                    }
-                    if (!hasLabel && !hasIcon) {
-                        error("$path: button needs a 'label', an 'icon', or both")
                     }
                     color(node, "bg", path)
                     color(node, "color", path)
@@ -412,14 +373,6 @@ object TreeValidator {
             if (v == JSONObject.NULL) return
             colorError(v)?.let { error("$path.$key: $it") }
         }
-
-        private fun iconName(name: String, where: String) {
-            if (name in WIDGET_ICON_NAMES) return
-            val suggestions = suggestIcons(name)
-            val hint = if (suggestions.isEmpty()) "pick a name from the icon list"
-            else "did you mean ${suggestions.joinToString(", ") { "'$it'" }}?"
-            error("$where '$name' is not available; $hint")
-        }
     }
 
     /** Null when [value] is a token or hex colour, otherwise the reason it is not. */
@@ -434,22 +387,6 @@ object TreeValidator {
         val token = WIDGET_COLOR_TOKENS.firstOrNull { it.equals(value, ignoreCase = true) }
         if (token != null) return "colour '$value' is not valid; tokens are case sensitive, use '$token'"
         return "colour '$value' is not valid; use a token ($tokens) or hex #RRGGBB / #AARRGGBB"
-    }
-
-    /** Up to three icon names close to [name]: known synonyms first, then by edit distance. */
-    fun suggestIcons(name: String): List<String> {
-        val key = name.lowercase().trim().replace('_', '-').replace(' ', '-')
-        if (key in WIDGET_ICON_NAMES) return listOf(key)
-        val out = LinkedHashSet<String>()
-        ICON_HINTS[key]?.let { out.add(it) }
-        ICON_HINTS[key.removeSuffix("s")]?.let { out.add(it) }
-        WIDGET_ICON_NAMES.filter { key.length >= 3 && (it.contains(key) || key.contains(it)) }.forEach { out.add(it) }
-        WIDGET_ICON_NAMES
-            .map { it to levenshtein(key, it) }
-            .filter { (candidate, d) -> d <= maxOf(2, candidate.length / 3) }
-            .sortedBy { it.second }
-            .forEach { out.add(it.first) }
-        return out.take(3)
     }
 
     private fun unknownTypeMessage(type: String): String {

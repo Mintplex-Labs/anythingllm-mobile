@@ -29,16 +29,15 @@ class UiFitTest {
               {"type":"text","value":"$name","size":14,"weight":"medium","color":"muted"},
               {"type":"text","value":"0","size":40,"weight":"bold"},
               {"type":"text","value":"Games: 0 | Sets: 0","size":12,"color":"muted"},
-              {"type":"button","icon":"plus","label":"+ Point","actionId":"$id"}
+              {"type":"button","label":"+ Point","actionId":"$id"}
             ]}
         """
         parse(
             """
             {"type":"vstack","gap":12,"children":[
               {"type":"hstack","gap":6,"align":"center","children":[
-                {"type":"icon","name":"tennis-ball","size":18,"color":"accent"},
                 {"type":"text","value":"TENNIS SCORE","size":14,"weight":"bold","color":"muted"},
-                {"type":"button","icon":"trash","actionId":"reset","bg":"transparent","color":"muted"}
+                {"type":"button","label":"Reset","actionId":"reset","bg":"transparent","color":"muted"}
               ]},
               {"type":"hstack","gap":16,"children":[${column("Player 1", "p1")}, ${column("Player 2", "p2")}]}
             ]}
@@ -75,7 +74,7 @@ class UiFitTest {
     fun nestedRowSpreadsWhenItsChildrenAskForLeftoverWidth() {
         fun spreads(json: String) = UiLayout.spreads(UiTree.node(org.json.JSONObject(json))!!)
         val spacer = """{"type":"spacer","fill":true}"""
-        val header = """{"type":"hstack","children":[{"type":"text","value":"Score"},$spacer,{"type":"icon","name":"trash"}]}"""
+        val header = """{"type":"hstack","children":[{"type":"text","value":"Score"},$spacer,{"type":"text","value":"x"}]}"""
         org.junit.Assert.assertTrue(spreads(header))
         org.junit.Assert.assertTrue(spreads("""{"type":"vstack","children":[$header]}"""))
         org.junit.Assert.assertTrue(spreads("""{"type":"hstack","children":[{"type":"vstack","fill":true,"children":[]}]}"""))
@@ -110,15 +109,11 @@ class UiFitTest {
     }
 
     @Test
-    fun tennisAtTwoByTwoFitsJustAboveTheFloor() {
+    fun tennisAtTwoByTwoShrinksToFit() {
         val fitted = fit(tennis, 195f, 208f)
-        assertTrue("factor ${fitted.factor}", fitted.factor >= UiFit.MIN_FACTOR && fitted.factor < 0.8f)
+        assertTrue("factor ${fitted.factor}", fitted.factor >= UiFit.MIN_FACTOR && fitted.factor < 1f)
         assertFalse(fitted.clipped)
         assertDrawnInside(fitted, 195f, 208f)
-        // It fits because the second player's caption wraps; only that text takes two lines.
-        val measure = UiMeasure(1f, NOW)
-        measure.root(withPadding(fitted.root, fitted.rootPadding), 195f * UiFit.MARGIN)
-        assertEquals(1, measure.lineCounts.count { it > 1 })
     }
 
     @Test
@@ -218,7 +213,7 @@ class UiFitTest {
         val tree = parse(
             """{"type":"vstack","gap":10,"padding":20,"children":[
                 {"type":"hstack","gap":8,"padding":6,"radius":10,"children":[
-                  {"type":"icon","name":"star","size":20},
+                  {"type":"spacer","size":20},
                   {"type":"spacer","size":10},
                   {"type":"progress","value":0.5},
                   {"type":"button","label":"Go","actionId":"go","radius":12}
@@ -234,7 +229,7 @@ class UiFitTest {
         assertEquals(4, row.gap)
         assertEquals(3, row.padding)
         assertEquals(5, row.radius)
-        assertEquals(10, (row.children[0] as UiNode.Icon).size)
+        assertEquals(10, (row.children[0] as UiNode.Spacer).size)
         assertEquals(5, (row.children[1] as UiNode.Spacer).size)
         assertEquals(0.5f, (row.children[2] as UiNode.Progress).scale)
         val button = row.children[3] as UiNode.Button
@@ -292,8 +287,8 @@ class UiFitTest {
         // Weighted children get equal shares, so the row needs two of the wider one.
         val row = parse(
             """{"type":"hstack","children":[
-                {"type":"vstack","fill":true,"children":[{"type":"icon","name":"star","size":100}]},
-                {"type":"vstack","fill":true,"children":[{"type":"icon","name":"star","size":20}]}
+                {"type":"vstack","fill":true,"children":[{"type":"canvas","width":100,"height":100,"frames":[[["fr",0,0,10,10]]]}]},
+                {"type":"vstack","fill":true,"children":[{"type":"canvas","width":20,"height":20,"frames":[[["fr",0,0,10,10]]]}]}
             ]}""",
         )
         assertEquals(200f, m.measure(row, 400f, UiAxis.NONE).width, 0.001f)

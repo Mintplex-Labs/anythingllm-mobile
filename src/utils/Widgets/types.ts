@@ -34,85 +34,6 @@ export type WidgetColorToken = (typeof WIDGET_COLOR_TOKENS)[number];
 /** A colour token, or a hex string: #RRGGBB or #AARRGGBB. */
 export type WidgetColor = WidgetColorToken | string;
 
-/** Icon names a widget may use. Phosphor regular, kebab-case. Native bundles one vector each. */
-export const WIDGET_ICON_NAMES = [
-    'airplane',
-    'airplane-takeoff',
-    'airplane-landing',
-    'arrow-up',
-    'arrow-down',
-    'arrow-left',
-    'arrow-right',
-    'arrows-clockwise',
-    'plus',
-    'minus',
-    'x',
-    'check',
-    'check-circle',
-    'warning',
-    'info',
-    'clock',
-    'timer',
-    'calendar',
-    'bell',
-    'heart',
-    'star',
-    'fire',
-    'lightning',
-    'barbell',
-    'person-simple-run',
-    'bicycle',
-    'tennis-ball',
-    'trophy',
-    'target',
-    'sun',
-    'moon',
-    'cloud',
-    'cloud-rain',
-    'snowflake',
-    'thermometer',
-    'drop',
-    'wind',
-    'map-pin',
-    'globe',
-    'house',
-    'car',
-    'train',
-    'currency-dollar',
-    'chart-line-up',
-    'chart-bar',
-    'trend-up',
-    'trend-down',
-    'wallet',
-    'shopping-cart',
-    'envelope',
-    'chat-circle',
-    'phone',
-    'play',
-    'pause',
-    'stop',
-    'skip-forward',
-    'skip-back',
-    'music-note',
-    'list',
-    'note',
-    'pencil',
-    'trash',
-    'gear',
-    'lock',
-    'battery-full',
-    'wifi-high',
-    'coffee',
-    'fork-knife',
-    'pill',
-    'bed',
-    'book-open',
-    'code',
-    'link',
-    'eye',
-] as const;
-export type WidgetIconName = (typeof WIDGET_ICON_NAMES)[number];
-
 type Align = 'start' | 'center' | 'end';
 
 /**
@@ -160,12 +81,10 @@ export type WidgetNode =
           maxLines?: number;
           align?: Align;
       })
-    | (TapProps & { type: 'icon'; name: WidgetIconName; size?: number; color?: WidgetColor })
     | { type: 'progress'; value: number; color?: WidgetColor; trackColor?: WidgetColor }
     | (TapProps & {
           type: 'button';
-          label?: string;
-          icon?: WidgetIconName;
+          label: string;
           bg?: WidgetColor;
           color?: WidgetColor;
           radius?: number;
@@ -215,7 +134,6 @@ export const WIDGET_NODE_TYPES = [
     'list',
     'spacer',
     'text',
-    'icon',
     'progress',
     'button',
     'timer',

@@ -22,9 +22,6 @@ class WidgetSpecSyncTest {
     }
 
     @Test
-    fun iconNames() = assertEquals(constArray("WIDGET_ICON_NAMES"), WIDGET_ICON_NAMES)
-
-    @Test
     fun colorTokens() = assertEquals(constArray("WIDGET_COLOR_TOKENS"), WIDGET_COLOR_TOKENS)
 
     @Test

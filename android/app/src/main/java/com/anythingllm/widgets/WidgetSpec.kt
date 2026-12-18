@@ -69,23 +69,7 @@ val WIDGET_COLOR_TOKENS: List<String> = listOf(
 
 /** `WIDGET_NODE_TYPES` in types.ts. */
 val WIDGET_NODE_TYPES: List<String> = listOf(
-    "vstack", "hstack", "zstack", "list", "spacer", "text", "icon", "progress", "button", "timer", "canvas",
-)
-
-/** `WIDGET_ICON_NAMES` in types.ts. */
-val WIDGET_ICON_NAMES: List<String> = listOf(
-    "airplane", "airplane-takeoff", "airplane-landing",
-    "arrow-up", "arrow-down", "arrow-left", "arrow-right", "arrows-clockwise",
-    "plus", "minus", "x", "check", "check-circle", "warning", "info",
-    "clock", "timer", "calendar", "bell", "heart", "star", "fire", "lightning",
-    "barbell", "person-simple-run", "bicycle", "tennis-ball", "trophy", "target",
-    "sun", "moon", "cloud", "cloud-rain", "snowflake", "thermometer", "drop", "wind",
-    "map-pin", "globe", "house", "car", "train",
-    "currency-dollar", "chart-line-up", "chart-bar", "trend-up", "trend-down", "wallet", "shopping-cart",
-    "envelope", "chat-circle", "phone",
-    "play", "pause", "stop", "skip-forward", "skip-back", "music-note",
-    "list", "note", "pencil", "trash", "gear", "lock", "battery-full", "wifi-high",
-    "coffee", "fork-knife", "pill", "bed", "book-open", "code", "link", "eye",
+    "vstack", "hstack", "zstack", "list", "spacer", "text", "progress", "button", "timer", "canvas",
 )
 
 /** `WIDGETS_CHANGED_EVENT` and `WIDGETS_OPEN_EVENT` in types.ts. */

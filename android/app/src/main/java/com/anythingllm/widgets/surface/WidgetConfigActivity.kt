@@ -4,6 +4,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -16,14 +17,12 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
-import androidx.annotation.ColorRes
-import androidx.annotation.DrawableRes
+import androidx.annotation.ColorInt
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.anythingllm.R
@@ -52,6 +51,22 @@ class WidgetConfigActivity : ComponentActivity() {
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var title: TextView
     private lateinit var body: LinearLayout
+    private val palette by lazy {
+        SheetColors((resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
+    }
+
+    /** The Quick Actions card colours (src/quickContext), light or dark with the system. */
+    private class SheetColors(night: Boolean) {
+        @ColorInt val card = if (night) 0xFF1B1B1E.toInt() else 0xFFFFFFFF.toInt()
+        @ColorInt val text = if (night) 0xFFFFFFFF.toInt() else 0xFF0E0F0F.toInt()
+        /** Text on a [text] coloured fill (the primary button). */
+        @ColorInt val onText = if (night) 0xFF0E0F0F.toInt() else 0xFFFFFFFF.toInt()
+        @ColorInt val muted = if (night) 0xFF9F9FA0.toInt() else 0xFF6F6F71.toInt()
+        @ColorInt val row = if (night) 0x0DFFFFFF else 0x0D000000
+        @ColorInt val ripple = if (night) 0x1FFFFFFF else 0x1F000000
+        /** Dimmed home screen behind the sheet. */
+        @ColorInt val scrim = 0x8C000000.toInt()
+    }
 
     private data class Choice(val id: String, val name: String, val description: String?, val defaultSize: WidgetSize)
 
@@ -104,12 +119,12 @@ class WidgetConfigActivity : ComponentActivity() {
     private fun showAssigned(widgetId: String, name: String) {
         title.text = name
         body.removeAllViews()
-        body.addView(actionRow(R.drawable.ic_widget_arrows_clockwise, getString(R.string.widget_config_reload)) { reload(widgetId) })
-        body.addView(actionRow(R.drawable.ic_widget_pencil, getString(R.string.widget_config_edit)) {
+        body.addView(actionRow(getString(R.string.widget_config_reload)) { reload(widgetId) })
+        body.addView(actionRow(getString(R.string.widget_config_edit)) {
             WidgetOpenActivity.open(this, widgetId)
             finish()
         })
-        body.addView(actionRow(R.drawable.ic_widget_list, getString(R.string.widget_config_change)) { showChoices() })
+        body.addView(actionRow(getString(R.string.widget_config_change)) { showChoices() })
     }
 
     private fun showChoices() {
@@ -145,7 +160,7 @@ class WidgetConfigActivity : ComponentActivity() {
 
     private fun showEmpty() {
         title.setText(R.string.widget_config_empty_title)
-        body.addView(text(getString(R.string.widget_config_empty_body), 14f, R.color.widget_sheet_muted).apply {
+        body.addView(text(getString(R.string.widget_config_empty_body), 14f, palette.muted).apply {
             setPadding(0, 0, 0, dp(16))
         })
         body.addView(TextView(this).apply {
@@ -153,8 +168,8 @@ class WidgetConfigActivity : ComponentActivity() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             typeface = MEDIUM
             gravity = Gravity.CENTER
-            setTextColor(color(R.color.widget_sheet_on_primary))
-            background = pill(color(R.color.widget_sheet_primary), radius = dp(999).toFloat())
+            setTextColor(palette.onText)
+            background = pill(palette.text, radius = dp(999).toFloat())
             setPadding(dp(20), dp(12), dp(20), dp(12))
             setOnClickListener {
                 WidgetOpenActivity.openApp(this@WidgetConfigActivity)
@@ -204,7 +219,7 @@ class WidgetConfigActivity : ComponentActivity() {
     // ---------------------------------------------------------------- views
 
     private fun buildSheet(): View {
-        title = text("", 18f, R.color.widget_sheet_text).apply {
+        title = text("", 18f, palette.text).apply {
             typeface = MEDIUM
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
@@ -225,7 +240,7 @@ class WidgetConfigActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             isClickable = true // taps on the sheet must not reach the scrim behind it
             background = GradientDrawable().apply {
-                setColor(color(R.color.widget_sheet_card))
+                setColor(palette.card)
                 val r = dp(30).toFloat()
                 cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
             }
@@ -241,7 +256,7 @@ class WidgetConfigActivity : ComponentActivity() {
         card.setPadding(base, base, base, dp(16))
         val maxWidth = dp(SHEET_MAX_WIDTH_DP)
         return FrameLayout(this).apply {
-            setBackgroundColor(color(R.color.widget_sheet_scrim))
+            setBackgroundColor(palette.scrim)
             contentDescription = getString(R.string.widget_config_close)
             setOnClickListener { finish() }
             val width = if (resources.displayMetrics.widthPixels > maxWidth) maxWidth else ViewGroup.LayoutParams.MATCH_PARENT
@@ -252,17 +267,13 @@ class WidgetConfigActivity : ComponentActivity() {
     private fun choiceRow(choice: Choice, onClick: () -> Unit): View = row(onClick).apply {
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text(choice.name, 16f, R.color.widget_sheet_text).apply { singleLine() })
-            choice.description?.let { addView(text(it, 14f, R.color.widget_sheet_muted).apply { singleLine() }) }
+            addView(text(choice.name, 16f, palette.text).apply { singleLine() })
+            choice.description?.let { addView(text(it, 14f, palette.muted).apply { singleLine() }) }
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
 
-    private fun actionRow(@DrawableRes icon: Int, label: String, onClick: () -> Unit): View = row(onClick).apply {
-        addView(ImageView(context).apply {
-            setImageResource(icon)
-            imageTintList = ColorStateList.valueOf(color(R.color.widget_sheet_text))
-        }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })
-        addView(text(label, 16f, R.color.widget_sheet_text).apply { singleLine() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    private fun actionRow(label: String, onClick: () -> Unit): View = row(onClick).apply {
+        addView(text(label, 16f, palette.text).apply { singleLine() }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
 
     private fun progressRow(label: String?): View = LinearLayout(this).apply {
@@ -271,9 +282,9 @@ class WidgetConfigActivity : ComponentActivity() {
         setPadding(dp(14), dp(12), dp(14), dp(12))
         addView(ProgressBar(context).apply {
             isIndeterminate = true
-            indeterminateTintList = ColorStateList.valueOf(color(R.color.widget_sheet_muted))
+            indeterminateTintList = ColorStateList.valueOf(palette.muted)
         }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { if (label != null) marginEnd = dp(12) })
-        if (label != null) addView(text(label, 16f, R.color.widget_sheet_text).apply { singleLine() })
+        if (label != null) addView(text(label, 16f, palette.text).apply { singleLine() })
     }
 
     /** A tappable row in the style of the Quick Actions card's toggles. */
@@ -282,8 +293,8 @@ class WidgetConfigActivity : ComponentActivity() {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(14), dp(12), dp(14), dp(12))
         background = RippleDrawable(
-            ColorStateList.valueOf(color(R.color.widget_sheet_ripple)),
-            pill(color(R.color.widget_sheet_row), radius = dp(16).toFloat()),
+            ColorStateList.valueOf(palette.ripple),
+            pill(palette.row, radius = dp(16).toFloat()),
             null,
         )
         setOnClickListener { onClick() }
@@ -292,10 +303,10 @@ class WidgetConfigActivity : ComponentActivity() {
         }
     }
 
-    private fun text(value: String, sizeSp: Float, @ColorRes colorRes: Int) = TextView(this).apply {
+    private fun text(value: String, sizeSp: Float, @ColorInt color: Int) = TextView(this).apply {
         text = value
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-        setTextColor(color(colorRes))
+        setTextColor(color)
     }
 
     private fun TextView.singleLine() {
@@ -307,8 +318,6 @@ class WidgetConfigActivity : ComponentActivity() {
         setColor(fill)
         cornerRadius = radius
     }
-
-    private fun color(@ColorRes res: Int) = getColor(res)
 
     private fun Context.dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 

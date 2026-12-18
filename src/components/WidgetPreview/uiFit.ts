@@ -117,11 +117,8 @@ export class UiMeasure {
     /** Main-axis room assumed for a filling canvas or a progress bar in a row: they take what is left. */
     static readonly FILL_MIN_DP = 24;
     static readonly PROGRESS_HEIGHT_DP = 6;
-    static readonly BUTTON_PAD_LABEL_DP = 12;
-    static readonly BUTTON_PAD_ICON_DP = 8;
+    static readonly BUTTON_PAD_H_DP = 12;
     static readonly BUTTON_PAD_V_DP = 8;
-    static readonly BUTTON_ICON_DP = 18;
-    static readonly BUTTON_ICON_GAP_DP = 6;
     static readonly BUTTON_TEXT_SP = 14;
 
     /** Lines each text took in the last `root` call, in measuring order. */
@@ -162,8 +159,6 @@ export class UiMeasure {
                 return { width: parent === 'column' ? 0 : node.size, height: parent === 'row' ? 0 : node.size };
             case 'text':
                 return this.text(node.value, node.size * this.fontScale, node.weight, node.mono, node.maxLines, availW);
-            case 'icon':
-                return { width: node.size, height: node.size };
             case 'progress':
                 // In a row the bar takes the leftover width; elsewhere it spans its column.
                 return { width: parent === 'row' ? UiMeasure.FILL_MIN_DP : 0, height: UiMeasure.PROGRESS_HEIGHT_DP * node.scale };
@@ -240,14 +235,9 @@ export class UiMeasure {
 
     private button(node: UiButton): UiSize {
         const s = node.scale;
-        const padH = (node.label ? UiMeasure.BUTTON_PAD_LABEL_DP : UiMeasure.BUTTON_PAD_ICON_DP) * s;
-        const padV = UiMeasure.BUTTON_PAD_V_DP * s;
-        const icon = node.icon ? UiMeasure.BUTTON_ICON_DP * s : 0;
-        const spacing = node.icon && node.label ? UiMeasure.BUTTON_ICON_GAP_DP * s : 0;
         const labelSize = UiMeasure.BUTTON_TEXT_SP * s * this.fontScale;
-        const labelW = node.label ? UiTextMetrics.width(node.label, labelSize, 'medium', false) : 0;
-        const labelH = node.label ? UiTextMetrics.height(1, labelSize) : 0;
-        return { width: 2 * padH + icon + spacing + labelW, height: 2 * padV + Math.max(icon, labelH) };
+        const labelW = UiTextMetrics.width(node.label, labelSize, 'medium', false);
+        return { width: 2 * UiMeasure.BUTTON_PAD_H_DP * s + labelW, height: 2 * UiMeasure.BUTTON_PAD_V_DP * s + UiTextMetrics.height(1, labelSize) };
     }
 }
 
@@ -346,7 +336,6 @@ export const UiFit = {
             case 'list':
                 return { ...node, children: node.children.map((child) => UiFit.scale(child, f)), gap: scaled(node.gap, f) };
             case 'spacer':
-            case 'icon':
                 return { ...node, size: scaled(node.size, f) };
             case 'text':
             case 'timer':

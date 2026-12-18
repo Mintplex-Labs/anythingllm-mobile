@@ -157,7 +157,6 @@ dependencies {
     // Home screen widgets: scripts run in the WebView-provided V8 sandbox process, drawn with Glance
     implementation "androidx.javascriptengine:javascriptengine:1.1.1"
     implementation "androidx.glance:glance-appwidget:1.2.0"
-    implementation "androidx.glance:glance-material3:1.2.0"
 
     // For events from home screen widgets, which run without JS (WidgetTelemetry.kt). Same version as @react-native-firebase.
     def firebaseBom = new groovy.json.JsonSlurper().parse(file("../../node_modules/@react-native-firebase/app/package.json")).sdkVersions.android.firebase

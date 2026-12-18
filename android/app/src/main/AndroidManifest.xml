@@ -3,7 +3,7 @@
 
     <!--
       androidx.javascriptengine declares minSdk 26. The app still installs on 24 and 25: the library is only
-      reached from the home screen widgets, which need Android 14 (see widgets/ and res/values-v34/bools.xml).
+      reached from the home screen widgets, which need Android 14 (see widgets/ and res/values-v34/widget_bools.xml).
     -->
     <uses-sdk tools:overrideLibrary="androidx.javascriptengine" />
 

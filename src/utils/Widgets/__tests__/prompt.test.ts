@@ -9,7 +9,6 @@ import {
 } from '../prompt';
 import {
   WIDGET_COLOR_TOKENS,
-  WIDGET_ICON_NAMES,
   WIDGET_LIMITS,
   WIDGET_NODE_TYPES,
   WIDGET_SIZE_DP,
@@ -22,7 +21,6 @@ const PROPERTIES = new Set<string>(CANVAS_PROPERTIES);
 const SIZE_MEMBERS = new Set<string>(CANVAS_SIZE_MEMBERS);
 const GRADIENT_METHODS = new Set<string>(CANVAS_GRADIENT_METHODS);
 const NODE_TYPES = new Set<string>(WIDGET_NODE_TYPES);
-const ICONS = new Set<string>(WIDGET_ICON_NAMES);
 const TOKENS = new Set<string>(WIDGET_COLOR_TOKENS);
 const NODE_COLOR_PROPS = ['bg', 'color', 'trackColor'];
 const SIZES = Object.keys(WIDGET_SIZE_DP) as WidgetSize[];
@@ -102,8 +100,6 @@ function checkTree(root: any) {
     for (const prop of NODE_COLOR_PROPS) {
       if (node[prop] !== undefined && !(TOKENS.has(node[prop]) || /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(node[prop]))) throw new Error(`${path}.${prop}: bad colour ${node[prop]}`);
     }
-    if (node.type === 'icon' && !ICONS.has(node.name)) throw new Error(`${path}: unknown icon ${node.name}`);
-    if (node.type === 'button' && node.icon !== undefined && !ICONS.has(node.icon)) throw new Error(`${path}: unknown icon ${node.icon}`);
     if (node.type === 'canvas') {
       canvases += 1;
       expect(typeof node.draw).toBe('function');
@@ -146,9 +142,8 @@ function checkTree(root: any) {
 }
 
 describe('WIDGET_AUTHORING_GUIDE', () => {
-  it('lists every node type, icon and supported canvas member', () => {
+  it('lists every node type and supported canvas member', () => {
     for (const type of WIDGET_NODE_TYPES) expect(WIDGET_AUTHORING_GUIDE).toContain(`${type}`);
-    for (const icon of WIDGET_ICON_NAMES) expect(WIDGET_AUTHORING_GUIDE).toContain(icon);
     for (const member of [...CANVAS_METHODS, ...CANVAS_PROPERTIES, ...CANVAS_GRADIENT_METHODS]) expect(WIDGET_AUTHORING_GUIDE).toContain(member);
   });
 

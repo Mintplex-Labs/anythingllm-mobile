@@ -1,4 +1,4 @@
-import { WIDGET_COLOR_TOKENS, WIDGET_ICON_NAMES, WIDGET_LIMITS, WIDGET_NODE_TYPES, WIDGET_SIZE_DP } from './types';
+import { WIDGET_COLOR_TOKENS, WIDGET_LIMITS, WIDGET_NODE_TYPES, WIDGET_SIZE_DP } from './types';
 
 const L = WIDGET_LIMITS;
 const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
@@ -48,7 +48,7 @@ function render(ctx) {
   var art = { type: 'canvas', width: w, height: w + 20,
     animate: s.spin ? { durationMs: 1000, fps: 15 } : undefined, // only right after a flip
     draw(g, t) { coin(g, t, side); } };
-  var flip = { type: 'button', icon: 'arrows-clockwise', label: 'Flip', actionId: 'flip' };
+  var flip = { type: 'button', label: 'Flip', actionId: 'flip' };
   if (b === 'small') return { type: 'vstack', padding: 12, gap: 6, align: 'center', children: [art, flip] };
   return { type: b === 'large' ? 'vstack' : 'hstack', padding: 16, gap: 14, align: 'center', children: [art,
     { type: 'vstack', gap: 6, align: 'center', children: [
@@ -69,7 +69,7 @@ function load(ctx) {
 function render(ctx) {
   var r = ctx.data.usage, u = r && r.ok && r.json, b = ctx.size.bucket;
   if (!u || !(u.used >= 0 && u.limit > 0)) return { type: 'vstack', gap: 6, align: 'center', children: [
-    { type: 'icon', name: 'warning', color: 'warning' },
+    { type: 'text', value: '!', size: 20, weight: 'bold', color: 'warning' },
     { type: 'text', value: r && r.error === 'secret_missing' ? 'Add your API key in the app' : 'Usage unavailable',
       color: 'muted', align: 'center', maxLines: 2 }] };
   var frac = Math.min(1, u.used / u.limit), d = b === 'large' ? 150 : 110, W = ctx.size.widthDp, H = ctx.size.heightDp;
@@ -134,7 +134,7 @@ ${CHAIN_EXAMPLE}
 Secrets: never put a key in code or ask for one in chat. Declare { name, label, host } in secrets (name like WEATHER_KEY) and write {{secret:NAME}} in the url, a header value or the body; the host fills it in only for requests to that host. The user enters the value in the app; you never see it.
 
 ## Taps
-Give url (http/https, opens the browser) or actionId + payload (runs onAction) to any stack, text, icon, button or canvas to make it tappable, so a whole row can be a link: { type: 'hstack', url: story.url, children: [...] }. Nothing else reacts to taps, and the host adds no buttons of its own. When items have web pages, link them.
+Give url (http/https, opens the browser) or actionId + payload (runs onAction) to any stack, text, button or canvas to make it tappable, so a whole row can be a link: { type: 'hstack', url: story.url, children: [...] }. Nothing else reacts to taps, and the host adds no buttons of its own. When items have web pages, link them.
 
 ## Nodes: { type, ...props }, only these ${WIDGET_NODE_TYPES.length} types
 - vstack/hstack: children (required), gap, align ("start"|"center"|"end", cross-axis), padding, bg, radius, fill (equal share of leftover space along the parent's axis). On the root stack only: backdrop, a canvas node drawn edge to edge behind everything (width: ctx.size.widthDp, height: ctx.size.heightDp, no animate).
@@ -142,15 +142,14 @@ Give url (http/https, opens the browser) or actionId + payload (runs onAction) t
 - list: children, gap. Scrolls. Only as the root or a direct child of the root stack.
 - spacer: size or fill: true.
 - text: value (required string), size (default 14), weight ("normal"|"medium"|"bold"), mono, color, maxLines, align.
-- icon: name (required), size (default 20), color.
 - progress: value 0..1 (required), color, trackColor. A flat bar.
-- button: actionId or url (required), label and/or icon, payload, bg (default accent), color (default onAccent), radius (default 12).
+- button: actionId or url and label (required), payload, bg (default accent), color (default onAccent), radius (default 12).
 - timer: mode "up"|"down", at (epoch ms), running, pausedMs (shown as m:ss when not running), size, color. Ticks natively every second.
 - canvas: width, height (required, dp, max ${L.canvasMaxDp}), draw(g, t) (required), animate, fill (scale to the space given, keeping aspect). See Drawing.
 
 Colours: a token or "#RRGGBB"/"#AARRGGBB". Tokens follow the user's theme and dark mode; hex does not. ${WIDGET_COLOR_TOKENS.join(', ')}. surface = background (default), onSurface = main text (default), muted = secondary text, accent = primary, onAccent = text on accent, good/warning/critical = status.
 
-Icons (only these): ${WIDGET_ICON_NAMES.join(', ')}.
+There are no icons or images: draw a glyph on a canvas, or use a character in a text or button label.
 
 Limits: depth ${L.treeDepth}, ${L.treeNodes} nodes, ${L.childrenPerStack} children per stack, ${L.listItems} list items, code ${kb(L.codeBytes)}, state ${kb(L.stateBytes)}, ${L.hostsPerWidget} hosts, ${L.secretsPerWidget} secrets.
 
@@ -164,7 +163,7 @@ All frames are drawn up front, so draw must be pure and fast: no timers, request
 Per tree: ${L.canvasPerTree} canvases, one animated; ${L.canvasFrames} frames (durationMs / 1000 * fps); ${L.canvasOpsPerFrame} drawing calls per frame.
 
 ## Design
-Give every widget its own look, taken from its subject. The lazy default is a plain surface card with an icon, a bold title and a Refresh button on top, and rows of grey text under it: do not produce that. Decide these first, differently each time:
+Give every widget its own look, taken from its subject. The lazy default is a plain surface card with a bold title and a Refresh button on top, and rows of grey text under it: do not produce that. Decide these first, differently each time:
 - Background: a backdrop scene or gradient (a court with its lines, a sky that follows the hour, paper grain, a departures board), a solid signature colour, or plain surface when the content is the picture.
 - Palette: 2-3 colours that belong to the subject.
 - Voice: one giant number, a mono ticker, an editorial headline, a dense numbered list, a dial.

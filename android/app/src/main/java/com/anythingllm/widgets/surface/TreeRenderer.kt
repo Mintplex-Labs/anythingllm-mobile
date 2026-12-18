@@ -6,11 +6,8 @@ import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.Image
-import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.Action
 import androidx.glance.action.actionParametersOf
@@ -106,7 +103,6 @@ class TreeRenderer(
             )
             is UiNode.Gap -> Spacer(if (parent == UiAxis.ROW) GlanceModifier.width(node.size.dp) else GlanceModifier.height(node.size.dp))
             is UiNode.Text -> TextNode(node, outer, parent)
-            is UiNode.Icon -> IconNode(node, outer)
             is UiNode.Progress -> ProgressNode(node, outer, parent)
             is UiNode.Button -> ButtonNode(node, outer)
             is UiNode.Timer -> TimerNode(node, outer)
@@ -258,17 +254,6 @@ class TreeRenderer(
     }
 
     @Composable
-    private fun IconNode(node: UiNode.Icon, outer: GlanceModifier) {
-        val res = WidgetIcons.resource(node.name) ?: return
-        Image(
-            provider = ImageProvider(res),
-            contentDescription = null,
-            modifier = outer.size(node.size.dp).tappable(node.tap),
-            colorFilter = ColorFilter.tint(WidgetColors.resolve(node.color, GlanceTheme.colors.onSurface)),
-        )
-    }
-
-    @Composable
     private fun ProgressNode(node: UiNode.Progress, outer: GlanceModifier, parent: UiAxis) {
         val context = LocalContext.current
         val track = node.trackColor?.let { WidgetColors.resolve(it, TRANSPARENT) }
@@ -288,26 +273,13 @@ class TreeRenderer(
         val color = WidgetColors.resolve(node.color, GlanceTheme.colors.onPrimary)
         // Metrics shared with the size estimate (UiMeasure), times the fit factor.
         val s = node.scale
-        val padH = if (node.label != null) UiMeasure.BUTTON_PAD_LABEL_DP else UiMeasure.BUTTON_PAD_ICON_DP
         var modifier = outer
             .background(WidgetColors.resolve(node.bg, GlanceTheme.colors.primary))
             .cornerRadius(node.radius.dp)
-            .padding(horizontal = (padH * s).dp, vertical = (UiMeasure.BUTTON_PAD_V_DP * s).dp)
+            .padding(horizontal = (UiMeasure.BUTTON_PAD_H_DP * s).dp, vertical = (UiMeasure.BUTTON_PAD_V_DP * s).dp)
         modifier = modifier.tappable(node.tap)
         Row(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
-            val icon = WidgetIcons.resource(node.icon)
-            if (icon != null) {
-                Image(
-                    provider = ImageProvider(icon),
-                    contentDescription = if (node.label == null) node.icon else null,
-                    modifier = GlanceModifier.size((UiMeasure.BUTTON_ICON_DP * s).dp),
-                    colorFilter = ColorFilter.tint(color),
-                )
-            }
-            if (icon != null && node.label != null) Spacer(GlanceModifier.width((UiMeasure.BUTTON_ICON_GAP_DP * s).dp))
-            if (node.label != null) {
-                Text(node.label, style = TextStyle(color = color, fontSize = (UiMeasure.BUTTON_TEXT_SP * s).sp, fontWeight = FontWeight.Medium), maxLines = 1)
-            }
+            Text(node.label, style = TextStyle(color = color, fontSize = (UiMeasure.BUTTON_TEXT_SP * s).sp, fontWeight = FontWeight.Medium), maxLines = 1)
         }
     }
 

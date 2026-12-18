@@ -4,7 +4,7 @@
  * (android/app/src/main/java/com/anythingllm/widgets/surface/), which the home screen uses; names
  * and rules match it one for one, so change both together. No React imports.
  */
-import { WIDGET_ICON_NAMES, WIDGET_LIMITS, type WidgetCanvasNode, type WidgetIconName, type WidgetNode } from '@/utils/Widgets/types';
+import { WIDGET_LIMITS, type WidgetCanvasNode, type WidgetNode } from '@/utils/Widgets/types';
 
 export type UiAlign = 'start' | 'center' | 'end';
 /** Which way the parent lays out a node, for the choices that depend on it. */
@@ -43,18 +43,16 @@ export interface UiText {
     tap: UiTap | null;
 }
 export type UiWeight = 'normal' | 'medium' | 'bold';
-export interface UiIcon { type: 'icon'; name: WidgetIconName; size: number; color: unknown; tap: UiTap | null }
 /** `scale` multiplies the bar's fixed thickness; set only by UiFit. */
 export interface UiProgress { type: 'progress'; value: number; color: unknown; trackColor: unknown; scale: number }
 export interface UiButton {
     type: 'button';
-    label: string | null;
-    icon: WidgetIconName | null;
+    label: string;
     tap: UiTap;
     bg: unknown;
     color: unknown;
     radius: number;
-    /** Multiplies the button's built-in padding, icon and label sizes; set only by UiFit. */
+    /** Multiplies the button's built-in padding and label sizes; set only by UiFit. */
     scale: number;
 }
 export interface UiTimer {
@@ -77,16 +75,13 @@ export interface UiCanvas {
     /** The node as the script returned it: the same object at every scale, which is what is rasterised. */
     source: WidgetCanvasNode;
 }
-export type UiNode = UiStack | UiList | UiSpacer | UiText | UiIcon | UiProgress | UiButton | UiTimer | UiCanvas;
+export type UiNode = UiStack | UiList | UiSpacer | UiText | UiProgress | UiButton | UiTimer | UiCanvas;
 
 export const UiDefaults = {
     TEXT_SIZE: 14,
-    ICON_SIZE: 20,
     BUTTON_RADIUS: 12,
     ROOT_PADDING: 12,
 } as const;
-
-const ICONS = new Set<unknown>(WIDGET_ICON_NAMES);
 
 const number = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 const coerceIn = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -164,22 +159,16 @@ function node(o: WidgetNode): UiNode | null {
                 tap: tap(o),
             };
         }
-        case 'icon': {
-            if (!ICONS.has(o.name)) return null;
-            return { type: 'icon', name: o.name, size: coerceIn(Math.trunc(number(o.size) ?? UiDefaults.ICON_SIZE), 1, 400), color: o.color, tap: tap(o) };
-        }
         case 'progress':
             return { type: 'progress', value: coerceIn(number(o.value) ?? 0, 0, 1), color: o.color, trackColor: o.trackColor, scale: 1 };
         case 'button': {
             const onTap = tap(o);
             const label = filledString(o.label);
-            const icon = o.icon && ICONS.has(o.icon) ? o.icon : null;
-            if (!onTap || (!label && !icon)) return null;
+            if (!onTap || !label) return null;
             const radius = number(o.radius);
             return {
                 type: 'button',
                 label,
-                icon,
                 tap: onTap,
                 bg: o.bg,
                 color: o.color,

@@ -1,7 +1,6 @@
 package com.anythingllm.widgets.surface
 
 import android.util.Log
-import com.anythingllm.widgets.WIDGET_ICON_NAMES
 import com.anythingllm.widgets.WidgetLimits
 import com.anythingllm.widgets.canvas.CanvasCommand
 import com.anythingllm.widgets.canvas.CanvasCommands
@@ -63,19 +62,16 @@ sealed class UiNode {
         enum class Weight { NORMAL, MEDIUM, BOLD }
     }
 
-    data class Icon(val name: String, val size: Int, val color: String?, val tap: UiTap? = null) : UiNode()
-
     /** [scale] multiplies the bar's fixed thickness; set only by [UiFit]. */
     data class Progress(val value: Float, val color: String?, val trackColor: String?, val scale: Float = 1f) : UiNode()
 
     data class Button(
-        val label: String?,
-        val icon: String?,
+        val label: String,
         val tap: UiTap,
         val bg: String?,
         val color: String?,
         val radius: Int,
-        /** Multiplies the button's built-in padding, icon and label sizes; set only by [UiFit]. */
+        /** Multiplies the button's built-in padding and label sizes; set only by [UiFit]. */
         val scale: Float = 1f,
     ) : UiNode()
 
@@ -138,14 +134,12 @@ data class UiTap(val actionId: String?, val payloadJson: String?, val url: Strin
 /** Defaults from the contract's "Layout tree" section, shared with the in-app preview. */
 object UiDefaults {
     const val TEXT_SIZE = 14f
-    const val ICON_SIZE = 20
     const val BUTTON_RADIUS = 12
     const val ROOT_PADDING = 12
 }
 
 object UiTree {
     private const val TAG = "WidgetUiTree"
-    private val ICONS = WIDGET_ICON_NAMES.toSet()
 
     /** Parses saved tree JSON. Null when the root itself cannot be read. */
     fun parse(json: String?): UiNode? {
@@ -166,7 +160,6 @@ object UiTree {
             "list" -> UiNode.ListNode(children(o), dp(o, "gap"))
             "spacer" -> UiNode.Spacer(dp(o, "size"), o.optBoolean("fill", false))
             "text" -> text(o)
-            "icon" -> icon(o)
             "progress" -> UiNode.Progress(
                 (number(o, "value") ?: 0.0).toFloat().coerceIn(0f, 1f),
                 color(o, "color"),
@@ -224,17 +217,10 @@ object UiTree {
         )
     }
 
-    private fun icon(o: JSONObject): UiNode? {
-        val name = o.optString("name").takeIf { it in ICONS } ?: return null
-        return UiNode.Icon(name, number(o, "size")?.toInt()?.coerceIn(1, 400) ?: UiDefaults.ICON_SIZE, color(o, "color"), tap(o))
-    }
-
     private fun button(o: JSONObject): UiNode? {
         val tap = tap(o) ?: return null
-        val label = (o.opt("label") as? String)?.takeIf { it.isNotEmpty() }
-        val icon = (o.opt("icon") as? String)?.takeIf { it in ICONS }
-        if (label == null && icon == null) return null
-        return UiNode.Button(label, icon, tap, color(o, "bg"), color(o, "color"), number(o, "radius")?.toInt()?.coerceAtLeast(0) ?: UiDefaults.BUTTON_RADIUS)
+        val label = (o.opt("label") as? String)?.takeIf { it.isNotEmpty() } ?: return null
+        return UiNode.Button(label, tap, color(o, "bg"), color(o, "color"), number(o, "radius")?.toInt()?.coerceAtLeast(0) ?: UiDefaults.BUTTON_RADIUS)
     }
 
     private fun canvas(o: JSONObject): UiNode.Canvas? {

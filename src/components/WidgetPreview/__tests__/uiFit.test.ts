@@ -34,7 +34,7 @@ describe('UiTree', () => {
             align: 'sideways',
             children: [
                 { type: 'text', value: 7, size: 900 },
-                { type: 'icon', name: 'not-an-icon' },
+                { type: 'icon', name: 'star' },
                 { type: 'button', actionId: 'go' },
                 { type: 'mystery' },
                 null,
@@ -56,7 +56,7 @@ describe('UiFit.scale', () => {
         const tree = parse({
             type: 'vstack', gap: 10, padding: 20, children: [
                 { type: 'hstack', gap: 8, padding: 6, radius: 10, children: [
-                    { type: 'icon', name: 'star', size: 20 },
+                    { type: 'spacer', size: 20 },
                     { type: 'spacer', size: 1 },
                     { type: 'progress', value: 0.5 },
                     { type: 'button', label: 'Go', actionId: 'go', radius: 12 },
@@ -89,8 +89,8 @@ describe('UiMeasure', () => {
     });
 
     it('gives weighted children of a row equal shares', () => {
-        const icon = (size: number) => ({ type: 'vstack', fill: true, children: [{ type: 'icon', name: 'star', size }] });
-        expect(new UiMeasure(1, NOW).measure(parse({ type: 'hstack', children: [icon(100), icon(20)] }), 400, 'none').width).toBe(200);
+        const column = (size: number) => ({ type: 'vstack', fill: true, children: [{ type: 'canvas', width: size, height: size, frames: [[['fr', 0, 0, 10, 10]]] }] });
+        expect(new UiMeasure(1, NOW).measure(parse({ type: 'hstack', children: [column(100), column(20)] }), 400, 'none').width).toBe(200);
     });
 });
 
@@ -105,7 +105,7 @@ describe('UiLayout', () => {
 
     it('gives a nested row the full width when its children ask for leftover width', () => {
         const spacer = { type: 'spacer', fill: true };
-        const header = { type: 'hstack', children: [{ type: 'text', value: 'Score' }, spacer, { type: 'icon', name: 'trash' }] };
+        const header = { type: 'hstack', children: [{ type: 'text', value: 'Score' }, spacer, { type: 'text', value: 'x' }] };
         const spreads = (json: object) => UiLayout.spreads(parse(json));
         expect(spreads(header)).toBe(true);
         expect(spreads({ type: 'vstack', children: [header] })).toBe(true);

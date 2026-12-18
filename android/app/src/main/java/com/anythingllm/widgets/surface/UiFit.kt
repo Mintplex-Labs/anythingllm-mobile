@@ -186,7 +186,6 @@ class UiMeasure(private val fontScale: Float, private val nowMs: Long) {
         }
         is UiNode.Gap -> if (parent == UiAxis.ROW) UiSize(node.size.toFloat(), 0f) else UiSize(0f, node.size.toFloat())
         is UiNode.Text -> text(node.value, node.size * fontScale, node.weight, node.mono, node.maxLines, availW)
-        is UiNode.Icon -> UiSize(node.size.toFloat(), node.size.toFloat())
         is UiNode.Progress -> {
             val h = PROGRESS_HEIGHT_DP * node.scale
             // In a row the bar takes the leftover width; elsewhere it spans its column.
@@ -267,17 +266,12 @@ class UiMeasure(private val fontScale: Float, private val nowMs: Long) {
         return UiSize(min(natural, wrap), UiTextMetrics.height(shown, sizeDp))
     }
 
-    /** The same metrics [TreeRenderer] draws a button with: padding, 18 dp icon, 6 dp gap, 14 sp label. */
+    /** The same metrics [TreeRenderer] draws a button with: padding and a 14 sp label. */
     private fun button(node: UiNode.Button): UiSize {
         val s = node.scale
-        val padH = (if (node.label != null) BUTTON_PAD_LABEL_DP else BUTTON_PAD_ICON_DP) * s
-        val padV = BUTTON_PAD_V_DP * s
-        val icon = if (node.icon != null) BUTTON_ICON_DP * s else 0f
-        val spacing = if (node.icon != null && node.label != null) BUTTON_ICON_GAP_DP * s else 0f
         val labelSize = BUTTON_TEXT_SP * s * fontScale
-        val labelW = node.label?.let { UiTextMetrics.width(it, labelSize, UiNode.Text.Weight.MEDIUM, false) } ?: 0f
-        val labelH = if (node.label != null) UiTextMetrics.height(1, labelSize) else 0f
-        return UiSize(2 * padH + icon + spacing + labelW, 2 * padV + max(icon, labelH))
+        val labelW = UiTextMetrics.width(node.label, labelSize, UiNode.Text.Weight.MEDIUM, false)
+        return UiSize(2 * BUTTON_PAD_H_DP * s + labelW, 2 * BUTTON_PAD_V_DP * s + UiTextMetrics.height(1, labelSize))
     }
 
     companion object {
@@ -285,11 +279,8 @@ class UiMeasure(private val fontScale: Float, private val nowMs: Long) {
         const val FILL_MIN_DP = 24f
 
         const val PROGRESS_HEIGHT_DP = 6f
-        const val BUTTON_PAD_LABEL_DP = 12f
-        const val BUTTON_PAD_ICON_DP = 8f
+        const val BUTTON_PAD_H_DP = 12f
         const val BUTTON_PAD_V_DP = 8f
-        const val BUTTON_ICON_DP = 18f
-        const val BUTTON_ICON_GAP_DP = 6f
         const val BUTTON_TEXT_SP = 14f
     }
 }
@@ -413,7 +404,6 @@ object UiFit {
         is UiNode.ListNode -> node.copy(children = node.children.map { scale(it, f) }, gap = scaled(node.gap, f))
         is UiNode.Spacer -> node.copy(size = scaled(node.size, f))
         is UiNode.Text -> node.copy(size = node.size * f)
-        is UiNode.Icon -> node.copy(size = scaled(node.size, f))
         is UiNode.Progress -> node.copy(scale = node.scale * f)
         is UiNode.Button -> node.copy(radius = scaled(node.radius, f), scale = node.scale * f)
         is UiNode.Timer -> node.copy(size = node.size * f)

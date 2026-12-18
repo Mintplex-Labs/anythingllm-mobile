@@ -1,6 +1,5 @@
 package com.anythingllm.widgets.surface
 
-import com.anythingllm.widgets.WIDGET_ICON_NAMES
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -10,13 +9,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WidgetSurfaceTest {
-
-    @Test
-    fun everyIconNameHasADrawable() {
-        val missing = WIDGET_ICON_NAMES.filter { WidgetIcons.resource(it) == null }
-        assertEquals("icons without a drawable: $missing", emptyList<String>(), missing)
-        assertEquals(WIDGET_ICON_NAMES.toSet(), WidgetIcons.byName.keys)
-    }
 
     private fun text(i: Int) = JSONObject().put("type", "text").put("value", "item $i")
 
@@ -73,7 +65,7 @@ class WidgetSurfaceTest {
             "children",
             JSONArray()
                 .put(JSONObject().put("type", "div"))
-                .put(JSONObject().put("type", "icon").put("name", "not-an-icon"))
+                .put(JSONObject().put("type", "icon").put("name", "star"))
                 .put(JSONObject().put("type", "button").put("actionId", "go"))
                 .put(JSONObject().put("type", "button").put("actionId", "go").put("label", "Go").put("payload", JSONObject().put("n", 1)))
                 .put(text(1)),
@@ -90,8 +82,6 @@ class WidgetSurfaceTest {
         val t = UiTree.node(text(0)) as UiNode.Text
         assertEquals(14f, t.size)
         assertNull(t.color)
-        val icon = UiTree.node(JSONObject().put("type", "icon").put("name", "star")) as UiNode.Icon
-        assertEquals(20, icon.size)
         val progress = UiTree.node(JSONObject().put("type", "progress").put("value", 3)) as UiNode.Progress
         assertEquals(1f, progress.value)
     }

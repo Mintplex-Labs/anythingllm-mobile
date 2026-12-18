@@ -19,12 +19,11 @@ class TreeValidatorTest {
         val tree = """
             { "type": "vstack", "gap": 4, "align": "center", "padding": 8, "bg": "surface", "radius": 12, "children": [
               { "type": "hstack", "fill": true, "children": [
-                { "type": "icon", "name": "star", "color": "#FF112233" },
                 { "type": "spacer", "fill": true },
                 { "type": "text", "value": "x", "size": 12, "weight": "bold", "mono": true, "maxLines": 2, "align": "end", "color": "muted" }
               ]},
               { "type": "zstack", "children": [ { "type": "progress", "value": 0.5, "color": "accent", "trackColor": "#112233" } ] },
-              { "type": "button", "label": "Go", "icon": "play", "actionId": "go", "payload": { "n": 1 } },
+              { "type": "button", "label": "Go", "actionId": "go", "payload": { "n": 1 }, "color": "#FF112233" },
               { "type": "timer", "mode": "down", "at": 1700000000000, "running": false, "pausedMs": 1000 },
               { "type": "list", "gap": 2, "children": [ { "type": "text", "value": "row" } ] }
             ]}
@@ -96,12 +95,10 @@ class TreeValidatorTest {
     }
 
     @Test
-    fun iconSuggestions() {
-        val e = firstError("""{ "type": "icon", "name": "settings" }""")
-        assertTrue(e, e.contains("'settings' is not available; did you mean 'gear'"))
-        assertTrue(firstError("""{ "type": "icon", "name": "arrow-rigth" }""").contains("'arrow-right'"))
-        assertTrue(firstError("""{ "type": "button", "icon": "home", "actionId": "a" }""").contains("'house'"))
-        assertEquals("house", TreeValidator.suggestIcons("home").first())
+    fun iconsAreNotANodeType() {
+        val e = firstError("""{ "type": "icon", "name": "star" }""")
+        assertTrue(e, e.contains("node type 'icon' is not supported; use canvas"))
+        assertTrue(firstError("""{ "type": "button", "icon": "house", "actionId": "a" }""").contains("button needs a 'label' string"))
     }
 
     @Test
@@ -122,11 +119,11 @@ class TreeValidatorTest {
     fun requiredProps() {
         assertTrue(firstError("""{ "type": "text" }""").contains("text needs a 'value' string"))
         assertTrue(firstError("""{ "type": "text", "value": 3 }""").contains("wrap it with String(...)"))
-        assertTrue(firstError("""{ "type": "button", "actionId": "a" }""").contains("needs a 'label', an 'icon', or both"))
+        assertTrue(firstError("""{ "type": "button", "actionId": "a" }""").contains("button needs a 'label' string"))
         assertTrue(firstError("""{ "type": "button", "label": "x" }""").contains("needs an 'actionId'"))
         assertTrue(firstError("""{ "type": "text", "value": "x", "url": "javascript:alert(1)" }""").contains("text.url must be a full web address"))
         assertTrue(firstError("""{ "type": "vstack", "children": [{ "type": "vstack", "children": [], "backdrop": { "type": "canvas" } }] }""").contains("only works on the root"))
-        assertTrue(firstError("""{ "type": "vstack", "children": [], "backdrop": { "type": "icon", "name": "star" } }""").contains("must be a canvas node"))
+        assertTrue(firstError("""{ "type": "vstack", "children": [], "backdrop": { "type": "text", "value": "x" } }""").contains("must be a canvas node"))
         assertTrue(TreeValidator.validateJson("""{ "type": "hstack", "url": "https://example.com/a?b=1", "children": [{ "type": "button", "label": "x", "url": "http://x.com" }] }""").ok)
         assertTrue(firstError("""{ "type": "progress" }""").contains("progress.value must be a number"))
         assertTrue(firstError("""{ "type": "timer", "mode": "up", "at": 1 }""").contains("'running'"))

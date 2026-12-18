@@ -5,7 +5,6 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import usePalette, { useIsLightMode } from '@/hooks/usePalette';
 import { WIDGET_SIZE_DP, type WidgetAction, type WidgetCanvasNode, type WidgetNode, type WidgetSize } from '@/utils/Widgets/types';
 import { resolveWidgetColor, widgetTokenColors, type WidgetTokenColors } from './colors';
-import { widgetIcon } from './icons';
 import { CanvasNode } from './canvas';
 import { Watermark, watermarkReserve } from './watermark';
 import { UiFit, UiMeasure, type FittedTree } from './uiFit';
@@ -337,17 +336,6 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
                     {node.value}
                 </Text>
             );
-        case 'icon': {
-            const IconComponent = widgetIcon(node.name);
-            if (!IconComponent) return null;
-            const onPress = pressFor(node.tap, ctx);
-            const Container = onPress ? TouchableOpacity : View;
-            return (
-                <Container key={key} onPress={onPress} activeOpacity={0.7} style={[{ width: node.size, height: node.size, overflow: 'hidden' }, style]}>
-                    <IconComponent size={node.size} color={resolveWidgetColor(node.color, tokens, tokens.onSurface)} />
-                </Container>
-            );
-        }
         case 'progress': {
             const height = UiMeasure.PROGRESS_HEIGHT_DP * node.scale;
             const color = resolveWidgetColor(node.color, tokens, tokens.accent);
@@ -363,7 +351,6 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
             );
         }
         case 'button': {
-            const IconComponent = node.icon ? widgetIcon(node.icon) : null;
             const color = resolveWidgetColor(node.color, tokens, tokens.onAccent);
             const onPress = pressFor(node.tap, ctx);
             const s = node.scale;
@@ -374,22 +361,20 @@ function renderNode(node: UiNode, key: string, slot: Slot, ctx: RenderContext, l
                     disabled={!onPress}
                     onPress={onPress}
                     accessibilityRole="button"
-                    accessibilityLabel={node.label ?? node.icon ?? undefined}
+                    accessibilityLabel={node.label}
                     style={[
                         {
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            gap: UiMeasure.BUTTON_ICON_GAP_DP * s,
-                            paddingHorizontal: (node.label ? UiMeasure.BUTTON_PAD_LABEL_DP : UiMeasure.BUTTON_PAD_ICON_DP) * s,
+                            paddingHorizontal: UiMeasure.BUTTON_PAD_H_DP * s,
                             paddingVertical: UiMeasure.BUTTON_PAD_V_DP * s,
                             borderRadius: node.radius,
                             backgroundColor: resolveWidgetColor(node.bg, tokens, tokens.accent),
                         },
                         style,
                     ]}>
-                    {IconComponent && <IconComponent size={UiMeasure.BUTTON_ICON_DP * s} color={color} />}
-                    {node.label && <Text numberOfLines={1} style={{ color, fontSize: UiMeasure.BUTTON_TEXT_SP * s, fontWeight: '500', flexShrink: 1 }}>{node.label}</Text>}
+                    <Text numberOfLines={1} style={{ color, fontSize: UiMeasure.BUTTON_TEXT_SP * s, fontWeight: '500', flexShrink: 1 }}>{node.label}</Text>
                 </TouchableOpacity>
             );
         }

@@ -392,8 +392,8 @@ export default class OnDeviceProvider extends BaseOpenAILikeProvider {
     }
 
     let availableTools = await ToolsManager.injectAvailableTools();
-    const lastUserMessage = [...formattedMessages].reverse().find(m => m.role === 'user');
-    const userPrompt = typeof lastUserMessage?.content === 'string' ? lastUserMessage.content : '';
+    // User prompt only, no memories/RAG context
+    const userPrompt = String(messages[messages.length - 1]?.prompt ?? '');
     availableTools = await ToolsManager.rerankTools(
         availableTools, userPrompt, 'on-device',
         (status) => onStream('report_status', status),

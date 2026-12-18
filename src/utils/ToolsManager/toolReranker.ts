@@ -38,11 +38,12 @@ type RerankerOptions = {
 };
 
 const LLAMA_POOLING_TYPE_RANK = 'rank' as const;
+const LEGACY_MODEL_DIRECTORY = `${RNFS.DocumentDirectoryPath}/models/gguf/sinjab/ms-marco-MiniLM-L6-v2-Q8_0-GGUF`;
 
 /**
  * Intelligent tool selection via cross-encoder reranking.
  *
- * Loads a small GGUF cross-encoder model (ms-marco-MiniLM-L6-v2, ~20 MB)
+ * Loads a small GGUF cross-encoder model (jina-reranker-v1-tiny-en, ~37 MB)
  * into llama.rn, scores each tool definition against the user prompt, and
  * returns the top-N most relevant tools. The model is loaded on demand and
  * released immediately after scoring to preserve device memory.
@@ -51,6 +52,7 @@ export default class ToolReranker {
     static instance: ToolReranker;
 
     private modelPath = resolveDestinationPathFromGGUFUrl(RERANKER_MODEL.tag);
+    private downloading: Promise<boolean> | null = null;
 
     constructor() {
         if (ToolReranker.instance) return ToolReranker.instance;
@@ -69,10 +71,29 @@ export default class ToolReranker {
     }
 
     /**
+     * Delete the ms-marco-MiniLM-L6-v2 model that older versions downloaded.
+     */
+    async removeLegacyModel(): Promise<void> {
+        try {
+            if (await RNFS.exists(LEGACY_MODEL_DIRECTORY)) await RNFS.unlink(LEGACY_MODEL_DIRECTORY);
+        } catch (error) {
+            this.log('Failed to remove legacy reranker model', error);
+        }
+    }
+
+    /**
      * Download the reranker model. Returns true on success.
      * If the user is on cellular, prompts for confirmation before downloading.
+     * Calls made while a download is running share it: two downloads would write the same `.part` file.
      */
-    async downloadModel(options?: { silent?: boolean }): Promise<boolean> {
+    downloadModel(options?: { silent?: boolean }): Promise<boolean> {
+        if (!this.downloading) {
+            this.downloading = this.runDownload(options).finally(() => { this.downloading = null; });
+        }
+        return this.downloading;
+    }
+
+    private async runDownload(options?: { silent?: boolean }): Promise<boolean> {
         try {
             if (await RNFS.exists(this.modelPath)) return true;
 

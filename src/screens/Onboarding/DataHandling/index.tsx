@@ -37,7 +37,7 @@ export default function DataHandling() {
       return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    // Pre-download the reranker model in the background (fire-and-forget, ~22.6 MB on WiFi)
+    // Pre-download the reranker model in the background (fire-and-forget, ~37 MB on WiFi)
     new ToolReranker().downloadModel({ silent: true }).catch(() => {});
 
     // Wait at least 3 seconds on this page just for the user to see the progress

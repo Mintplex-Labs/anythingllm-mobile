@@ -82,6 +82,15 @@ class Telemetry {
             /** A scheduled job was created (payload: tools count, notify) */
             SCHEDULED_JOB_CREATED: 'scheduled_job_created',
             SCHEDULED_JOB_RAN: 'scheduled_job_ran',
+            /** A home screen widget was built (payload: source chat|editor, usesApi) */
+            WIDGET_CREATED: 'widget_created',
+            /** A message was sent in a widget's own chat (payload: status completed|failed|stopped, usedWidgetTools, llmProvider) */
+            WIDGET_CHAT_SENT: 'widget_chat_sent',
+            /*
+             * Sent natively by WidgetTelemetry.kt, as the app may not be running:
+             *  widget_placed - a widget was added to the home screen (payload: size, source app|launcher)
+             *  widget_tapped - a button or link on a placed widget was tapped (payload: kind action|link)
+             */
             /** The user approved a reminder from chat (payload: kind alarm|timer|calendar) */
             REMINDER_SET: 'reminder_set',
             /** The user tapped the button on an open-in-app card (payload: kind) */

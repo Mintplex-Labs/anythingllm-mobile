@@ -16,6 +16,8 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        // Compose compiler for the Glance home screen widgets; must match kotlinVersion
+        classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$kotlinVersion")
         classpath("io.objectbox:objectbox-gradle-plugin:$objectboxVersion")
         // Add the Google Services plugin dependency
         // This is used exclusively for Firebase functionality

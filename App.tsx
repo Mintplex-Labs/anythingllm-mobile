@@ -29,6 +29,7 @@ import { purgeOrphanedFiles } from '@/utils/fs/cleanup';
 import { useScheduledJobsTicker } from '@/utils/ScheduledJobs/scheduler';
 import { useSharedContentNavigation } from '@/utils/SharedContent';
 import { useDeepLinkNavigation } from '@/utils/DeepLinks';
+import { useWidgetOpenNavigation } from '@/screens/Widgets/navigation';
 import HighlightsHost from '@/components/Highlights/HighlightsHost';
 import ErrorBoundary, { RootErrorFallback } from '@/components/ErrorBoundary';
 import { hydrateLanguage } from '@/i18n';
@@ -60,6 +61,8 @@ const App = observer(() => {
   useSharedContentNavigation();
   // anythingllm:// links, eg. Hugging Face "Use this model" opening the on-device model picker.
   useDeepLinkNavigation();
+  // Home screen widgets asking to open their edit page.
+  useWidgetOpenNavigation();
   // Runs due scheduled jobs while the app is open and keeps the background wake-up armed.
   useScheduledJobsTicker();
   const { initialRoute, isLoading } = useInitialRoute();
@@ -209,6 +212,14 @@ const App = observer(() => {
                           name={PATHS.scheduled_jobs}
                           component={gestureHandlerRootHOC(
                             Screens.ScheduledJobs,
+                          )}
+                          options={{ headerShown: false }}
+                        />
+
+                        <Drawer.Screen
+                          name={PATHS.widget_edit}
+                          component={gestureHandlerRootHOC(
+                            Screens.WidgetEdit,
                           )}
                           options={{ headerShown: false }}
                         />

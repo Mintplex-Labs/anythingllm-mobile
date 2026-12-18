@@ -1,6 +1,7 @@
 import Workspace from "@/database/models/Workspace";
 import WorkspaceChat from "@/database/models/WorkspaceChat";
 import WorkspaceThread from "@/database/models/WorkspaceThread";
+import { WIDGETS_WORKSPACE_SLUG } from "@/utils/Widgets/types";
 
 export type ChatRouteParams = { wsSlug: string; threadSlug: string };
 
@@ -14,7 +15,9 @@ function log(message: string, ...args: any[]) {
  * pointer so it can never point at something that was deleted.
  */
 async function lastChattedThread(): Promise<ChatRouteParams | null> {
-  const latestChat = await WorkspaceChat.latest();
+  // Widget edit threads hold real chats but belong to no workspace the user can open.
+  const widgetThreads = await WorkspaceThread.find([{ field: 'workspace_slug', value: WIDGETS_WORKSPACE_SLUG }]);
+  const latestChat = await WorkspaceChat.latest(widgetThreads.map((thread) => thread.slug));
   if (!latestChat?.workspaceThreadSlug) return null;
 
   const thread = await WorkspaceThread.first([{ field: 'slug', value: latestChat.workspaceThreadSlug }]);

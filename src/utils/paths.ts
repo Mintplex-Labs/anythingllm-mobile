@@ -10,6 +10,8 @@ export const PATHS = {
   workspace_settings: 'WorkspaceSettings',
   user_settings: 'UserSettings',
   scheduled_jobs: 'ScheduledJobs',
+  /** A widget's edit page. Params `{ widgetId?: string }`; no id opens a new widget. */
+  widget_edit: 'WidgetEdit',
   developer: {
     home: 'DevToolsMenu',
   },

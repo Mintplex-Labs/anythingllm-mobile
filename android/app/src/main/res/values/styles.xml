@@ -45,4 +45,10 @@
         <item name="android:taskCloseExitAnimation">@android:anim/fade_out</item>
     </style>
 
+    <!--
+      Widget configure sheet (WidgetConfigActivity): the same transparent window as the Quick Context card;
+      the activity draws its own scrim and bottom sheet over the home screen.
+    -->
+    <style name="WidgetConfigTheme" parent="QuickContextTheme" />
+
 </resources>

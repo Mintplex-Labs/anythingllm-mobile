@@ -1,4 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      androidx.javascriptengine declares minSdk 26. The app still installs on 24 and 25: the library is only
+      reached from the home screen widgets, which need Android 14 (see widgets/ and res/values-v34/widget_bools.xml).
+    -->
+    <uses-sdk tools:overrideLibrary="androidx.javascriptengine" />
 
     <!-- Allow app to check if any other app can handle URLs -->
     <queries>
@@ -240,6 +247,75 @@
         android:windowSoftInputMode="adjustNothing"
         android:excludeFromRecents="true"
         android:taskAffinity="${applicationId}.assistant"
+        android:exported="false" />
+
+      <!--
+        Home screen widgets: one Glance widget draws every widget made in chat; each placed copy's
+        widget and layout tree live in widgets.db. Android 14+ only (@bool/widgets_enabled), like the
+        script sandbox they need. Background refresh and button taps run as WorkManager work, which
+        needs nothing declared here. See widgets/surface/.
+        Three providers, one per starting size, because the pin API places a copy at its provider's
+        target cells (DynamicWidgetProviders). DynamicWidgetReceiver is Medium and keeps its name:
+        copies already on home screens are bound to it.
+      -->
+      <receiver
+        android:name=".widgets.surface.SmallWidgetReceiver"
+        android:label="@string/widget_provider_label_small"
+        android:enabled="@bool/widgets_enabled"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data android:name="android.appwidget.provider" android:resource="@xml/dynamic_widget_small_info" />
+      </receiver>
+      <receiver
+        android:name=".widgets.surface.DynamicWidgetReceiver"
+        android:label="@string/widget_provider_label_medium"
+        android:enabled="@bool/widgets_enabled"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data android:name="android.appwidget.provider" android:resource="@xml/dynamic_widget_info" />
+      </receiver>
+      <receiver
+        android:name=".widgets.surface.LargeWidgetReceiver"
+        android:label="@string/widget_provider_label_large"
+        android:enabled="@bool/widgets_enabled"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data android:name="android.appwidget.provider" android:resource="@xml/dynamic_widget_large_info" />
+      </receiver>
+      <!-- Pin confirmation from the launcher (AppWidgetSurface.requestPin); reached only through our PendingIntent -->
+      <receiver
+        android:name=".widgets.surface.WidgetPinReceiver"
+        android:exported="false" />
+      <!--
+        "Which widget goes here?" / reconfigure sheet over the home screen. Started by the launcher for a
+        result (exported for that), and by the widget's own cards. Its own task, so opening it from the home
+        screen does not bring the app forward underneath.
+      -->
+      <activity
+        android:name=".widgets.surface.WidgetConfigActivity"
+        android:theme="@style/WidgetConfigTheme"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:enabled="@bool/widgets_enabled"
+        android:excludeFromRecents="true"
+        android:taskAffinity=""
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+        </intent-filter>
+      </activity>
+      <!-- Invisible hop from a widget tap to the browser or the app's edit page -->
+      <activity
+        android:name=".widgets.surface.WidgetOpenActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:excludeFromRecents="true"
+        android:noHistory="true"
+        android:taskAffinity=""
         android:exported="false" />
 
       <uses-native-library android:name="libadsprpc.so" android:required="false" />

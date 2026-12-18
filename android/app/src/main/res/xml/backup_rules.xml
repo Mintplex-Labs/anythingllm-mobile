@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
+   Auto Backup rules for Android 11 and lower (Android 12+ reads data_extraction_rules.xml).
    See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- Home screen widgets: secret ciphertext cannot be decrypted on another device (the Keystore key
+         stays behind), and pinned copies are tied to this launcher's widget ids. -->
+    <exclude domain="database" path="widgets.db" />
+    <exclude domain="database" path="widgets.db-wal" />
+    <exclude domain="database" path="widgets.db-shm" />
 </full-backup-content>

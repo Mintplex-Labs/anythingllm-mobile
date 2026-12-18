@@ -6,6 +6,7 @@ import OnboardingDataHandling from "./Onboarding/DataHandling";
 import Home from "./Home";
 import UserSettings from "./UserSettings";
 import ScheduledJobs from "./ScheduledJobs";
+import WidgetEdit from "./Widgets/Edit";
 
 import WorkspaceChat from "./WorkspaceChat";
 import WorkspaceSettings from "./WorkspaceSettings";
@@ -25,6 +26,7 @@ export default {
 
   UserSettings,
   ScheduledJobs,
+  WidgetEdit,
   DevToolsMenu,
 
   // Connect and Sync

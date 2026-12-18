@@ -61,11 +61,14 @@ export default function MessageActionsSheet({ workspace, thread }: { workspace: 
   useEffect(() => {
     uiStore.emitter.addListener(uiStore.globalEvents.MESSAGE_ACTIONS_FOCUSED, (event: MessageActionsFocusEvent) => {
       if (!event?.chat?.uuid) return;
+      // This screen stays mounted under other screens that reuse the message rows (the widget
+      // edit thread), so only react to a long-press on one of this thread's own messages.
+      if (event.chat.workspaceThreadSlug !== thread.slug) return;
       setFocused(event);
       presentSheet(BOTTOM_SHEET_NAMES.MESSAGE_ACTIONS, true);
     });
     return () => uiStore.emitter.removeAllListeners(uiStore.globalEvents.MESSAGE_ACTIONS_FOCUSED);
-  }, [presentSheet]);
+  }, [presentSheet, thread.slug]);
 
   const dismiss = () => dismissSheet(BOTTOM_SHEET_NAMES.MESSAGE_ACTIONS);
 

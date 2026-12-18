@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wraps the frame flipper and holds copies of the last frame after it (see CanvasViews). Two
+     identical files, so consecutive plays have different layout ids and always inflate afresh. -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_canvas_outer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:autoStart="true"
+    android:flipInterval="1000" />

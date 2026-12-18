@@ -20,7 +20,9 @@ import {
   Wrench,
   type Icon,
   CircleHalf,
+  SquaresFour,
 } from 'phosphor-react-native';
+import { WidgetsNative, widgetsPlatformSupported } from '@/utils/Widgets/native';
 import { currentThemePreference } from '@/utils/themePreference';
 import { THEME_OPTIONS } from '../Appearance';
 import { useTranslation } from 'react-i18next';
@@ -150,6 +152,19 @@ export function MainView({ goToPage }: MainViewProps) {
     });
     return true;
   }
+  /**
+   * Widgets live in a native database, so wiping the chat tables alone would leave them behind
+   * pointing at edit threads that no longer exist.
+   */
+  async function removeAllWidgets() {
+    if (!widgetsPlatformSupported) return;
+    try {
+      const widgets = await WidgetsNative.list();
+      await Promise.all(widgets.map((widget) => WidgetsNative.remove(widget.id)));
+    } catch (error) {
+      console.log('Could not remove widgets during reset', error);
+    }
+  }
   async function resetAnythingLLM() {
     const confirm = await AwaitableAlert(
       t('settings.reset.title'),
@@ -165,6 +180,7 @@ export function MainView({ goToPage }: MainViewProps) {
       Document.deleteAll(true),
       Memory.deleteAll(),
       ScheduledJob.deleteAll(),
+      removeAllWidgets(),
       uninstallAllModels(),
       deleteAllAppFiles(),
     ]);
@@ -259,7 +275,7 @@ export function MainView({ goToPage }: MainViewProps) {
           </View>
 
           {/* System-level integrations (Android only for now) - each can be switched off on its own page */}
-          {(isQuickContextAvailable() || isAssistantAvailable()) && (
+          {(isQuickContextAvailable() || isAssistantAvailable() || widgetsPlatformSupported) && (
             <View className="w-full flex flex-col" style={{ gap: 12 }}>
               <Text style={{ color: palette.textSecondary }} className="text-sm uppercase">
                 {t('settings.special_tools.title')}
@@ -277,7 +293,7 @@ export function MainView({ goToPage }: MainViewProps) {
                     title={t('settings.special_tools.assistant')}
                     icon={<Sparkle size={18} color={palette.icon} />}
                     onPress={() => goToPage('assistant')}
-                    borderBottom={isQuickContextAvailable()}
+                    borderBottom={isQuickContextAvailable() || widgetsPlatformSupported}
 
                   />
                 )}
@@ -286,6 +302,14 @@ export function MainView({ goToPage }: MainViewProps) {
                     title={t('settings.special_tools.ask_with_anythingllm')}
                     icon={<TextAa size={18} color={palette.icon} />}
                     onPress={() => goToPage('special_tools')}
+                    borderBottom={widgetsPlatformSupported}
+                  />
+                )}
+                {widgetsPlatformSupported && (
+                  <SupportItem
+                    title={t('widgets.manager.title')}
+                    icon={<SquaresFour size={18} color={palette.icon} />}
+                    onPress={() => goToPage('widgets')}
                     borderBottom={false}
                   />
                 )}

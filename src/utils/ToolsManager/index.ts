@@ -12,6 +12,9 @@ import { truncateMiddle } from "../chat/contextCompaction";
 import { isOnDeviceProvider, toolSupportsProvider } from "./providerGuards";
 import i18n from "@/i18n";
 import { Platform } from "react-native";
+import WidgetTools from "@/utils/Widgets/tools";
+import { widgetsPlatformSupported } from "@/utils/Widgets/native";
+import { type WidgetSessionState } from "@/utils/Widgets/session";
 
 export { isOnDeviceProvider, isOnDeviceProviderName, toolSupportsProvider } from "./providerGuards";
 
@@ -107,6 +110,11 @@ export type ToolExecutionContext = {
      * consent before slow or costly work proceed as if approved instead of waiting for a tap.
      */
     autoApproveTools?: boolean;
+    /**
+     * Set only for a turn in a widget's edit thread: the thread and widget the widget tools act on.
+     * Carried per turn (not global) so a main-chat turn running at the same time is unaffected.
+     */
+    widgetSession?: WidgetSessionState;
 }
 
 type ToolCallLoopProps = {
@@ -165,7 +173,18 @@ class ToolsManager {
         ...(Platform.OS === 'android' ? [Tools.appConnections.setReminder] : []),
         // Opens other apps through Android intents
         ...(Platform.OS === 'android' ? [Tools.appConnections.openInApp] : []),
+        // Home screen widgets are drawn with Glance, which needs Android 14+
+        ...(widgetsPlatformSupported ? [WidgetTools.buildWidget] : []),
     ]
+
+    /**
+     * Tools that are registered but never user-configurable: they are not in the tools sheet or
+     * `getTools`, and a caller can only hand them to the model through `getToolsByIds`. Used by
+     * widget edit threads, whose tools only make sense inside that thread.
+     */
+    internalTools: ToolManagerTool[] = widgetsPlatformSupported
+        ? [WidgetTools.viewWidgetCode, WidgetTools.editWidgetCode, WidgetTools.updateWidgetSettings]
+        : []
 
     log = (text: string, ...args: any[]) => {
         console.log(`\x1b[35m[ToolsManager] ${text}\x1b[0m`, ...args);
@@ -206,17 +225,18 @@ class ToolsManager {
     }
 
     /**
-     * The configured tools with these ids, in catalog order. Unknown ids are ignored. Used by
-     * scheduled jobs, which store the tool ids the user picked for each job.
+     * The configured and internal tools with these ids, in catalog order. Unknown ids are ignored.
+     * Used by scheduled jobs, which store the tool ids the user picked for each job, and by widget
+     * edit threads, which get a fixed set.
      */
     getToolsByIds(ids: string[]): ToolManagerTool[] {
         const wanted = new Set(ids);
-        return this.configurableTools.filter(tool => wanted.has(tool.id));
+        return [...this.configurableTools, ...this.internalTools].filter(tool => wanted.has(tool.id));
     }
 
     /** The translated name of the tool behind a function name (eg: an approval request's `skillName`) - falls back to the function name */
     displayNameFor(functionName: string): string {
-        return this.configurableTools.find(tool => tool.definition.function.name === functionName)?.name ?? functionName;
+        return [...this.configurableTools, ...this.internalTools].find(tool => tool.definition.function.name === functionName)?.name ?? functionName;
     }
 
     /** Tools a scheduled job may be given - everything not flagged `hiddenFromScheduledJobs` */

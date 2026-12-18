@@ -10,7 +10,7 @@ import OpenAILite from "@/utils/openai";
 import VectorDB, { SemanticSearchResult } from "@/utils/VectorDB";
 import DocumentReranker from "@/utils/DocumentReranker";
 import { type IAgentAction } from "@/database/models/WorkspaceChat";
-import ToolsManager, { type ToolManagerTool } from "@/utils/ToolsManager";
+import ToolsManager, { type ToolExecutionContext, type ToolManagerTool } from "@/utils/ToolsManager";
 import { isAbortError, linkAbortSignal, throwIfAborted } from "@/utils/chat/abort";
 import MemoryManager, { type PromptMemories } from "@/utils/Memories";
 import Document from "@/database/models/Document";
@@ -633,6 +633,7 @@ export default abstract class BaseOpenAILikeProvider {
     onStream = (event: IStreamEvent, data: any) => { console.log('Debug: onStream - if you are seeing this you forgot to handle stream responses but got one.', event, data) },
     toolset,
     autoApproveTools = false,
+    toolContext = {},
   }: {
     messages: DynamicChatMessage[];
     streaming?: boolean;
@@ -647,6 +648,8 @@ export default abstract class BaseOpenAILikeProvider {
     toolset?: ToolManagerTool[];
     /** Unattended turn - tools that ask the user for consent proceed without waiting (scheduled jobs) */
     autoApproveTools?: boolean;
+    /** Extra per-turn context handed to every tool this turn runs (see `ToolExecutionContext`) */
+    toolContext?: Omit<ToolExecutionContext, 'signal' | 'autoApproveTools'>;
   }) {
     const { formattedMessages, citations } = await this.buildPrompt(messages, streaming ? (status) => onStream('report_status', status) : undefined);
     if (!streaming) {
@@ -696,7 +699,7 @@ export default abstract class BaseOpenAILikeProvider {
       mergeToolCallResults: false,
       signal: this.abortSignal,
       toolset,
-      executionContext: { autoApproveTools },
+      executionContext: { ...toolContext, autoApproveTools },
       maxToolCalls: Workspace.maxToolCallsFor(this.workspace, 'cloud'),
     });
 

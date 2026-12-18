@@ -8,6 +8,7 @@ import CitationsContainer from "./Citations";
 import ActionsContainer from "./Actions";
 import FileDownloadCards from "./FileDownloadCard";
 import ScheduledJobCreatedCards from "./ScheduledJobCreatedCard";
+import WidgetCreatedCards from "./WidgetCreatedCard";
 import ReminderCards from "./ReminderCard";
 import AppActionCards from "./AppActionCard";
 import { CalendarEventCards, EmailDraftCards, TextDraftCards } from "./DraftCards";
@@ -56,6 +57,7 @@ export default memo(function AssistantMessage({ chat, summarized = false }: {
             {!chat.isLoading && !summarized && <TokenLimitNotice metrics={response?.metrics} threadSlug={chat.workspaceThreadSlug} />}
             <FileDownloadCards actions={response?.actions} isLoading={chat.isLoading} />
             <ScheduledJobCreatedCards actions={response?.actions} isLoading={chat.isLoading} />
+            <WidgetCreatedCards actions={response?.actions} isLoading={chat.isLoading} />
             <ReminderCards actions={response?.actions} isLoading={chat.isLoading} />
             <AppActionCards actions={response?.actions} isLoading={chat.isLoading} />
             <TextDraftCards actions={response?.actions} isLoading={chat.isLoading} />

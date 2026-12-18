@@ -38,6 +38,7 @@ type RerankerOptions = {
 };
 
 const LLAMA_POOLING_TYPE_RANK = 'rank' as const;
+const LEGACY_MODEL_DIRECTORY = `${RNFS.DocumentDirectoryPath}/models/gguf/sinjab/ms-marco-MiniLM-L6-v2-Q8_0-GGUF`;
 
 /**
  * Intelligent tool selection via cross-encoder reranking.
@@ -66,6 +67,17 @@ export default class ToolReranker {
      */
     async isModelReady(): Promise<boolean> {
         return RNFS.exists(this.modelPath);
+    }
+
+    /**
+     * Delete the ms-marco-MiniLM-L6-v2 model that older versions downloaded.
+     */
+    private async removeLegacyModel(): Promise<void> {
+        try {
+            if (await RNFS.exists(LEGACY_MODEL_DIRECTORY)) await RNFS.unlink(LEGACY_MODEL_DIRECTORY);
+        } catch (error) {
+            this.log('Failed to remove legacy reranker model', error);
+        }
     }
 
     /**
@@ -142,6 +154,7 @@ export default class ToolReranker {
      * Returns the top-N tools sorted by relevance, or all tools on failure.
      */
     async rerank({ prompt, tools, topN, onStatus }: RerankerOptions): Promise<ToolDefinition[]> {
+        await this.removeLegacyModel();
         const effectiveTopN = topN;
         if (tools.length <= effectiveTopN) return tools;
 

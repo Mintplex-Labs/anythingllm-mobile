@@ -72,7 +72,7 @@ export default class ToolReranker {
     /**
      * Delete the ms-marco-MiniLM-L6-v2 model that older versions downloaded.
      */
-    private async removeLegacyModel(): Promise<void> {
+    async removeLegacyModel(): Promise<void> {
         try {
             if (await RNFS.exists(LEGACY_MODEL_DIRECTORY)) await RNFS.unlink(LEGACY_MODEL_DIRECTORY);
         } catch (error) {
@@ -154,7 +154,6 @@ export default class ToolReranker {
      * Returns the top-N tools sorted by relevance, or all tools on failure.
      */
     async rerank({ prompt, tools, topN, onStatus }: RerankerOptions): Promise<ToolDefinition[]> {
-        await this.removeLegacyModel();
         const effectiveTopN = topN;
         if (tools.length <= effectiveTopN) return tools;
 

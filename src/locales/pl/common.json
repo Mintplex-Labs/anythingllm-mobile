@@ -1671,6 +1671,10 @@
     "open_failed": "Nie można otworzyć udostępnionej zawartości"
   },
   "deep_links": {
-    "finish_onboarding": "Ukończ konfigurację AnythingLLM przed otwarciem linków do niego"
+    "finish_onboarding": "Ukończ konfigurację AnythingLLM przed otwarciem linków do niego",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

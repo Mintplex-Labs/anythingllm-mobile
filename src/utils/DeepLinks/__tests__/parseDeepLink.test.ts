@@ -2,7 +2,7 @@ jest.mock('@/store/UIStore', () => ({ __esModule: true, default: { session: new 
 jest.mock('@/utils/navigationRef', () => ({ resetToWhenReady: jest.fn() }));
 jest.mock('@/utils/Notification', () => ({ showToast: jest.fn() }));
 jest.mock('@/utils/Telemetry', () => ({ __esModule: true, default: { logEvent: jest.fn(), CUSTOM_EVENTS: { ACTIONS: {} } } }));
-jest.mock('react-native', () => ({ Linking: { addEventListener: jest.fn(), getInitialURL: jest.fn() } }));
+jest.mock('react-native', () => ({ Alert: { alert: jest.fn() }, Linking: { addEventListener: jest.fn(), getInitialURL: jest.fn() } }));
 
 import { parseDeepLink } from '@/utils/DeepLinks';
 
@@ -20,12 +20,26 @@ describe('parseDeepLink', () => {
       .toEqual({ action: 'pull-hf', repo: 'bartowski/x-GGUF', file: null });
   });
   test('triple slash form', () => {
-    expect(parseDeepLink('anythingllm:///pull-hf?repo=a/b')?.repo).toBe('a/b');
+    expect(parseDeepLink('anythingllm:///pull-hf?repo=a/b')).toMatchObject({ repo: 'a/b' });
   });
   test('rejects', () => {
     expect(parseDeepLink('anythingllm://pull-hf?repo=notarepo')).toBeNull();
     expect(parseDeepLink('anythingllm://other?repo=a/b')).toBeNull();
     expect(parseDeepLink('https://huggingface.co/a/b')).toBeNull();
     expect(parseDeepLink(null)).toBeNull();
+  });
+});
+
+describe('parseDeepLink connect', () => {
+  const address = 'http://192.168.1.20:3001/api/mobile?t=abc123';
+  test('wrapped pairing address', () => {
+    expect(parseDeepLink(`anythingllm://connect?url=${encodeURIComponent(address)}`)).toEqual({
+      action: 'connect',
+      connection: { connectionUrl: 'http://192.168.1.20:3001/api/mobile', registrationToken: 'abc123', host: '192.168.1.20:3001' },
+    });
+  });
+  test('malformed connect link is still recognised, with no connection', () => {
+    expect(parseDeepLink('anythingllm://connect?url=nope')).toEqual({ action: 'connect', connection: null });
+    expect(parseDeepLink('anythingllm://connect')).toEqual({ action: 'connect', connection: null });
   });
 });

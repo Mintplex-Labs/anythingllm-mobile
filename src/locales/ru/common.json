@@ -1671,6 +1671,10 @@
     "open_failed": "Не удалось открыть общее содержимое"
   },
   "deep_links": {
-    "finish_onboarding": "Завершите настройку AnythingLLM перед открытием ссылок на него"
+    "finish_onboarding": "Завершите настройку AnythingLLM перед открытием ссылок на него",
+    "connect_title": null,
+    "connect_message": null,
+    "connect_confirm": null,
+    "connect_invalid": null
   }
 }

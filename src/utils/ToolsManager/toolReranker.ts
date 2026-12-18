@@ -52,6 +52,7 @@ export default class ToolReranker {
     static instance: ToolReranker;
 
     private modelPath = resolveDestinationPathFromGGUFUrl(RERANKER_MODEL.tag);
+    private downloading: Promise<boolean> | null = null;
 
     constructor() {
         if (ToolReranker.instance) return ToolReranker.instance;
@@ -83,8 +84,16 @@ export default class ToolReranker {
     /**
      * Download the reranker model. Returns true on success.
      * If the user is on cellular, prompts for confirmation before downloading.
+     * Calls made while a download is running share it: two downloads would write the same `.part` file.
      */
-    async downloadModel(options?: { silent?: boolean }): Promise<boolean> {
+    downloadModel(options?: { silent?: boolean }): Promise<boolean> {
+        if (!this.downloading) {
+            this.downloading = this.runDownload(options).finally(() => { this.downloading = null; });
+        }
+        return this.downloading;
+    }
+
+    private async runDownload(options?: { silent?: boolean }): Promise<boolean> {
         try {
             if (await RNFS.exists(this.modelPath)) return true;
 

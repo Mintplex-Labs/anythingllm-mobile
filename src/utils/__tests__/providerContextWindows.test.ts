@@ -17,6 +17,7 @@ import OllamaProvider from '@/utils/AiProviders/OllamaProvider';
 import LMStudioProvider from '@/utils/AiProviders/LMStudioProvider';
 import LemonadeProvider from '@/utils/AiProviders/LemonadeProvider';
 import OpenRouterProvider from '@/utils/AiProviders/OpenRouterProvider';
+import TrustedRouterProvider from '@/utils/AiProviders/TrustedRouterProvider';
 import BedrockProvider from '@/utils/AiProviders/BedrockProvider';
 
 const fetchMock = jest.fn();
@@ -94,6 +95,29 @@ describe('provider context windows', () => {
     expect(await provider.contextWindow()).toBe(400000);
     expect(await provider.contextWindow()).toBe(400000);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('TrustedRouter reads its public model list without the API key', async () => {
+    const model = { id: 'vendor/some-model', name: 'Some Model', context_length: 200000 };
+    routes({
+      'https://api.trustedrouter.com/v1/models?output_modalities=text&view=compact': { data: [model] },
+    });
+    const provider = new TrustedRouterProvider({ provider: 'trustedrouter', config: { apiKey: 'sk-test', model: model.id } });
+    expect(await provider.availableModels()).toEqual([model]);
+    expect(await provider.contextWindow()).toBe(200000);
+    expect(await provider.contextWindow()).toBe(200000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain('sk-test');
+  });
+
+  it('TrustedRouter chats with the API key and the app name', async () => {
+    routes({ 'https://api.trustedrouter.com/v1/chat/completions': {} });
+    const provider = new TrustedRouterProvider({ provider: 'trustedrouter', config: { apiKey: 'sk-test', model: 'vendor/some-model' } });
+    await (provider as any).client.chat.completions.create({ model: provider.model, messages: [] });
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({
+      Authorization: 'Bearer sk-test',
+      'X-Title': 'AnythingLLM Mobile',
+    });
   });
 
   it('returns null when the server cannot be reached', async () => {

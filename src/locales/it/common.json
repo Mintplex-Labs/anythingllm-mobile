@@ -1159,6 +1159,7 @@
       "moonshotai": "Esegui i modelli Kimi di Moonshot AI.",
       "novita": "Affidabile, scalabile e conveniente per LLM da Novita AI",
       "togetherai": "Esegui modelli open source da Together AI.",
+      "trustedrouter": "Un'unica API per i modelli di molti provider, tramite gateway attestati e crittografati",
       "xai": "Esegui i potenti LLM di xAI come Grok e altri.",
       "litellm": "Esegui il proxy OpenAI compatibile di LiteLLM per vari LLM.",
       "localai": "Esegui LLM localmente sulla tua macchina.",

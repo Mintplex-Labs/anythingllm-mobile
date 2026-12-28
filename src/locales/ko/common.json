@@ -1075,6 +1075,7 @@
       "moonshotai": "Moonshot AI의 Kimi 모델을 실행합니다.",
       "novita": "Novita AI의 LLM을 위한 신뢰할 수 있고 확장 가능하며 비용 효율적입니다.",
       "togetherai": "Together AI에서 오픈 소스 모델을 실행합니다.",
+      "trustedrouter": "여러 제공자의 모델을 하나의 API로, 증명되고 암호화된 게이트웨이를 통해 제공",
       "xai": "xAI의 강력한 LLM(예: Grok 등)을 실행합니다.",
       "litellm": "다양한 LLM을 위한 LiteLLM의 OpenAI 호환 프록시를 실행합니다.",
       "localai": "자신의 머신에서 로컬로 LLM을 실행합니다.",

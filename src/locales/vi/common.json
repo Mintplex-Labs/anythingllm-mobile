@@ -1075,6 +1075,7 @@
       "moonshotai": "Chạy các mô hình Kimi của Moonshot AI.",
       "novita": "Đáng tin cậy, Có thể mở rộng và Hiệu quả về chi phí cho LLM từ Novita AI",
       "togetherai": "Chạy các mô hình nguồn mở từ Together AI.",
+      "trustedrouter": "Một API cho các mô hình từ nhiều nhà cung cấp, qua các cổng được chứng thực và mã hóa",
       "xai": "Chạy các LLM mạnh mẽ của xAI như Grok và hơn thế nữa.",
       "litellm": "Chạy proxy tương thích OpenAI của LiteLLM cho các LLM khác nhau.",
       "localai": "Chạy LLM cục bộ trên máy của bạn.",

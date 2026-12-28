@@ -1,3 +1,12 @@
 {
-   "signedContributors": []
+  "signedContributors": [
+    {
+      "name": "jperla",
+      "id": 3724,
+      "comment_id": 8155771586,
+      "created_at": "2026-12-28T15:49:29Z",
+      "repoId": 987171040,
+      "pullRequestNo": 210
+    }
+  ]
 }

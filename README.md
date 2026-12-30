@@ -41,7 +41,7 @@ Mobile devices, even the most cutting edge, are quite limited in models they can
 
 Just want private, offline chat? Download an SLM and you're done. Want more, like long-horizon research, document generation, or recurring background jobs? Point the app at on-premise compute or the cloud and keep going. Either way, your data is what makes your AI useful, and it never leaves your phone unless you decide it should.
 
-Basically imagine Openclaw or Heremes agent, but fully on-device first, with all the tools for true utility right out of the box, but no infrastructure to set-up or depend on.
+Basically imagine Openclaw or Hermes agent, but fully on-device first, with all the tools for true utility right out of the box, but no infrastructure to set-up or depend on.
 
 ### See it in action
 

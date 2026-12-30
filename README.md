@@ -153,6 +153,7 @@ Basically imagine Openclaw or Hermes agent, but fully on-device first, with all 
 | OpenAI | Cloud |
 | OpenRouter | Cloud |
 | Together AI | Cloud |
+| TrustedRouter | Cloud |
 | xAI | Cloud |
 | Any OpenAI-compatible API | Cloud/local |
 

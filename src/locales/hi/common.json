@@ -1117,6 +1117,7 @@
       "moonshotai": "Moonshot AI के Kimi मॉडल चलाएँ।",
       "novita": "Novita AI से LLMs के लिए विश्वसनीय, स्केलेबल और लागत प्रभावी",
       "togetherai": "Together AI से ओपन सोर्स मॉडल चलाएँ।",
+      "trustedrouter": "कई प्रदाताओं के मॉडल के लिए एक API, सत्यापित और एन्क्रिप्टेड गेटवे के माध्यम से",
       "xai": "xAI के शक्तिशाली LLMs जैसे Grok और अधिक चलाएँ।",
       "litellm": "विभिन्न LLMs के लिए LiteLLM के OpenAI संगत प्रॉक्सी चलाएँ।",
       "localai": "अपनी मशीन पर स्थानीय रूप से LLMs चलाएँ।",

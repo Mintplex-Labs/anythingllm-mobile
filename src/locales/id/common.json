@@ -1075,6 +1075,7 @@
       "moonshotai": "Jalankan model Kimi Moonshot AI.",
       "novita": "Dapat Diandalkan, Scalable, dan Hemat Biaya untuk LLM dari Novita AI",
       "togetherai": "Jalankan model open source dari Together AI.",
+      "trustedrouter": "Satu API untuk model dari banyak penyedia, melalui gateway yang teratestasi dan terenkripsi",
       "xai": "Jalankan LLM xAI yang kuat seperti Grok dan lainnya.",
       "litellm": "Jalankan proxy kompatibel OpenAI LiteLLM untuk berbagai LLM.",
       "localai": "Jalankan LLM secara lokal di mesin Anda sendiri.",

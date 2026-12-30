@@ -1075,6 +1075,7 @@
       "moonshotai": "运行 Moonshot AI 的 Kimi 模型。",
       "novita": "来自 Novita AI 的可靠、可扩展和经济高效的 LLM",
       "togetherai": "从 Together AI 运行开源模型。",
+      "trustedrouter": "通过经过证明的加密网关，用一个 API 使用众多提供商的模型",
       "xai": "运行 xAI 的强大 LLM，如 Grok 等。",
       "litellm": "运行 LiteLLM 的 OpenAI 兼容代理以用于各种 LLM。",
       "localai": "在您自己的机器上本地运行 LLM。",

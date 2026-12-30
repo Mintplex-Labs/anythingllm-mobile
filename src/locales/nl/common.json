@@ -1117,6 +1117,7 @@
       "moonshotai": "Voer Moonshot AI's Kimi-modellen uit.",
       "novita": "Betrouwbaar, schaalbaar en kosteneffectief voor LLM's van Novita AI",
       "togetherai": "Voer open source-modellen van Together AI uit.",
+      "trustedrouter": "Eén API voor modellen van veel leveranciers, via geattesteerde, versleutelde gateways",
       "xai": "Voer xAI's krachtige LLM's uit, zoals Grok en meer.",
       "litellm": "Voer LiteLLM's OpenAI-compatibele proxy voor verschillende LLM's uit.",
       "localai": "Voer LLM's lokaal uit op je eigen machine.",

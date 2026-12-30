@@ -18,6 +18,7 @@ import MiniMaxProvider from "./MiniMaxProvider";
 import MoonshotProvider from "./MoonshotProvider";
 import NovitaProvider from "./NovitaProvider";
 import TogetherAIProvider from "./TogetherAIProvider";
+import TrustedRouterProvider from "./TrustedRouterProvider";
 import XAIProvider from "./XAIProvider";
 
 export type LLMProvider = OpenAICompatible |
@@ -40,6 +41,7 @@ export type LLMProvider = OpenAICompatible |
   MoonshotProvider |
   NovitaProvider |
   TogetherAIProvider |
+  TrustedRouterProvider |
   XAIProvider;
 
 /**
@@ -74,6 +76,8 @@ function getLLM(provider: string, config: { [key: string]: any } = {}): LLMProvi
       return new NovitaProvider({ provider: 'novita', config: hosted });
     case 'togetherai':
       return new TogetherAIProvider({ provider: 'togetherai', config: hosted });
+    case 'trustedrouter':
+      return new TrustedRouterProvider({ provider: 'trustedrouter', config: hosted });
     case 'xai':
       return new XAIProvider({ provider: 'xai', config: hosted });
     case 'bedrock':

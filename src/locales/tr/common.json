@@ -1117,6 +1117,7 @@
       "moonshotai": "Moonshot AI'nin Kimi modellerini çalıştır.",
       "novita": "Novita AI'den LLM'ler için güvenilir, ölçeklenebilir ve uygun maliyetli çözüm.",
       "togetherai": "Together AI'den açık kaynaklı modelleri kullanın.",
+      "trustedrouter": "Birçok sağlayıcının modelleri için tek API; doğrulanmış ve şifreli ağ geçitleri üzerinden sunulur",
       "xai": "xAI'nin güçlü LLM'lerini (örneğin Grok) kullanın.",
       "litellm": "LiteLLM'in OpenAI uyumlu proxy'sini farklı LLM'ler için kullanın.",
       "localai": "Yerel makinenizde LLM'leri çalıştırın.",

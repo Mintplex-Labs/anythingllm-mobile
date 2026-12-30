@@ -193,6 +193,16 @@ export const AVAILABLE_LLM_PROVIDERS: LLMProviderDefinition[] = [
     modelPlaceholder: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
   },
   {
+    name: "TrustedRouter",
+    value: "trustedrouter",
+    category: "cloud",
+    logo: require('@/assets/llmprovider/trustedrouter.png'),
+    description: tKey('providers.descriptions.trustedrouter'),
+    fields: { apiKey: 'required', baseUrl: false },
+    defaultConfig: { apiKey: '', model: '' },
+    modelPlaceholder: "trustedrouter/auto",
+  },
+  {
     name: "xAI",
     value: "xai",
     category: "cloud",
